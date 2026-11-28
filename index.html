@@ -241,7 +241,7 @@ Object.assign(JOBS,{
 });
 Object.assign(JDESC,{duelist:'ฟันเร็วสองมือ คริติคอลรัว',reaver:'ยิ่งเลือดน้อยยิ่งแรง ดูดเลือดตัวเอง',sage:'เวทธาตุครบ บัฟอาวุธตัวเอง',warlock:'สาปให้ติดพิษ ไหม้ แช่แข็ง กัดกร่อนช้าๆ',ranger:'กับดักและสัตว์ป่า ยิงฝูงมอน',bard:'เพลงบัฟตัวเอง ยิงไปร้องไป',monk:'หมัดรัวระยะประชิด ทนทาน',exorcist:'แสงศักดิ์สิทธิ์ล้างผี อันเดดแพ้ทาง',rogue:'ขโมยของ ตีแรงจากด้านหลัง',ninja:'หลบสูง ปาดาวกระจาย ตีพริบตา',alch:'ปาขวดระเบิด ปรุงยาฮีลแรง',merc:'ถึกและตีหนัก เงินซื้อพลังได้'});
 const JEZ={novice:3,sword:3,mage:2,archer:3,acol:3,thief:2,merch:2,knight:3,wizard:2,hunter:3,priest:3,assassin:2,smith:2,duelist:2,reaver:2,sage:2,warlock:1,ranger:3,bard:2,monk:2,exorcist:3,rogue:2,ninja:1,alch:2,merc:3};
-const PASV_ADD=({duelist:['สองคมไร้เทียม',{aspd:8,crit:4}],reaver:['เลือดไม่ยอมหยุด',{ls:2,hpPct:5}],sage:['ธาตุสมดุล',{matkPct:8,spPct:10}],warlock:['ใจอันมืดมิด',{matkPct:12}],ranger:['ลูกป่า',{atkPct:6,flee:8}],bard:['เสียงสวรรค์',{spr:3,expb:5}],monk:['กายแกร่งดุจหิน',{hpPct:10,aspd:5}],exorcist:['แสงขับมาร',{matkPct:8,mdef:10}],rogue:['มือไวใจกล้า',{drop:10,crit:4}],ninja:['เงาพริบตา',{flee:15,crit:5}],alch:['ปรุงเก่ง',{atk:10,matk:10}],merc:['ถึกทน',{hpPct:12,def:5}]});
+const PASV_ADD=({duelist:['สองคมไร้เทียม',{aspd:8,crit:4}],reaver:['เลือดไม่ยอมหยุด',{ls:2,hpPct:5}],sage:['ธาตุสมดุล',{matkPct:8,spPct:10}],warlock:['ใจอันมืดมิด',{matkPct:12}],ranger:['ลูกป่า',{atkPct:6,flee:8}],bard:['เสียงสวรรค์',{spr:3,expb:5}],monk:['กายแกร่งดุจหิน',{hpPct:10,aspd:5}],exorcist:['แสงขับมาร',{matkPct:8,mdef:10}],rogue:['มือไวใจกล้า',{drop:10,crit:4}],ninja:['เงาพริบตา',{flee:15,crit:5}],alch:['ปรุงเก่ง',{atk:10,matk:10}],merc:['ถึกทน',{hpPct:12,def:5,red:8}]});
 const line=j=>{const a=[];while(j){a.unshift(j);j=JOBS[j].p}return a};
 const SK={
  aid:{n:'ปฐมพยาบาล',j:'novice',m:3,t:'heal',sp:l=>3,amt:l=>10+l*8,cd:1,d:'ฟื้น HP เล็กน้อย'},
@@ -270,9 +270,9 @@ const SK={
  jup:{n:'สายฟ้าฟาด',j:'wizard',m:10,t:'dmg',mag:1,hits:l=>2+l,mul:l=>1,rng:340,sp:l=>20+3*l,cd:1,d:'สายฟ้าฟาดหลายครั้ง'},
  storm:{n:'พายุหิมะ',j:'wizard',core:1,m:10,t:'aoe',mag:1,r:130,hits:l=>3,mul:l=>.6+.15*l,rng:340,sp:l=>40+5*l,cd:3,d:'พายุน้ำแข็งวงกว้าง'},
  meteor:{n:'อุกกาบาต',j:'wizard',m:10,t:'aoe',mag:1,r:110,hits:l=>1+Math.ceil(l/2),mul:l=>1.25,rng:340,sp:l=>50+5*l,cd:3,d:'อุกกาบาตถล่ม'},
- falcon:{n:'เหยี่ยวคู่ใจ',j:'hunter',core:1,m:10,t:'pas',b:l=>({falc:l}),d:'เหยี่ยวจู่โจมเองตามโอกาส (LUK)'},
+ falcon:{n:'เหยี่ยวคู่ใจ',j:'hunter',m:10,t:'pas',b:l=>({falc:l}),d:'เหยี่ยวจู่โจมเองตามโอกาส (LUK)'},
  pierce:{n:'ยิงทะลวง',j:'hunter',m:10,t:'dmg',mul:l=>2+.5*l,crit:1,rng:380,sp:l=>18+l,cd:.6,d:'ยิงแรง คริติคอลทุกนัด'},
- arain:{n:'ฝนธนูมรณะ',j:'hunter',m:10,t:'aoe',r:110,mul:l=>1.2+.3*l,rng:380,sp:l=>30+2*l,cd:1.5,d:'ฝนธนูวงกว้าง'},
+ arain:{n:'ฝนธนูมรณะ',j:'hunter',core:1,m:10,t:'aoe',r:110,mul:l=>1.2+.3*l,rng:380,sp:l=>30+2*l,cd:1.5,d:'ฝนธนูวงกว้าง'},
  magnus:{n:'แสงชำระบาป',j:'priest',m:10,t:'aoe',self:1,mag:1,holy:1,r:150,hits:l=>3,mul:l=>.6+.2*l,sp:l=>40+5*l,cd:3,d:'แสงรอบตัว แรง x2 ใส่อันเดดและผี'},
  kyrie:{n:'โล่แห่งศรัทธา',j:'priest',m:10,t:'buff',sp:l=>20+2*l,dur:l=>120,bf:l=>({shield:.1+.03*l}),cd:1,d:'โล่ดูดซับดาเมจ'},
  agiup:{n:'พรแห่งลม',j:'priest',m:10,t:'buff',sp:l=>18+2*l,dur:l=>60+20*l,bf:l=>({agi:l+2,spd:25}),cd:1,d:'AGI เพิ่ม · วิ่งเร็วขึ้น'},
@@ -380,13 +380,13 @@ const LORE=['','ทุ่งหญ้าที่เคยสงบ ตอนน
 const STORY=[
  {t:'ผู้มาเยือนคนใหม่',d:'เจ้าคือผู้มาใหม่สินะ... เมื่อร้อยปีก่อน ผลึกต้นกำเนิดใจกลางภูเขาไฟแตกเป็นเสี่ยงๆ พลังที่รั่วออกมาทำให้สัตว์ทั่วแผ่นดินกลายเป็นอสูร ไปพิสูจน์ฝีมือที่ทุ่งหญ้าทางตะวันออกก่อน',g:{k:'kill',m:'blob',n:10},r:{z:500,i:[['rpot',20],['gpot',3]]}},
  {t:'เลือกเส้นทาง',d:'ฝีมือใช้ได้ แต่โนวิซไม่มีทางรับมือกับสิ่งที่รออยู่ข้างหน้า ฝึกให้ถึง Job Lv 10 แล้วไปหาปรมาจารย์อาชีพ',g:{k:'job',n:1},r:{z:2000,i:[['opot',20],['cfire',1],['cwater',1]]}},
- {t:'เศษผลึกชิ้นแรก',d:'ข่าวร้าย... มารดาหยดน้ำค้างกลืนเศษผลึกเข้าไปหนึ่งชิ้นจนตัวใหญ่ผิดปกติ นางโผล่มาที่ทุ่งหญ้าเป็นระยะ ปราบมันแล้วเอาเศษผลึกกลับมา',g:{k:'mvp',m:'kblob'},r:{e:.6,i:[['ore',3]]}},
- {t:'ป่าที่ร่ำไห้',d:'เศษผลึกนี้ยังอุ่นอยู่เลย มันกำลังเรียกหาชิ้นอื่น อีกชิ้นอยู่ในป่ามอสวูด ยอดนักรบงาแห่งเผ่าหมูป่าแย่งมันไปและกำลังคลั่งพลัง หยุดเขาให้ได้',g:{k:'mvp',m:'stag'},r:{e:.5,z:10000,i:[['ore2',2]]}},
+ {t:'เศษผลึกชิ้นแรก',d:'ข่าวร้าย... พลังของเศษผลึกรั่วไปทั่วทุ่งหญ้า ผึ้งที่ดูดน้ำหวานแถวนั้นพากันคลุ้มคลั่ง กำจัดพวกมันแล้วเก็บผงผลึกที่ติดตัวพวกมันกลับมา',g:{k:'kill',m:'buzz',n:30},r:{e:.6,i:[['ore',3]]}},
+ {t:'ป่าที่ร่ำไห้',d:'เศษผลึกนี้ยังอุ่นอยู่เลย มันกำลังเรียกหาชิ้นอื่นในป่ามอสวูด สปอร์ของเห็ดที่นั่นดูดพลังผลึกไว้ กำจัดพวกมันให้มากพอ ผงผลึกจะรวมตัวกันเอง',g:{k:'kill',m:'mush',n:30},r:{e:.5,z:10000,i:[['ore2',2]]}},
  {t:'ขีดจำกัดใหม่',d:'อสูรข้างหน้าแข็งแกร่งเกินกว่าอาชีพขั้นแรกจะรับไหว ฝึกให้ถึง Job Lv 40 แล้วเลื่อนขั้นเสีย',g:{k:'job',n:2},r:{z:20000,i:[['wpot',20],['gpot',10]]}},
- {t:'คำสาปแห่งผืนทราย',d:'ตำนานเล่าว่าราชาสุสานผู้ไม่ยอมตาย ฝังเศษผลึกไว้ในหัวใจตัวเอง ทะเลทรายสนธยาคือสุสานของเขา ระวังพิษของมันให้ดี',g:{k:'mvp',m:'phar'},r:{e:.5,i:[['ore',5],['ore2',3]]}},
- {t:'หัวใจสีฟ้า',d:'ถ้ำผลึกเต้นเป็นจังหวะเดียวกับเศษที่เจ้าถือ ด้วงเขาแห่งถ้ำกินผลึกเข้าไปจนกระดองแข็งดั่งเหล็ก มันพุ่งชนทุกสิ่งที่ขวางทาง',g:{k:'mvp',m:'cking'},r:{e:.5,z:50000}},
- {t:'ลอร์ดผู้หิวกระหาย',d:'เคานต์สีชาดกำลังสะสมเศษผลึกเพื่อครองพลังทั้งหมด ถ้าเขารวบรวมได้ครบก่อนเจ้า ทุกอย่างจะจบสิ้น อาวุธธาตุแสงจะช่วยเจ้าได้',g:{k:'mvp',m:'blord'},r:{e:.5,i:[['ore',8],['ore2',5]]}},
- {t:'ใจกลางเปลวเพลิง',d:'เหลือชิ้นสุดท้าย อยู่ในมือของจักรพรรดิเพลิงนรก ผู้ทำให้ผลึกแตกตั้งแต่แรก ธาตุน้ำคือจุดอ่อนของมัน ไปเถิด... ผู้ถือเศษผลึกทั้งห้า',g:{k:'mvp',m:'fdragon'},r:{z:500000,i:[['oriwing',1]]}},
+ {t:'คำสาปแห่งผืนทราย',d:'ทะเลทรายสนธยาคือสุสานโบราณ มัมมี่ที่ตื่นขึ้นมาเพราะพลังผลึกพกเศษผงไว้ในผ้าพัน กำจัดพวกมันแล้วรวบรวมผงผลึกกลับมา',g:{k:'kill',m:'mummy',n:30},r:{e:.5,i:[['ore',5],['ore2',3]]}},
+ {t:'หัวใจสีฟ้า',d:'ถ้ำผลึกเต้นเป็นจังหวะเดียวกับเศษที่เจ้าถือ เงาที่สิงอยู่ในถ้ำกำลังกลืนกินพลังผลึก กำจัดพวกมันก่อนที่ผลึกจะดับสูญ',g:{k:'kill',m:'shade',n:30},r:{e:.5,z:50000}},
+ {t:'ลอร์ดผู้หิวกระหาย',d:'เคานต์สีชาดส่งการ์กอยล์ออกตามหาเศษผลึกแทนเขา ถ้าพวกมันรวบรวมได้ครบก่อนเจ้า ทุกอย่างจะจบสิ้น กำจัดพวกมันเสีย',g:{k:'kill',m:'garg',n:30},r:{e:.5,i:[['ore',8],['ore2',5]]}},
+ {t:'ใจกลางเปลวเพลิง',d:'เหลือชิ้นสุดท้ายในภูเขาไฟ เดรคอัคนีเฝ้าปากปล่องและกลืนผงผลึกไว้ในท้อง ธาตุน้ำคือจุดอ่อนของพวกมัน ไปเถิด... ผู้ถือเศษผลึกทั้งห้า',g:{k:'kill',m:'drake',n:30},r:{z:500000,i:[['oriwing',1]]}},
  {t:'รุ่งอรุณใหม่',d:'ผลึกต้นกำเนิดกลับมาสมบูรณ์อีกครั้ง แผ่นดินเริ่มเยียวยา แต่อสูรที่ถือกำเนิดไปแล้วยังคงอยู่ โลกนี้ยังต้องการเจ้า ล่าการ์ด ตีบวก และปราบ MVP ให้ครบทุกตัวเถิด'},
 ];
 
@@ -687,10 +687,10 @@ function equip(i){const e=P.inv[i];if(!e)return;const d=IT[e.id];if(!canEq(d))re
 
 // ================= MAPS & MOBS =================
 function newMob(id){const d=MB[id],lv=d.lv,hp=Math.round((20+2*lv**1.75)*d.hpM);
- const m={d,lv,hp,mhp:hp,atk:Math.round((5+lv*2+lv**1.6*.25)*d.atkM),def:Math.round(lv*.5*d.defM),mdef:Math.round(lv*.4*(d.ghost?2:1)),flee:Math.round(lv*1.1+(d.flee||0)),hit:Math.round(lv*1.5+15),
+ const m={d,lv,hp:d.boss?hp*1.6|0:hp,mhp:d.boss?hp*1.6|0:hp,atk:Math.round((5+lv*2+lv**1.6*.25)*d.atkM),def:Math.round(lv*.5*d.defM),mdef:Math.round(lv*.4*(d.ghost?2:1)),flee:Math.round(lv*1.1+(d.flee||0)),hit:Math.round(lv*1.5+15),
   exp:Math.round((1.2*lv**1.9+2)*(d.boss?d.hpM*1.2:Math.max(1,d.hpM))),r:13*d.sz,ph:Math.random()*6,cd:1,sk:5,wt:R(0,3),fx:1,agg:0,hf:0};
  placeMob(m);return m}
-function placeMob(m){const M=MAPS[P.map];for(let i=0;i<25;i++){m.x=R(60,M.sz-60);m.y=R(60,M.sz-60);if(Math.hypot(m.x-P.x,m.y-P.y)>280&&M.portals.every(p=>Math.hypot(m.x-p.x,m.y-p.y)>150)&&!blocked(m.x,m.y))break}m.tx=null}
+function placeMob(m){const M=MAPS[P.map];for(let i=0;i<25;i++){m.x=R(60,M.sz-60);m.y=R(60,M.sz-60);if(Math.hypot(m.x-P.x,m.y-P.y)>280&&M.portals.every(p=>Math.hypot(m.x-p.x,m.y-p.y)>150)&&!blocked(m.x,m.y))break}m.tx=null;m.hx=m.x;m.hy=m.y}
 function genDeco(i){const M=MAPS[i],r=rng(i*99+7),a=[];RT.solid=[];
  if(M.town){[[180,230,'#9a4a34',110],[400,210,'#3e6496',130],[620,210,'#4e7a3e',130],[840,230,'#7a4a7a',110],[200,900,'#9a7a3e',130],[800,900,'#3e7a8a',130]].forEach(([x,y,c,w])=>{a.push({k:'house',x,y,c,w,s:1});RT.solid.push([x-w/2,y-44,x+w/2,y]);a.push({k:r()<.5?'barrel':'crate',x:x+w/2+14,y:y-2,s:1},{k:'barrel',x:x+w/2+30,y:y+6,s:1},{k:'sack',x:x-w/2-12,y:y,s:1})});
   a.push({k:'fountain',x:500,y:520,s:1});RT.solid.push([445,500,555,545]);a.push({k:'well',x:900,y:420,s:1});RT.solid.push([882,400,918,422]);
@@ -716,7 +716,7 @@ function buildMinis(){MAPS.forEach((M,i)=>{if(M.town||!M.mobs||!M.mobs.length||M
 function summon(mvp){if(MAPS[P.map].town)return false;const all=Object.keys(MB);let pool,r=Math.random()*100;
  if(mvp||r<4)pool=all.filter(id=>MB[id].boss);else if(r<24)pool=all.filter(id=>MB[id].mini&&MB[id].lv<=P.blv+20);else pool=all.filter(id=>!MB[id].boss&&!MB[id].mini&&MB[id].lv<=P.blv+15&&MB[id].lv>=Math.max(1,P.blv-40));
  if(!pool.length)pool=all.filter(id=>!MB[id].boss&&!MB[id].mini);const id=pool[RI(0,pool.length-1)],d=MB[id];loadMon(d.spr||id);loadMon(id);
- const m=newMob(id);for(let t=0;t<30;t++){const a=R(0,6.28),rr2=R(70,120);m.x=P.x+Math.cos(a)*rr2;m.y=P.y+Math.sin(a)*rr2;if(!blocked(m.x,m.y))break}m.agg=1;m.sum=1;RT.mobs.push(m);
+ const m=newMob(id);for(let t=0;t<30;t++){const a=R(0,6.28),rr2=R(70,120);m.x=P.x+Math.cos(a)*rr2;m.y=P.y+Math.sin(a)*rr2;if(!blocked(m.x,m.y))break}m.agg=(d.boss||d.mini)?0:1;m.sum=1;RT.mobs.push(m);
  fx(m.x,m.y,90,d.boss?'#ff3a2a':d.mini?'#c06aff':'#8a6aff',.9);RT.shk=d.boss?10:4;ban((d.boss?'MVP ':d.mini?'มินิบอส ':'')+d.n+' ถูกปลุกขึ้นมา!');msg('กิ่งไม้ผีปลุก '+d.n+' Lv'+d.lv,d.boss?'#ffb02a':'#d0b0ff');return true}
 Object.assign(SK,{
  n_dash:{n:'ก้าวพรวด',j:'novice',m:5,t:'buff',sp:l=>8,dur:l=>15+3*l,bf:l=>({spd:10+3*l}),cd:1,d:'วิ่งเร็วขึ้นชั่วคราว'},
@@ -874,7 +874,7 @@ Object.assign(MSPR,{"g_thief":{"h":70,"an":{"idle":[[0,0,103,120,-52,-120],[104,
 Object.assign(MSPR,{"g_assassin":{"h":70,"an":{"idle":[[0,0,87,120,-40,-120],[88,0,88,120,-40,-120],[177,0,87,120,-40,-120],[265,0,87,120,-40,-120]],"walk":[[353,0,89,123,-41,-123],[0,0,87,120,-40,-120],[353,0,89,123,-41,-123],[0,0,87,120,-40,-120]],"attack":[[711,0,100,126,-48,-126],[812,0,110,126,-60,-126],[0,127,136,126,-57,-126],[137,127,99,126,-48,-126]],"skill":[[237,127,127,122,-62,-122],[365,127,139,124,-63,-124],[505,127,137,120,-57,-120],[643,127,117,96,-38,-96]]},"k":0.5}});
 Object.assign(MSPR,{"g_merch":{"h":70,"an":{"idle":[[0,0,80,140,-49,-140],[81,0,80,140,-49,-140],[162,0,80,140,-49,-140],[243,0,80,140,-49,-140]],"walk":[[489,0,89,139,-51,-139],[0,0,80,140,-49,-140],[489,0,89,139,-51,-139],[0,0,80,140,-49,-140]],"attack":[[659,0,84,139,-36,-139],[744,0,117,139,-67,-139],[862,0,124,136,-57,-136],[0,141,122,136,-73,-136]],"skill":[[123,141,88,140,-50,-140],[212,141,95,140,-54,-140],[308,141,91,140,-48,-140],[400,141,91,140,-49,-140]]},"k":0.5}});
 Object.assign(MSPR,{"g_smith":{"h":70,"an":{"idle":[[0,0,66,140,-35,-140],[67,0,66,140,-34,-140],[134,0,66,140,-35,-140],[201,0,66,140,-35,-140]],"walk":[[424,0,79,139,-47,-139],[0,0,66,140,-35,-140],[424,0,79,139,-47,-139],[0,0,66,140,-35,-140]],"attack":[[584,0,81,146,-36,-146],[666,0,84,148,-34,-148],[751,0,88,125,-46,-125],[840,0,90,126,-49,-126]],"skill":[[0,149,112,129,-66,-129],[113,149,116,133,-69,-133],[230,149,92,137,-61,-137],[323,149,89,137,-56,-137]]},"k":0.5}});
-const HERO_H=70,JOBSPR={novice:'g_novice',sword:'g_sword',knight:'g_knight',mage:'g_mage',wizard:'g_wizard',archer:'g_archer',hunter:'g_hunter',acol:'g_acol',priest:'g_priest',thief:'g_thief',assassin:'g_assassin',merch:'g_merch',smith:'g_smith',duelist:'h_mirror',reaver:'h_cknight',sage:'h_sage',warlock:'h_emage',ranger:'h_bows',bard:'h_drift',monk:'h_eassn',exorcist:'h_vigil',rogue:'h_marau',ninja:'h_veil',alch:'xhexwitch',merc:'h_tusk'};
+const HERO_H=62,JOBSPR={novice:'g_novice',sword:'g_sword',knight:'g_knight',mage:'g_mage',wizard:'g_wizard',archer:'g_archer',hunter:'g_hunter',acol:'g_acol',priest:'g_priest',thief:'g_thief',assassin:'g_assassin',merch:'g_merch',smith:'g_smith',duelist:'h_mirror',reaver:'h_cknight',sage:'h_sage',warlock:'h_emage',ranger:'h_bows',bard:'h_drift',monk:'h_eassn',exorcist:'h_vigil',rogue:'h_marau',ninja:'h_veil',alch:'xhexwitch',merc:'h_tusk'};
 const LOOKS=['h_eknight','h_cknight','h_emage','h_sage','h_vigil','h_veil','h_swordl','h_mirror','h_gale','h_wrath','h_jade','h_vamp','h_oath','xhexwitch','xspearmaiden','xriftknight'];
 const DYES={d_crim:[355,1.1,1],d_ember:[18,1.1,1.02],d_gold:[44,1,1.08],d_jade:[140,.9,1],d_teal:[180,.9,1],d_azure:[215,1,1],d_royal:[250,1,.95],d_violet:[285,1,1],d_rose:[325,.9,1.05],d_shadow:[0,.12,.62],d_silver:[0,.08,1.25]};
 const DYC={};
@@ -930,7 +930,8 @@ function nearest(o,max,nb){let b=null,bd=max;for(const m of RT.mobs){if(m.dead||
 // ================= COMBAT =================
 const fx=(x,y,r,c,d=.5)=>RT.fx.push({x,y,r,c,t:0,d});
 const txt=(x,y,s,c,b)=>RT.tx.push({x,y,s:String(s),c,b,t:0});
-function hurt(m,d,c,big,nk){if(m.dead)return;m.hp-=d;m.agg=1;m.hf=gt+.1;txt(m.x+R(-6,6),m.y-28*m.d.sz-6,d,c,big);if(!nk&&!m.d.boss&&m.d.spd){const a=Math.atan2(m.y-P.y,m.x-P.x),k=big?110:0;if(k)m.vx=(m.vx||0)+Math.cos(a)*k;m.vy=(m.vy||0)+Math.sin(a)*k}if(big)RT.shk=Math.max(RT.shk,3);if(m.hp<=0)kill(m)}
+const JDM={knight:2,duelist:1.1,reaver:1.6,wizard:.75,sage:1.1,warlock:1.15,hunter:.95,ranger:1.4,bard:1.25,priest:2.2,monk:.62,exorcist:.8,assassin:.9,rogue:1.15,ninja:.8,smith:1.15,alch:1.2,merc:2};
+function hurt(m,d,c,big,nk){if(m.dead)return;if(!nk)d=Math.max(1,Math.round(d*(JDM[P.job]||1)));if(m.d.boss||m.d.mini){const gp=m.lv-P.blv,w=P.eq.w&&IT[P.eq.w.id];let f=gp>0?Math.max(.15,1-gp*.06):1;if(!w||(w.lv||1)<m.lv-30)f*=.6;d=Math.max(1,Math.round(d*f))}m.hp-=d;m.agg=1;m.hf=gt+.1;txt(m.x+R(-6,6),m.y-28*m.d.sz-6,d,c,big);if(!nk&&!m.d.boss&&m.d.spd){const a=Math.atan2(m.y-P.y,m.x-P.x),k=big?110:0;if(k)m.vx=(m.vx||0)+Math.cos(a)*k;m.vy=(m.vy||0)+Math.sin(a)*k}if(big)RT.shk=Math.max(RT.shk,3);if(m.hp<=0)kill(m)}
 function inflictM(m,k){if(m.dead||m.d.boss)return;(m.st=m.st||{})[k]=gt+STDUR[k]*1.5;txt(m.x,m.y-28*m.d.sz-22,STN[k],STC[k])}
 function phys(m,mul=1,flat=0,fc=false,el){if(m.dead)return;const cr=fc||Math.random()*100<S.crit;
  if(!cr&&Math.random()*100>cl(80+S.hit-m.flee,5,95))return txt(m.x,m.y-28*m.d.sz-6,'MISS','#ddd');
@@ -984,7 +985,7 @@ function doCast(id,tg){const s=SK[id],l=P.sk[id],sp=s.sp(l);if(P.sp<sp)return ms
  if(tg&&!tg.dead)RT.tg=tg}
 
 // ================= QUESTS =================
-function oneQ(){const have=P.q.map(q=>q.m);const pool=Object.values(MB).filter(d=>!d.boss&&!d.n2&&!have.includes(d.id)).sort((a,b)=>Math.abs(a.lv-P.blv)-Math.abs(b.lv-P.blv)).slice(0,5);
+function oneQ(){const have=P.q.map(q=>q.m);const pool=Object.values(MB).filter(d=>!d.boss&&!d.mini&&!d.n2&&!have.includes(d.id)).sort((a,b)=>Math.abs(a.lv-P.blv)-Math.abs(b.lv-P.blv)).slice(0,5);
  const d=pool[RI(0,pool.length-1)],n=RI(15,30);return{m:d.id,n,h:0,e:Math.round(expNext(Math.min(P.blv,98))*.008*n),z:d.lv*n*12}}
 function newQ(){P.q=[];for(let i=0;i<3;i++)P.q.push(oneQ())}
 const mapOf=id=>MAPS.findIndex(m=>m.mobs&&m.mobs.some(x=>x[0]===id));
@@ -1180,9 +1181,11 @@ function update(dt){gt+=dt;RT.dt=dt;RT.shk=Math.max(0,RT.shk-dt*25);if(!P||!S)re
   if(m.st){if(m.st.poison>gt||m.st.burn>gt||m.st.bleed>gt){m.dot=(m.dot||1)-dt;if(m.dot<=0){m.dot=1;hurt(m,Math.max(1,Math.round(Math.min(m.mhp*.03,60+P.blv*12))),'#7fe07f',false,true);if(m.dead)continue}}if(m.st.stun>gt||m.st.freeze>gt)continue}
   if(m.bot&&!m.agg){if(m.bot.tg!==m)m.bot=null;else{m.fx=m.bot.x<m.x?-1:1;continue}}
   m.mv=false;const d=m.d,dp=P.dead?1e9:D(m,P);
-  if(d.aggro&&dp<200)m.agg=1;if(m.agg&&dp>650&&!d.boss)m.agg=0;
+  const BB=d.boss||d.mini;if(d.aggro&&!BB&&dp<200)m.agg=1;if(m.agg&&dp>(BB?460:650))m.agg=0;
   if(m.agg&&!P.dead){if(dp>m.r+16){if(d.spd)step(m,P.x,P.y,d.spd*dt)}else{m.fx=P.x<m.x?-1:1;m.cd-=dt;if(m.cd<=0){m.cd=d.boss?1.3:1.7;mobHit(m,1)}}
    if(d.boss){m.sk-=dt;if(m.sk<=0){m.sk=7;if(dp<170){fx(m.x,m.y,170,'#ff5a3a',.6);mobHit(m,1.8,true)}}}}
+  else if(BB&&m.hx!=null&&Math.hypot(m.x-m.hx,m.y-m.hy)>30){step(m,m.hx,m.hy,(d.spd||60)*1.6*dt);m.hp=Math.min(m.mhp,m.hp+m.mhp*.08*dt)}
+  else if(BB&&m.hp<m.mhp&&gt-(m.hf||0)>6){m.hp=Math.min(m.mhp,m.hp+m.mhp*.03*dt)}
   else if(d.spd){m.wt-=dt;if(m.wt<=0){m.wt=R(2,6);m.tx=cl(m.x+R(-150,150),40,M.sz-40);m.ty=cl(m.y+R(-150,150),40,M.sz-40)}if(m.tx!=null)step(m,m.tx,m.ty,d.spd*.4*dt)}}
  updBots(dt,M);updLoot(dt);updPet(dt);
  for(const q of RT.pt){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=q.g*dt;q.vx*=.96;q.l-=dt}RT.pt=RT.pt.filter(q=>q.l>0);
@@ -1631,7 +1634,7 @@ function drawDeco(o){cx.save();cx.translate(o.x,o.y);cx.scale(o.s,o.s);
 function drawPortal(p){const a=gt*2;cx.save();cx.translate(p.x,p.y);for(let i=0;i<3;i++){cx.globalAlpha=.5-i*.12;cx.strokeStyle=['#6fd0ff','#a8e8ff','#ffffff'][i];cx.lineWidth=3;cx.beginPath();cx.ellipse(0,0,22-i*6,9-i*2.5,0,a+i,a+i+4.5);cx.stroke()}cx.globalAlpha=.25;el(0,0,24,10,'#6fd0ff');cx.globalAlpha=1;cx.restore();label(p.x+(p.x<100?40:p.x>900?-40:0),p.y-22,(p.x<100?'◀ ':'')+MAPS[p.to].n+(p.x>900?' ▶':''),'#bfeaff')}
 function draw(){if(!P||!S)return;const M=MAPS[P.map],sz=M.sz;
  const cam=(p,v,ex)=>{const lo=-40,hi=sz-v+40+ex;return lo>hi?(sz-v+ex)/2:cl(p,lo,hi)};
- const Z=RT.z=W<600?1.5:1,VW=W/Z,VH=H/Z;RT.cx=cam(P.x-VW/2,VW,0);RT.cy=cam(P.y-VH*.46,VH,90/Z);RT.cx=Math.round(RT.cx*Z)/Z;RT.cy=Math.round(RT.cy*Z)/Z;
+ const Z=RT.z=W<600?1.1:1,VW=W/Z,VH=H/Z;RT.cx=cam(P.x-VW/2,VW,0);RT.cy=cam(P.y-VH*.46,VH,90/Z);RT.cx=Math.round(RT.cx*Z)/Z;RT.cy=Math.round(RT.cy*Z)/Z;
  cx.fillStyle=M.town?'#15181a':shade(M.g,-.6);cx.fillRect(0,0,W,H);
  cx.save();cx.scale(Z,Z);cx.translate(-RT.cx+(Math.random()-.5)*RT.shk*2,-RT.cy+(Math.random()-.5)*RT.shk*2);
  cx.imageSmoothingEnabled=false;const G=RT.gnd;if(G){const sx=cl(Math.floor(RT.cx/PX)-1,0,G.N),sy=cl(Math.floor(RT.cy/PX)-1,0,G.N),sw=Math.min(G.N-sx,Math.ceil(VW/PX)+3),sh=Math.min(G.N-sy,Math.ceil(VH/PX)+3);if(sw>0&&sh>0)cx.drawImage(G.c,sx,sy,sw,sh,sx*PX,sy*PX,sw*PX,sh*PX)}
