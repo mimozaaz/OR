@@ -1876,7 +1876,7 @@ function draw(){if(!P||!S)return;const M=MAPS[P.map],sz=M.sz;
  for(const t of RT.tx){cx.globalAlpha=1-t.t*t.t;{const sc=1+Math.max(0,.15-t.t)*3;label(t.x,t.y-t.t*34,t.s,t.c,`600 ${Math.round((t.b?20:14)*sc)}px Kanit,sans-serif`)}}cx.globalAlpha=1;
  cx.restore();drawAmb()}
 let last=performance.now();
-function loop(now){if(P&&P.eco&&(RT.fs=!RT.fs)){requestAnimationFrame(loop);return}const dt=Math.min(.05,(now-last)/1000);last=now;try{if(!RT.manual)update(dt);draw()}catch(e){console.error(e)}requestAnimationFrame(loop)}
+function loop(now){if(P&&P.eco&&now-last<29){requestAnimationFrame(loop);return}const dt=Math.min(P&&P.eco?.08:.05,(now-last)/1000);last=now;try{if(!RT.manual)update(dt);draw()}catch(e){console.error(e)}requestAnimationFrame(loop)}
 
 // ================= INIT =================
 P=load();
