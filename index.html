@@ -709,7 +709,7 @@ function calc(){RT.gl=null;
   if(d.b)add(d.b);if(e.bx)add(e.bx);(e.c||[]).forEach(c=>IT[c]&&add(IT[c].b))}
  for(const k in P.sk){const s=SK[k];if(s&&s.t==='pas'&&P.sk[k]>0&&inLine(s.j))add(s.b(P.sk[k]))}
  for(const j of line(P.job))if(PASV[j])add(PASV[j][1]);{const q=P.pets&&P.pet!=null?P.pets[P.pet]:null;if(q){const hs=k=>q.sk===k||q.sk2===k;if(hs('ward'))add({red:8});if(hs('hunt'))add({expb:8})}}
- for(const k in RT.bf)add(SK[k].bf(RT.bf[k].l));if(P.title){const t=TITLES.find(t=>t.id===P.title);if(t)add(t.b)}if(RT.food&&RT.food.t>gt)add(RT.food.b);if(RT.wx&&WX[RT.wx.k].b)add(WX[RT.wx.k].b);if(P.mnt&&MOUNTS[P.mnt])add({spd:MOUNTS[P.mnt].s});
+ for(const k in RT.bf)add(SK[k].bf(RT.bf[k].l));if(P.title){const t=TITLES.find(t=>t.id===P.title);if(t)add(t.b)}if(RT.food&&RT.food.t>gt)add(RT.food.b);if(RT.wx&&WX[RT.wx.k].b)add(WX[RT.wx.k].b);if(P.house)add(furnB());if(restOn())add({expb:P.rest.x});add(csB());if(P.mnt&&MOUNTS[P.mnt])add({spd:MOUNTS[P.mnt].s});
  const g=k=>b[k]||0,st={};for(const k of STATS)st[k]=P.st[k]+g(k);
  const J=JOBS[P.job],ranged=wt==='bow',main=ranged?st.dex:st.str,sec=ranged?st.str:st.dex;
  S={...st,wt,ranged,
@@ -2129,7 +2129,7 @@ let last=performance.now();
 function loop(now){if(P&&P.eco&&now-last<29){requestAnimationFrame(loop);return}const dt=Math.min(P&&P.eco?.08:.05,(now-last)/1000);last=now;try{if(RT.hs>0&&!RT.manual){RT.hs-=dt}else if(!RT.manual)update(dt);draw()}catch(e){console.error(e)}requestAnimationFrame(loop)}
 
 // ===== PARTY (hired companions) + PLAYER STALL =====
-const PROLE={tank:{n:'แทงก์',c:'#8ab8ff',d:'ยืนหน้า รับดาเมจแทนคุณ 35% (สนิท Lv5: 45%)'},heal:{n:'ฮีลเลอร์',c:'#b8ffb0',d:'ฮีลเมื่อเลือดคุณต่ำ ล้างพิษ/ไหม้/แช่แข็ง ให้บัฟ · ชุบชีวิตคุณได้ทุก 5 นาที (สนิท Lv5: 3 นาที)'},dps:{n:'ตัวตี',c:'#ffb08a',d:'ช่วยตีเป้าหมายเดียวกับคุณ (สนิท Lv5: โอกาสตี 2 ครั้ง)'}};
+const PROLE={tank:{n:'แทงก์',c:'#8ab8ff',d:'ยืนหน้า รับดาเมจแทนคุณ 30% (สนิท Lv5: 40%)'},heal:{n:'ฮีลเลอร์',c:'#b8ffb0',d:'ฮีลเมื่อเลือดคุณต่ำ ล้างพิษ/ไหม้/แช่แข็ง ให้บัฟ · ชุบชีวิตคุณได้ทุก 5 นาที (สนิท Lv5: 3 นาที)'},dps:{n:'ตัวตี',c:'#ffb08a',d:'ช่วยตีเป้าหมายเดียวกับคุณ (สนิท Lv5: โอกาสตี 2 ครั้ง)'}};
 const ROSTER=[
  {n:'ธอร์น',role:'tank',j:'knight',bio:'อดีตองครักษ์เมืองล่ม พูดน้อย ยืนหน้าเสมอ',say:['อยู่หลังข้าไว้','มาอีกฝูงแล้ว','แผลแค่นี้ไม่ตายหรอก']},
  {n:'มาร์ก้า',role:'tank',j:'reaver',bio:'นักรบโลหิต ชอบให้มอนรุมตัวเอง',say:['มาเลย! มาทั้งฝูง!','เลือดเดือดดี','อย่าแย่งตัวที่ข้ายั่วไว้นะ']},
@@ -2140,14 +2140,14 @@ const ROSTER=[
 const PT_DUR=1800,PT_MAX=2;
 const ptBond=n=>Math.min(10,Math.floor(Math.sqrt(((P.pbond||{})[n]||0)/25)));
 const ptNext=n=>{const l=ptBond(n);return l>=10?null:(l+1)*(l+1)*25};
-const ptWage=()=>Math.round(150+P.blv*P.blv*3);
+const ptWage=()=>Math.round(150+P.blv*P.blv*7);
 const ptBots=()=>RT.bots.filter(b=>b.pm);
 const ptAct=role=>ptBots().find(b=>b.pm.role===role&&!(b.down>gt)&&!MAPS[P.map].town&&!P.dead);
 function ptMk(pm){const R0=ROSTER.find(r=>r.n===pm.n),a=R(0,6.28);const lv=P.blv,mhp=Math.round(200+lv*lv*(pm.role==='tank'?2.4:1.3));
  return{n:pm.n,j:R0.j,tier:'party',lv,pm,h:HAIR[ROSTER.indexOf(R0)%6],x:P.x+Math.cos(a)*50,y:P.y+Math.sin(a)*30,mode:'party',cd:R(.3,1),wt:0,fx:1,emT:R(20,40),hc:0,hp:mhp,mhp,look:null,dye:null,fam:null,say:gt+R(60,140)}}
-function spawnParty(){RT.bots=RT.bots.filter(b=>!b.pm);(P.party||[]).forEach(pm=>{const b=ptMk(pm);for(let t=0;t<40&&blocked(b.x,b.y);t++){b.x=P.x+R(-60,60);b.y=P.y+R(-40,40)}RT.bots.push(b)})}
+function spawnParty(){RT.bots=RT.bots.filter(b=>!b.pm);if(P.map===ARI)return;(P.party||[]).forEach(pm=>{const b=ptMk(pm);for(let t=0;t<40&&blocked(b.x,b.y);t++){b.x=P.x+R(-60,60);b.y=P.y+R(-40,40)}RT.bots.push(b)})}
 function ptTarget(){if(RT.tg&&!RT.tg.dead&&!RT.tg.tr&&D(RT.tg,P)<520)return RT.tg;let b=null,bd=360;for(const m of RT.mobs){if(m.dead||!m.agg)continue;const d=D(m,P);if(d<bd){bd=d;b=m}}return b}
-function ptPow(b,mul){const l=b.lv;return(l*4+l**1.5*.6)*mul*(1+ptBond(b.n)*.06)}
+function ptPow(b,mul){const l=b.lv,base=Math.max(S.atk||0,S.matk||0,l*4);return base*.4*mul*(1+ptBond(b.n)*.06)}
 function ptHit(b,m,mul,col){let dm=Math.max(1,Math.round(ptPow(b,mul)*R(.85,1.15)-m.def*.5));hurt(m,dm,col,false,true)}
 function updParty(b,dt,M){const pm=b.pm;b.lv=P.blv;if(b.down){if(gt<b.down)return;b.down=0;b.hp=Math.round(b.mhp*.5);b.x=P.x+R(-40,40);b.y=P.y+R(-30,30);msg(b.n+' กลับมาสู้ต่อแล้ว','#bfe8c0')}
  if(P.dead)return;const dp=D(b,P);if(dp>520){b.x=P.x-RT.face*40+R(-20,20);b.y=P.y+R(-20,20);fx(b.x,b.y,30,PROLE[pm.role].c,.4)}
@@ -2158,7 +2158,7 @@ function updParty(b,dt,M){const pm=b.pm;b.lv=P.blv;if(b.down){if(gt<b.down)retur
  const tg=M.town?null:ptTarget();b.cd-=dt;
  if(pm.role==='heal'){const bl=ptBond(b.n);
   if(b.cd<=0){const tk=ptBots().find(x=>x.pm.role==='tank'&&!(x.down>gt));
-   if(P.hp<S.maxhp*.7&&!M.town){const a=Math.round(S.maxhp*(.16+bl*.012));P.hp=Math.min(S.maxhp,P.hp+a);txt(P.x,P.y-60,'+'+fmt(a),'#7fe07f');fx(P.x,P.y,40,'#b8ffb0',.5);b.sw=gt;b.cd=2.4}
+   if(P.hp<S.maxhp*.7&&!M.town){const a=Math.round(S.maxhp*(.1+bl*.01));P.hp=Math.min(S.maxhp,P.hp+a);txt(P.x,P.y-60,'+'+fmt(a),'#7fe07f');fx(P.x,P.y,40,'#b8ffb0',.5);b.sw=gt;b.cd=3}
    else if(tk&&tk.hp<tk.mhp*.6){tk.hp=Math.min(tk.mhp,tk.hp+tk.mhp*.3);txt(tk.x,tk.y-60,'+ฮีล','#7fe07f');fx(tk.x,tk.y,36,'#b8ffb0',.5);b.sw=gt;b.cd=2.4}
    else if(!M.town&&(RT.pst.poison>gt||RT.pst.burn>gt||RT.pst.freeze>gt)&&gt>(b.cure||0)){RT.pst={};b.cure=gt+8;txt(P.x,P.y-60,'ล้างสถานะ','#fff2a0');fx(P.x,P.y,40,'#fff2a0',.5);b.sw=gt;b.cd=1.5}
    else if(!M.town&&tg&&(!RT.bf.bless||RT.bf.bless.t<gt+5)){RT.bf.bless={l:Math.min(5,2+Math.floor(bl/2)),t:gt+90};calc();txt(P.x,P.y-60,'บัฟพร','#fff2a0');fx(P.x,P.y,46,'#fff2a0',.6);b.sw=gt;b.cd=2}
@@ -2175,7 +2175,7 @@ function ptTick(dt,M){if(!P||!P.party||!P.party.length||M.town||P.dead)return;
  for(const pm of P.party.slice()){pm.left-=dt;if(pm.left<=60&&!pm.warn){pm.warn=1;msg('สัญญาของ '+pm.n+' เหลือไม่ถึง 1 นาที (ต่อได้ที่สมาคมทหารรับจ้าง)','#ffd36a')}
   if(pm.left<=0){P.party.splice(P.party.indexOf(pm),1);RT.bots=RT.bots.filter(b=>b.pm!==pm);msg(pm.n+': หมดสัญญาแล้ว ไว้จ้างข้าใหม่นะ','#ffd36a');ban(pm.n+' หมดสัญญา')}}}
 // hooks
-{const _mh=mobHit;mobHit=function(m,mul,aoe){const tk=ptAct('tank');if(tk&&D(tk,P)<260&&!P.dead){const sh=ptBond(tk.n)>=5?.45:.35;_mh(m,mul*(1-sh),aoe);const a=Math.max(1,Math.round(m.atk*mul*sh*.55));tk.hp-=a;txt(tk.x,tk.y-50,a,'#ff9a9a');if(tk.hp<=0){tk.down=gt+18;tk.hp=0;msg(tk.n+' ล้มลง! (ลุกใน 18 วิ)','#f99');RT.shk=4}}else _mh(m,mul,aoe)}}
+{const _mh=mobHit;mobHit=function(m,mul,aoe){const tk=ptAct('tank');if(tk&&D(tk,P)<260&&!P.dead){const sh=ptBond(tk.n)>=5?.4:.3;_mh(m,mul*(1-sh),aoe);const a=Math.max(1,Math.round(m.atk*mul*sh*.55));tk.hp-=a;txt(tk.x,tk.y-50,a,'#ff9a9a');if(tk.hp<=0){tk.down=gt+18;tk.hp=0;msg(tk.n+' ล้มลง! (ลุกใน 18 วิ)','#f99');RT.shk=4}}else _mh(m,mul,aoe)}}
 {const _die=die;die=function(){const h=ptAct('heal');if(h&&gt>(RT.resT||0)){RT.resT=gt+(ptBond(h.n)>=5?180:300);P.dead=false;calc();P.hp=Math.round(S.maxhp*.45);RT.pst={};fx(P.x,P.y,80,'#fff2a0',1);ban(h.n+' ชุบชีวิตคุณ!');msg(h.n+': ยังไม่ถึงเวลาตายหรอกนะ','#fff2a0');RT.hitT=gt;return}_die()}}
 {const _k=kill;kill=function(m){_k(m);const L=ptBots().filter(b=>!(b.down>gt));if(!L.length)return;P.pbond=P.pbond||{};for(const b of L){const o=ptBond(b.n);P.pbond[b.n]=(P.pbond[b.n]||0)+(m.d.boss?20:m.d.mini?8:1);const n=ptBond(b.n);if(n>o){ban('สนิทกับ '+b.n+' Lv '+n+'!');msg(b.n+' สนิทกับคุณมากขึ้น (พลัง +6%)'+(n===5?' · ปลดล็อกความสามารถพิเศษ!':''),'#bfe8c0')}}}}
 {const _em=enterMap;enterMap=function(i,x,y){_em(i,x,y);spawnParty()}}
@@ -2365,7 +2365,7 @@ function dgSpawnRoom(){const d=RT.dg,g=DGS[d.k],pool=twPool(g.lv),sc=1+Math.max(
 function dgTick(dt){const d=RT.dg;if(!d)return;if(P.map!==DGI){RT.dg=null;return}if(P.dead)return;
  if(gt>d.end){RT.dg=null;msg('หมดเวลา! ดันเจี้ยนล้มเหลว','#f99');ban('ดันเจี้ยนล้มเหลว');enterMap(0,500,620);return}
  if(d.st==='wait'){if(gt>d.t)dgSpawnRoom();return}
- if(d.st==='trap'){if(gt>d.tt){d.tt=gt+1.1;for(let i=0;i<3;i++){const a=R(0,6.28),r=i?R(40,200):R(0,30),x=cl(P.x+Math.cos(a)*r,40,960),y=cl(P.y+Math.sin(a)*r,40,960);tele(x,y,56,'#ff3a2a',1);RT.q.push({t:gt+1,f:()=>{if(RT.dg!==d)return;fx(x,y,62,'#ff5a3a',.4);burst(x,y-8,'fire',10);if(!P.dead&&Math.hypot(P.x-x,P.y-y)<58){const dm=Math.round(S.maxhp*.16);P.hp-=dm;RT.hitT=gt;txt(P.x,P.y-60,dm,'#f66');if(P.hp<=0)die()}}})}
+ if(d.st==='trap'){if(gt>d.tt){d.tt=gt+1.6;for(let i=0;i<3;i++){const a=R(0,6.28),r=i?R(60,220):R(0,30),x=cl(P.x+Math.cos(a)*r,40,960),y=cl(P.y+Math.sin(a)*r,40,960);tele(x,y,56,'#ff3a2a',1.2);RT.q.push({t:gt+1.2,f:()=>{if(RT.dg!==d)return;fx(x,y,62,'#ff5a3a',.4);burst(x,y-8,'fire',10);if(!P.dead&&Math.hypot(P.x-x,P.y-y)<58){const dm=Math.round(S.maxhp*.09);P.hp-=dm;RT.hitT=gt;txt(P.x,P.y-60,dm,'#f66');if(P.hp<=0)die()}}})}
    if(Math.random()<.35){const pool=twPool(DGS[d.k].lv),m=spawnAround(pool[RI(0,pool.length-1)],260,380);m.dgm=1;m.agg=1}}
   if(gt>d.t){d.st='fight';RT.mobs.forEach(m=>{if(m.dgm&&!m.dead){m.gone=1;m.dead=true}})}return}
  if(RT.mobs.some(m=>m.dgm&&!m.dead&&!m.gone))return;
@@ -2378,7 +2378,7 @@ function dgTick(dt){const d=RT.dg;if(!d)return;if(P.map!==DGI){RT.dg=null;return
 const AR_RANK=['ไม้','ทองแดง','เหล็ก','เงิน','ทอง','แพลทินัม','เพชร','ปรมาจารย์','ตำนาน','เทพสงคราม'],AR_DAY=5;
 const AR_JOBS=Object.keys(JOBSPR).filter(j=>j!=='novice'&&JOBS[j]);
 function arStart(){if(dayUse('arDay')>=AR_DAY||P.blv<10)return;dayAdd('arDay');const r=P.arR||0,j=AR_JOBS[RI(0,AR_JOBS.length-1)],nm=BOTN[RI(0,BOTN.length-1)];
- mb('ar_champ',nm+' ('+JOBS[j].n+')',P.blv,'beast','#ccc',{mini:1,spr:JOBSPR[j],hpM:2.6+r*.45,atkM:.9+r*.1,defM:1+r*.08,spd:90,aggro:1,drops:[]});
+ mb('ar_champ',nm+' ('+JOBS[j].n+')',P.blv,'beast','#ccc',{mini:1,spr:JOBSPR[j],hpM:3+r*.8,atkM:.9+r*.18,defM:1+r*.1,spd:90,aggro:1,drops:[]});
  P.auto=false;enterMap(ARI,400,560);RT.ar={st:'wait',t:gt+3,end:gt+93,j};hideWin(true);ban('อารีน่า · แรงก์'+AR_RANK[r]);msg('คู่ต่อสู้: '+MB.ar_champ.n+' · ล้มเขาให้ได้ใน 90 วิ · แพ้ในอารีน่าไม่เสีย EXP','#ffd36a')}
 function arTick(){const a=RT.ar;if(!a)return;if(P.map!==ARI){RT.ar=null;return}
  if(a.st==='wait'){if(gt>a.t){const m=spawnAround('ar_champ',180,220);m.ar=1;m.agg=1;m.hx=400;m.hy=360;a.m=m;a.st='fight';ban('สู้!')}return}
@@ -2388,7 +2388,7 @@ function arEnd(win,why){const a=RT.ar;if(!a)return;RT.ar=null;if(a.m&&!a.m.dead)
   dropLoot('zeny',P.x,P.y+20,Math.round(P.blv*R(80,120)*(1+r*.2)));ban('ชนะ!'+(up?up.replace(' · ',' '):''));msg('ชนะในอารีน่า! +'+hc+' เหรียญวีรชน'+up+' · ออกทางประตูด้านล่าง','#ffd36a')}
  else{P.arS=Math.max(0,(P.arS||0)-1);ban('แพ้');msg('แพ้ในอารีน่า ('+why+') · ดาวลด 1 · ไม่เสีย EXP','#f99')}save()}
 {const _k=kill;kill=function(m){_k(m);if(m.ar&&RT.ar)arEnd(true)}}
-{const _die=die;die=function(){if(P.map===ARI&&RT.ar){arEnd(false,'ล้ม');P.dead=false;P.hp=Math.round(S.maxhp*.5);RT.pst={};RT.tg=null;enterMap(0,500,620);return}if(P.map===DGI&&RT.dg){RT.dg=null;msg('ดันเจี้ยนล้มเหลว...','#f99')}_die()}}
+{const _die=die;die=function(){if(P.map===ARI&&RT.ar){arEnd(false,'ล้ม');P.dead=false;P.hp=Math.round(S.maxhp*.5);RT.pst={};RT.tg=null;enterMap(0,500,620);return}_die();if(P.dead&&P.map===DGI&&RT.dg){RT.dg=null;msg('ดันเจี้ยนล้มเหลว...','#f99')}}}
 {const _em=enterMap;enterMap=function(i,x,y){_em(i,x,y);wxRoll(MAPS[i],true)}}
 {const _ub=updBots;updBots=function(dt,M){wxTick(dt,M);dgTick(dt);arTick();_ub(dt,M)}}
 // windows
@@ -2407,6 +2407,118 @@ WIN.arena=()=>{const r=P.arR||0,u=dayUse('arDay');let h=`<p class="sub">ดว�
 NPC.push({n:'ประตูดันเจี้ยน',a:'dungeon',x:850,y:400,c:'#4a2a2a',h:'#2a1a1a'},{n:'อารีน่าวีรชน',a:'arena',x:150,y:330,c:'#6a5a2a',h:'#c8a050'});NJ.dungeon='assassin';NJ.arena='sword';
 TITLES.push({id:'t_dg',n:'ผู้พิชิตดันเจี้ยน',d:'เคลียร์ดันเจี้ยนครบทั้ง 4 แห่ง',c:()=>DGS.every((g,i)=>(P.dgClr||{})[i]),b:{str:3,int:3,hpPct:6}},{id:'t_ar',n:'เทพสงครามแห่งอารีน่า',d:'ขึ้นแรงก์ตำนานในอารีน่า',c:()=>(P.arR||0)>=8,b:{atkPct:5,matkPct:5,crit:3}});
 
+// ===== HOUSE + CASTLE SIEGE =====
+let CSI=-1;
+const FURN=[['fu_bed','เตียงขนสัตว์',{fur:12},6000,15,{hpPct:2},'bed'],['fu_table','โต๊ะไม้โอ๊ค',{leaf:15},4000,8,{hit:3},'table'],['fu_shelf','ชั้นหนังสือ',{leaf:10,herby:3},8000,10,{int:2},'shelf'],['fu_rack','ชั้นวางอาวุธ',{rore:8,coal:4},9000,10,{atk:8},'rack'],
+ ['fu_lamp','โคมผลึก',{rmith:3},12000,8,{matkPct:2},'lamp'],['fu_rug','พรมขนสัตว์',{fur:8},5000,6,{flee:3},'rug'],['fu_plant','กระถางสมุนไพร',{herbr:6,herby:2},3000,6,{spPct:3},'plant'],['fu_fire','เตาผิง',{coal:10,rore:6},15000,14,{vit:2},'fire'],
+ ['fu_paint','ภาพวาดทุ่งเอลดอร์',{herbw:2},10000,8,{dex:2},'paint'],['fu_aquar','ตู้ปลาหายาก',{f_gtil:2,f_squid:1},20000,12,{luk:3},'aquar'],['fu_altar','แท่นบูชาจันทรา',{nshard:3},25000,14,{matkPct:3},'altar'],
+ ['fu_trophy','ถ้วยรางวัลอารีน่า',{HC:40},0,12,{atkPct:2},'trophy'],['fu_banner','ธงลอร์ดปราสาท',{CASTLE:1},50000,16,{hpPct:3,atkPct:2},'banner']];
+const HLV=[{n:'บ้านไม้หลังเล็ก',p:30000,f:6,g:4},{n:'บ้านอิฐสองชั้น',p:150000,f:10,g:6},{n:'คฤหาสน์',p:500000,f:14,g:8}];
+const HERBT={herbr:20,herby:40,herbw:70,herbb:110},HNEXT={herbr:'herby',herby:'herbw',herbw:'herbb',herbb:'herbb'};
+const hComfort=()=>((P.house||{}).f||[]).reduce((a,id)=>a+(FURN.find(f=>f[0]===id)||[0,0,0,0,0])[4],0);
+function furnB(){const o={};for(const id of((P.house||{}).f||[])){const f=FURN.find(x=>x[0]===id);if(f)for(const k in f[5])o[k]=(o[k]||0)+f[5][k]}return o}
+const restOn=()=>P.rest&&Date.now()<P.rest.u;
+// room drawing
+function drawRoom(){const c=document.getElementById('roomcv');if(!c||!P.house)return;const g=c.getContext('2d'),W2=c.width,H2=c.height,lv=P.house.lv;g.imageSmoothingEnabled=false;
+ g.fillStyle=['#6a4a32','#7a5a48','#5a4a6a'][lv];g.fillRect(0,0,W2,64);for(let x=0;x<W2;x+=22){g.fillStyle='rgba(0,0,0,.12)';g.fillRect(x,0,2,64)}g.fillStyle='#3a2a1a';g.fillRect(0,62,W2,4);
+ for(let y=66;y<H2;y+=16)for(let x=0;x<W2;x+=32){g.fillStyle=((x/32+y/16)|0)%2?'#8a6a48':'#7a5c3e';g.fillRect(x+(y/16%2?16:0)-16,y,32,16)}
+ g.fillStyle='rgba(255,230,160,.07)';g.fillRect(0,0,W2,H2);
+ const wallS=[[40,14],[110,10],[190,14],[260,12]],floorS=[[60,128],[150,140],[240,126],[100,96],[200,98],[40,160],[270,160],[150,104],[120,168],[220,170]];let wi=0,fi=0;
+ const R2=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x|0,y|0,w,h)};
+ for(const id of P.house.f){const f=FURN.find(x=>x[0]===id);if(!f)continue;const t=f[6],wall=['shelf','rack','paint','banner'].includes(t);const s=wall?wallS[wi++%4]:floorS[fi++%floorS.length],x=s[0],y=s[1];
+  if(t==='bed'){R2(x-26,y-14,52,24,'#5a3a22');R2(x-24,y-12,48,14,'#d8d0c0');R2(x-24,y-12,14,10,'#f0ece4');R2(x-10,y-6,34,10,'#8a3a3a')}
+  else if(t==='table'){R2(x-18,y-10,36,8,'#8a5a2a');R2(x-16,y-2,4,12,'#5a3a1a');R2(x+12,y-2,4,12,'#5a3a1a');R2(x-4,y-16,8,6,'#e8e0c0')}
+  else if(t==='shelf'){R2(x-18,y,36,40,'#5a3a1a');for(let k=0;k<3;k++){R2(x-16,y+3+k*12,32,9,'#3a2412');for(let b=0;b<5;b++)R2(x-15+b*6,y+4+k*12,5,8,['#a04040','#4060a0','#40a060','#c0a040','#8040a0'][(b+k)%5])}}
+  else if(t==='rack'){R2(x-20,y+4,40,4,'#5a3a1a');R2(x-20,y+30,40,4,'#5a3a1a');R2(x-12,y,3,36,'#c8c8d0');R2(x-1,y-2,3,38,'#d8d8e0');R2(x+10,y+2,3,34,'#b8b8c0');R2(x-14,y+8,7,2,'#8a6a2a');R2(x-3,y+6,7,2,'#8a6a2a')}
+  else if(t==='paint'){R2(x-18,y,36,28,'#c8a050');R2(x-15,y+3,30,22,'#7ab8e0');R2(x-15,y+15,30,10,'#5a9a4a');R2(x+4,y+6,6,6,'#fff0a0')}
+  else if(t==='banner'){R2(x-1,y-4,2,44,'#8a6a2a');R2(x-12,y,24,34,'#8a1a1a');R2(x-12,y+34,8,6,'#8a1a1a');R2(x+4,y+34,8,6,'#8a1a1a');R2(x-5,y+10,10,10,'#ffd36a')}
+  else if(t==='lamp'){R2(x-2,y-30,4,30,'#3a3a4a');R2(x-8,y-2,16,4,'#2a2a3a');g.globalAlpha=.35;g.fillStyle='#9ad8ff';g.beginPath();g.arc(x,y-34,16,0,7);g.fill();g.globalAlpha=1;R2(x-5,y-40,10,10,'#bfe8ff')}
+  else if(t==='rug'){R2(x-30,y-8,60,16,'#8a5a3a');R2(x-26,y-5,52,10,'#b07a4a');R2(x-10,y-3,20,6,'#d8a060')}
+  else if(t==='plant'){R2(x-8,y-6,16,12,'#8a4a2a');g.fillStyle='#4a9a3a';for(let k=0;k<5;k++){g.beginPath();g.ellipse(x-8+k*4,y-14-Math.abs(2-k)*-3,4,9,(k-2)*.4,0,7);g.fill()}}
+  else if(t==='fire'){R2(x-22,y-30,44,36,'#6a6a72');R2(x-14,y-18,28,22,'#1a1210');R2(x-24,y-34,48,6,'#8a8a92');const fl=Math.sin(Date.now()/120)*2;R2(x-8,y-10-fl,16,12,'#ff7a2a');R2(x-4,y-14-fl,8,8,'#ffd36a')}
+  else if(t==='aquar'){R2(x-22,y-26,44,30,'#3a2a1a');R2(x-20,y-24,40,24,'#3a7ab0');R2(x-10,y-16,8,4,'#f0c040');R2(x+4,y-10,8,4,'#6a5a9a');R2(x-20,y-4,40,4,'#d8c890')}
+  else if(t==='altar'){R2(x-16,y-8,32,14,'#4a4a6a');R2(x-12,y-12,24,4,'#6a6a8a');g.globalAlpha=.5+Math.sin(Date.now()/300)*.2;R2(x-4,y-26,8,12,'#b8a8ff');g.globalAlpha=1}
+  else if(t==='trophy'){R2(x-10,y-4,20,8,'#5a3a1a');R2(x-6,y-20,12,14,'#ffd36a');R2(x-10,y-18,4,6,'#ffd36a');R2(x+6,y-18,4,6,'#ffd36a');R2(x-2,y-6,4,4,'#c8a040')}}
+ if(!P.house.f.length){g.fillStyle='rgba(255,255,255,.5)';g.font='12px Kanit,sans-serif';g.textAlign='center';g.fillText('บ้านยังว่างอยู่ ไปทำเฟอร์นิเจอร์ที่แท็บ "ช่างไม้"',W2/2,H2/2+20)}}
+{const _r=refresh;refresh=function(){_r();if(RT.win==='house')drawRoom()}}
+function hsTick(){if(gt>(RT.csd||0)){RT.csd=gt+60;csDaily()}if(P.rest&&!restOn()&&P.rest.on){P.rest.on=0;calc();msg('บัฟพักผ่อนหมดแล้ว','#aaa')}if(restOn()&&!P.rest.on){P.rest.on=1;calc()}
+ if(RT.win==='house'&&(RT.tab||'room')==='garden'&&gt>(RT.hsR||0)){RT.hsR=gt+5;refresh()}}
+// ---- siege ----
+const CS=[{n:'ปราสาทเหยี่ยวเพลิง',lv:40,g:'กิลด์อสูรเหล็ก',c:'#ff8a4a'},{n:'ปราสาทจันทร์เงิน',lv:65,g:'กิลด์เงาราตรี',c:'#b8c8ff'},{n:'ปราสาทมังกรทมิฬ',lv:90,g:'กิลด์ราชันย์มังกร',c:'#c06aff'}];
+const CS_DAY=2,CS_JOBS=['knight','wizard','hunter','priest','assassin','merch'].filter(j=>JOBSPR[j]&&JOBS[j]);
+const csOwn=k=>!!(P.cs&&P.cs[k]&&P.cs[k].own);
+const csAny=()=>CS.some((c,k)=>csOwn(k));
+function csB(){const o={};CS.forEach((c,k)=>{if(csOwn(k)){o.atkPct=(o.atkPct||0)+3;o.matkPct=(o.matkPct||0)+3;o.hpPct=(o.hpPct||0)+3}});return o}
+function csDaily(){P.cs=P.cs||{};const d=dToday();if(P.csDay===d)return;const first=!P.csDay;P.csDay=d;if(first)return;
+ CS.forEach((c,k)=>{const s=P.cs[k];if(!s||!s.own)return;if(s.threat){s.own=false;s.threat=false;calc();ban('เสีย'+c.n+'!');msg(c.g+' ยึด'+c.n+'คืนไปแล้ว เพราะไม่ได้ป้องกัน','#f99');return}if(Math.random()<.35){s.threat=true;msg('⚔ '+c.g+' เตรียมบุก'+c.n+'! ไปป้องกันที่กองบัญชาการภายในวันนี้','#ff9a6a');ban(c.n+' ถูกท้าทาย!')}})}
+function csMkDef(lv,i){const j=CS_JOBS[i%CS_JOBS.length],id='cs_'+j;if(!MB[id]||MB[id].lv!==lv)mb(id,'ทหาร'+JOBS[j].n,lv,'beast','#aaa',{spr:JOBSPR[j],hpM:1.6,atkM:1,defM:1.2,spd:80,aggro:1,drops:[]});return id}
+function csStart(k,mode){const c=CS[k];if(!c||P.blv<c.lv-15)return;if(mode==='atk'){if(dayUse('csDay2')>=CS_DAY)return;dayAdd('csDay2')}P.auto=false;enterMap(CSI,500,880);hideWin(true);
+ const lv=c.lv,st={k,mode,lv,end:gt+(mode==='atk'?240:150),nw:gt+3,w:0};RT.cs=st;
+ if(mode==='atk'){mb('cs_emp','เอ็มพีเรียม',lv,'blob','#ffd36a',{spr:'__none',hpM:9,atkM:0,defM:2.5,spd:0,aggro:0,drops:[]});const m=newMob('cs_emp');m.x=m.hx=500;m.y=m.hy=230;m.sum=1;m.emp=1;m.elite=0;m.atk=0;m.r=26;RT.mobs.push(m);st.emp=m;
+  ban('บุก'+c.n+'!');msg('ทำลายเอ็มพีเรียม (คริสตัลทองบนสุด) ให้ได้ใน 4 นาที · ทหาร'+c.g+'จะมาเพิ่มเรื่อยๆ','#ffd36a')}
+ else{st.hp=st.mhp=100;RT.nodes.push({nd:1,k:'EMP',x:500,y:230,rt:0,ph:0});ban('ป้องกัน'+c.n+'!');msg('ปกป้องเอ็มพีเรียมของคุณ 2.5 นาที · ศัตรูจะเดินไปตีคริสตัล ดึงมันมาสู้กับคุณ!','#ffd36a')}}
+function csEnd(win){const s=RT.cs;if(!s)return;RT.cs=null;const c=CS[s.k];RT.mobs.forEach(m=>{if(m.csm&&!m.dead){m.dead=true;m.gone=1}});RT.nodes=(RT.nodes||[]).filter(n=>n.k!=='EMP');P.cs=P.cs||{};const st=P.cs[s.k]=P.cs[s.k]||{};
+ if(win&&s.mode==='atk'){st.own=true;st.threat=false;st.col='';calc();ban('ยึด'+c.n+'สำเร็จ!');msg('คุณคือลอร์ดแห่ง'+c.n+'! รับรายได้รายวันที่กองบัญชาการ · บัฟลอร์ด ATK/MATK/HP +3%','#ffd36a');chest(P.x,P.y+40,c.lv,2);P.hc=(P.hc||0)+20}
+ else if(win){st.threat=false;ban('ป้องกันสำเร็จ!');msg('ป้องกัน'+c.n+'ไว้ได้! +10 เหรียญวีรชน','#ffd36a');P.hc=(P.hc||0)+10;dropLoot('zeny',P.x,P.y+20,c.lv*300)}
+ else if(s.mode==='def'){st.own=false;st.threat=false;calc();ban('เสีย'+c.n+'...');msg('เอ็มพีเรียมแตก '+c.g+' ยึดปราสาทคืนไปแล้ว','#f99')}
+ else{ban('บุกไม่สำเร็จ');msg('ตีเอ็มพีเรียมไม่แตกทันเวลา ลองใหม่พรุ่งนี้หรือพาเพื่อนร่วมทีมมาช่วย','#f99')}save()}
+function csTick(dt){const s=RT.cs;if(!s)return;if(P.map!==CSI){RT.cs=null;return}if(P.dead)return;
+ if(gt>s.end){csEnd(s.mode==='def');return}
+ if(gt>s.nw&&RT.mobs.filter(m=>m.csm&&!m.dead).length<(s.mode==='atk'?10:14)){s.nw=gt+(s.mode==='atk'?18:12);s.w++;const n=s.mode==='atk'?5:6;
+  for(let i=0;i<n;i++){const id=csMkDef(s.lv,i+s.w),m=newMob(id);if(s.mode==='atk'){m.x=R(380,620);m.y=R(260,420)}else{m.x=R(300,700);m.y=R(900,970)}m.hx=s.mode==='atk'?m.x:500;m.hy=s.mode==='atk'?m.y:260;m.sum=1;m.csm=1;m.elite=0;m.agg=s.mode==='atk'?0:0;RT.mobs.push(m);loadMon(m.d.spr)}
+  msg((s.mode==='atk'?'ทหารป้องกันระลอก ':'ศัตรูระลอก ')+s.w+' มาแล้ว!','#ffb08a')}
+ if(s.mode==='atk'){if(s.emp&&s.emp.dead)csEnd(true);return}
+ for(const m of RT.mobs){if(!m.csm||m.dead||m.agg)continue;const d=Math.hypot(m.x-500,m.y-240);if(d>50){step(m,500,240,m.d.spd*dt);m.fx=m.x>500?-1:1;m.mv=true}else{s.hp-=dt*.6;if(Math.random()<dt*.8){fx(500,230,30,'#ff6a3a',.25)}}}
+ if(s.hp<=0)csEnd(false)}
+function csCollect(k){const s=P.cs&&P.cs[k];if(!s||!s.own||s.col===dToday())return;s.col=dToday();const c=CS[k];P.z+=c.lv*500;P.hc=(P.hc||0)+8;msg('เก็บรายได้'+c.n+': +'+fmt(c.lv*500)+' z +8 เหรียญวีรชน','#ffd36a');if(Math.random()<.4){hideWin(true);chest(P.x,P.y+40,c.lv,1)}save();refresh()}
+// draw emperium
+{const _pc=pixC;pixC=function(o,x,y,s){if(o&&o.emp)return drawEmp(x,y,o.hp/o.mhp);return _pc.apply(this,arguments)}}
+function drawEmp(x,y,f){const b=Math.sin(gt*2)*3;cx.globalAlpha=.3;el(x,y,30,10,'#000');cx.globalAlpha=1;cx.fillStyle='#5a4a3a';cx.fillRect(x-22,y-8,44,10);cx.fillStyle='#8a7a6a';cx.fillRect(x-18,y-12,36,6);
+ const g=cx.createLinearGradient(x,y-70+b,x,y-14+b);g.addColorStop(0,'#fff6c0');g.addColorStop(1,'#d8a020');cx.fillStyle=g;cx.beginPath();cx.moveTo(x,y-72+b);cx.lineTo(x+16,y-42+b);cx.lineTo(x,y-14+b);cx.lineTo(x-16,y-42+b);cx.closePath();cx.fill();
+ cx.globalAlpha=.25+Math.sin(gt*3)*.1;cx.fillStyle='#ffe08a';cx.beginPath();cx.arc(x,y-42+b,30,0,7);cx.fill();cx.globalAlpha=1;if(f<1){cx.fillStyle='#000';cx.fillRect(x-24,y+8,48,5);cx.fillStyle='#ffd36a';cx.fillRect(x-23,y+9,46*Math.max(0,f),3)}}
+{const _dn=drawNode;drawNode=function(n){if(n.k!=='EMP')return _dn(n);const s=RT.cs;drawEmp(n.x,n.y,s?s.hp/s.mhp:1);if(s)ptxt(n.x,n.y+26,'เอ็มพีเรียมของคุณ '+Math.ceil(s.hp)+'%','#ffd36a','600 11px Kanit,sans-serif')}}
+{const _gt=gatherTick;gatherTick=function(dt,M){if(RT.gn&&RT.gn.k==='EMP')RT.gn=null;return _gt.apply(this,arguments)}}
+{const _ub=updBots;updBots=function(dt,M){hsTick();csTick(dt);_ub(dt,M)}}
+{const _die=die;die=function(){_die();if(P.dead&&RT.cs){const s=RT.cs;RT.cs=null;RT.mobs.forEach(m=>{if(m.csm&&!m.dead){m.dead=true;m.gone=1}});if(s.mode==='def'){const st=(P.cs||{})[s.k];if(st){st.own=false;st.threat=false;calc()}msg('คุณล้ม ปราสาทถูกยึดคืน','#f99')}else msg('บุกปราสาทล้มเหลว','#f99')}}}
+// windows
+WIN.house=()=>{const H=P.house;if(!H)return['นายหน้าบ้าน',`<p class="sub">ซื้อบ้านของตัวเอง แต่งด้วยเฟอร์นิเจอร์ที่ให้สเตตัสถาวร · นอนพักรับบัฟ EXP · ปลูกสมุนไพรไว้ทำยาเอง (โตแม้ปิดเกม)</p>`+row(HLV[0].n,`วางเฟอร์นิเจอร์ได้ ${HLV[0].f} ชิ้น · แปลงผัก ${HLV[0].g} แปลง`,`<button data-a="hsbuy" ${P.z>=HLV[0].p?'':'disabled'}>ซื้อ<br>${fmt(HLV[0].p)} z</button>`)];
+ const L=HLV[H.lv],tb=['room','craft','garden'].includes(RT.tab)?RT.tab:'room';let h=tabs([['room','ห้อง ('+H.f.length+'/'+L.f+')'],['craft','ช่างไม้'],['garden','แปลงสมุนไพร']],tb);
+ if(tb==='room'){const B=furnB(),cf=hComfort();h+=`<canvas id="roomcv" width="320" height="190" style="width:100%;max-width:420px;image-rendering:pixelated;border-radius:8px;border:1px solid #5a4a2a;display:block;margin:4px auto"></canvas>`;
+  h+=`<p class="sub">${L.n} · ความสบาย <b>${cf}</b> · โบนัสเฟอร์นิเจอร์: ${Object.keys(B).length?bonusTxt(B):'-'}</p>`;
+  h+=H.f.includes('fu_bed')?`<button class="wide" data-a="hsrest">${restOn()?'กำลังได้บัฟพักผ่อน EXP +'+P.rest.x+'% (เหลือ '+Math.ceil((P.rest.u-Date.now())/60000)+' นาที) · นอนต่อ':'🛏 นอนพัก: EXP +'+Math.min(25,5+Math.floor(cf/8))+'% นาน 40 นาที'}</button>`:'<p class="empty">วางเตียงก่อนถึงจะนอนพักรับบัฟ EXP ได้</p>';
+  h+=H.f.map((id,i)=>{const f=FURN.find(x=>x[0]===id);return row(f[1],'ความสบาย +'+f[4]+' · '+bonusTxt(f[5]),`<button data-a="hsrm" data-v="${i}">เก็บ</button>`)}).join('');
+  const st=(P.furn||[]).filter(id=>true);if(st.length)h+='<h4>ในโกดัง</h4>'+st.map((id,i)=>{const f=FURN.find(x=>x[0]===id);return row(f[1],'ความสบาย +'+f[4]+' · '+bonusTxt(f[5]),`<button data-a="hspl" data-v="${i}" ${H.f.length<L.f?'':'disabled'}>วาง</button>`)}).join('');
+  if(H.lv<HLV.length-1){const n=HLV[H.lv+1];h+=row('ขยายเป็น '+n.n,`วางได้ ${n.f} ชิ้น · แปลง ${n.g} แปลง`,`<button data-a="hsup" ${P.z>=n.p?'':'disabled'}>${fmt(n.p)} z</button>`)}}
+ if(tb==='craft'){h+='<p class="sub">ทำเฟอร์นิเจอร์จากวัตถุดิบที่ดรอป เก็บ หรือตกได้ · วางในบ้านเพื่อรับสเตตัสถาวร</p>'+FURN.map((f,i)=>{const[id,n,mat,z,cf,b]=f;const own=(H.f.includes(id)||(P.furn||[]).includes(id));
+  const ok=Object.entries(mat).every(([k,q])=>k==='HC'?(P.hc||0)>=q:k==='CASTLE'?csAny():cnt(k)>=q)&&P.z>=z;
+  const need=Object.entries(mat).map(([k,q])=>k==='HC'?`<span style="color:${(P.hc||0)>=q?'#bfe8a0':'#f99'}">เหรียญวีรชน ${P.hc||0}/${q}</span>`:k==='CASTLE'?`<span style="color:${csAny()?'#bfe8a0':'#f99'}">ต้องเป็นลอร์ดปราสาท</span>`:`<span style="color:${cnt(k)>=q?'#bfe8a0':'#f99'}">${IT[k]?IT[k].n:k} ${cnt(k)}/${q}</span>`).join(' ');
+  return row(n+` <span class="lv">สบาย +${cf}</span>`,bonusTxt(b)+'<br>'+need+(z?` · ${fmt(z)} z`:''),own?'<em>มีแล้ว</em>':`<button data-a="hscr" data-v="${i}" ${ok?'':'disabled'}>ทำ</button>`)}).join('')}
+ if(tb==='garden'){const G=H.g=H.g||[];h+='<p class="sub">ปลูกสมุนไพรที่มีอยู่ 1 ต้น → เก็บได้ 3-5 ต้น (มีโอกาสได้ขั้นสูงกว่า) · โตตามเวลาจริงแม้ปิดเกม</p>';
+  for(let i=0;i<L.g;i++){const p=G[i];if(p){const left=p.t-Date.now();h+=row(icI(p.h)+IT[p.h].n,left>0?'โตอีก '+Math.ceil(left/60000)+' นาที':'<b style="color:#7af08a">พร้อมเก็บ!</b>',left>0?'':`<button data-a="hsharv" data-v="${i}">เก็บ</button>`)}
+   else h+=row('แปลงที่ '+(i+1)+' (ว่าง)','เลือกสมุนไพรที่จะปลูก',Object.keys(HERBT).map(k=>`<button data-a="hsplant" data-v="${i},${k}" ${cnt(k)>0?'':'disabled'}>${IT[k].n.replace('สมุนไพร','')}<br>${HERBT[k]}น.</button>`).join(''))}}
+ return['บ้านของ '+P.name,h]};
+WIN.siege=()=>{csDaily();const u=dayUse('csDay2');let h=`<p class="sub">บุกยึดปราสาทของกิลด์บอท: ฝ่าทหารแล้วทำลายเอ็มพีเรียมใน 4 นาที · บุกได้วันละ ${CS_DAY} ครั้ง (เหลือ ${Math.max(0,CS_DAY-u)}) · เป็นลอร์ดได้บัฟ ATK/MATK/HP +3% ต่อปราสาท + รายได้รายวัน · กิลด์บอทอาจบุกคืน ต้องมาป้องกันภายในวันนั้น ไม่งั้นเสียปราสาท</p>`;
+ h+=CS.map((c,k)=>{const s=(P.cs||{})[k]||{},own=s.own;let btn;
+  if(own&&s.threat)btn=`<button data-a="csdef" data-v="${k}">ป้องกัน!</button>`;else if(own)btn=`<button data-a="cscol" data-v="${k}" ${s.col===dToday()?'disabled':''}>${s.col===dToday()?'เก็บแล้ว':'เก็บรายได้'}</button>`;else btn=`<button data-a="csatk" data-v="${k}" ${P.blv>=c.lv-15&&u<CS_DAY?'':'disabled'}>บุก</button>`;
+  return row(`<span style="color:${c.c}">${c.n}</span> <span class="lv">Lv ${c.lv}</span>`,(own?(s.threat?'<b style="color:#ff9a6a">⚔ กำลังถูกท้าทาย! ป้องกันภายในวันนี้</b>':'<b style="color:#7af08a">คุณคือลอร์ด</b> · รายได้ '+fmt(c.lv*500)+' z/วัน'):'ครอบครองโดย '+c.g)+` · แนะนำ Lv ${c.lv}+ (เข้าได้ที่ ${c.lv-15})`,btn)}).join('');
+ return['กองบัญชาการสงคราม',h]};
+{const _a=act;act=function(a,v){
+ if(a==='hsbuy'){if(P.house||P.z<HLV[0].p)return;P.z-=HLV[0].p;P.house={lv:0,f:[],g:[]};P.furn=[];ban('ได้บ้านหลังแรก!');save();refresh();return}
+ if(a==='hsup'){const n=HLV[P.house.lv+1];if(!n||P.z<n.p)return;P.z-=n.p;P.house.lv++;ban('ขยายเป็น '+n.n+'!');save();refresh();return}
+ if(a==='hscr'){const[id,n,mat,z]=FURN[+v];if(P.house.f.includes(id)||(P.furn||[]).includes(id))return;if(!Object.entries(mat).every(([k,q])=>k==='HC'?(P.hc||0)>=q:k==='CASTLE'?csAny():cnt(k)>=q)||P.z<z)return;
+  for(const[k,q]of Object.entries(mat)){if(k==='HC')P.hc-=q;else if(k!=='CASTLE')decId(k,q)}P.z-=z;P.furn=P.furn||[];if(P.house.f.length<HLV[P.house.lv].f){P.house.f.push(id);calc();msg('ทำ '+n+' แล้ว วางในบ้านให้เลย','#ffd36a')}else{P.furn.push(id);msg('ทำ '+n+' แล้ว (เก็บในโกดัง บ้านเต็ม)','#ffd36a')}save();refresh();return}
+ if(a==='hsrm'){const id=P.house.f.splice(+v,1)[0];if(id){(P.furn=P.furn||[]).push(id);calc()}save();refresh();return}
+ if(a==='hspl'){if(P.house.f.length>=HLV[P.house.lv].f)return;const id=(P.furn||[]).splice(+v,1)[0];if(id){P.house.f.push(id);calc()}save();refresh();return}
+ if(a==='hsrest'){if(!P.house.f.includes('fu_bed'))return;const x=Math.min(25,5+Math.floor(hComfort()/8));P.rest={u:Date.now()+2400e3,x,on:0};P.hp=S.maxhp;P.sp=S.maxsp;calc();msg('นอนพักเต็มอิ่ม! EXP +'+x+'% 40 นาที · HP/SP เต็ม','#ffd36a');save();refresh();return}
+ if(a==='hsplant'){const[i,k]=v.split(',');const G=P.house.g=P.house.g||[];if(G[+i]||cnt(k)<1)return;decId(k,1);G[+i]={h:k,t:Date.now()+HERBT[k]*60000};save();refresh();return}
+ if(a==='hsharv'){const G=P.house.g,p=G[+v];if(!p||p.t>Date.now())return;const n=RI(3,5);addItem(p.h,n);let ex='';if(Math.random()<.3&&HNEXT[p.h]!==p.h){addItem(HNEXT[p.h],1);ex=' + '+IT[HNEXT[p.h]].n+' 1'}G[+v]=null;msg('เก็บ '+IT[p.h].n+' '+n+' ต้น'+ex,'#bfe8a0');save();refresh();return}
+ if(a==='csatk'){csStart(+v,'atk');return}
+ if(a==='csdef'){csStart(+v,'def');return}
+ if(a==='cscol'){csCollect(+v);return}
+ return _a(a,v)}}
+NPC.push({n:'นายหน้าบ้าน',a:'house',x:700,y:900,c:'#5a4a3a',h:'#8a6a4a'},{n:'กองบัญชาการสงคราม',a:'siege',x:600,y:300,c:'#6a2a2a',h:'#c8c8c8'});NJ.house='merch';NJ.siege='knight';
+TITLES.push({id:'t_lord',n:'ลอร์ดแห่งปราสาท',d:'ครอบครองปราสาทได้ 1 แห่ง',c:()=>csAny(),b:{hpPct:4,def:5}},{id:'t_home',n:'นักแต่งบ้าน',d:'ความสบายในบ้านถึง 80',c:()=>hComfort()>=80,b:{vit:3,spPct:5}});
+
 // ================= INIT =================
 P=load();
 if(P&&P.job&&JOBS[P.job]){P=Object.assign(newP(P.name),P);if(P.dead){P.dead=false;P.map=0;P.x=500;P.y=620;P.hp=1}P.inv.forEach(e=>{if(IT[e.id]&&IT[e.id].t==='card')P.ce[e.id]=1});calc();enterMap(P.map,P.x,P.y);msg('ยินดีต้อนรับกลับ '+P.name,'#ffd36a');stallOffline()}
@@ -2419,6 +2531,7 @@ window.advanceTime=ms=>{RT.manual=1;const n=Math.max(1,Math.round(ms/16.67));for
 {const m={n:'หอคอยไร้จุดจบ',lv:'∞',tower:1,secret:1,g:'#2a2230',g2:'#241e2a',tc:'#3a2a4a',dk:['pillar','rock','pillar','grave'],mobs:[],sz:1000},i=MAPS.length;m.portals=[{x:500,y:975,to:0,tx:500,ty:900}];MAPS.push(m);GTH.push(GTH[5]);AMBK.push(AMBK[5]);TINT.push('rgba(60,20,90,.18)');TWI=i;if(P.map===i)enterMap(0,500,620)}
 {const m={n:'ดันเจี้ยน',lv:'D',tower:1,secret:1,g:'#221a1a',g2:'#1c1618',tc:'#3a2424',dk:['pillar','grave','rock','pillar'],mobs:[],sz:1000},i=MAPS.length;m.portals=[{x:500,y:975,to:0,tx:500,ty:900}];MAPS.push(m);GTH.push(GTH[5]);AMBK.push(AMBK[5]);TINT.push('rgba(60,10,10,.2)');DGI=i;if(P.map===i)enterMap(0,500,620)}
 {const m={n:'อารีน่าวีรชน',lv:'PvP',tower:1,secret:1,g:'#5a4a36',g2:'#52432f',tc:'#6a5a40',dk:['pillar','pillar','rock'],mobs:[],sz:800},i=MAPS.length;m.portals=[{x:400,y:775,to:0,tx:500,ty:900}];MAPS.push(m);GTH.push(GTH[3]);AMBK.push(AMBK[3]);TINT.push('rgba(80,50,20,.08)');ARI=i;if(P.map===i)enterMap(0,500,620)}
+{const m={n:'ลานปราสาท',lv:'GvG',tower:1,secret:1,g:'#4a4a52',g2:'#42424a',tc:'#5a5a64',dk:['pillar','pillar','rock','pillar'],mobs:[],sz:1000},i=MAPS.length;m.portals=[{x:500,y:975,to:0,tx:500,ty:900}];MAPS.push(m);GTH.push(GTH[5]);AMBK.push(AMBK[5]);TINT.push('rgba(30,30,50,.12)');CSI=i;if(P.map===i)enterMap(0,500,620)}
 dailyInit();buildMinis();renderHot();hud();
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
