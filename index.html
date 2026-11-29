@@ -1666,7 +1666,7 @@ function genStock(){const k=RI(0,4),L=[],pick=a=>a[RI(0,a.length-1)];let sign=''
  if(k===4){const e=Object.keys(IT).filter(id=>IT[id].x&&id!=='oriwing');for(let i=RI(1,2);i>0;i--){const id=pick(e);L.push({id,p:Math.round(IT[id].p*R(2.5,4))})}sign='ของดรอป MVP'}
  return{L,sign}}
 function genBots(i){const M=MAPS[i],B=[],nm=[...BOTN].sort(()=>Math.random()-.5),J=Object.keys(JOBS),J1=J.slice(1,7),J2=J.slice(7).filter(k=>JOBS[k].t===2);
- const base=i?parseInt(M.lv):1,n=i===0?12:5,spots=[[260,450],[740,450],[360,650],[640,650],[280,820],[720,820]],bodies=SKINS.filter(s=>s.k==='body'),hats=SKINS.filter(s=>s.k==='hat'),auras=SKINS.filter(s=>s.k==='aura');
+ const base=i?(parseInt(M.lv)||Math.max(1,P.blv)):1,n=i===0?12:5,spots=[[260,450],[740,450],[360,650],[640,650],[280,820],[720,820]],bodies=SKINS.filter(s=>s.k==='body'),hats=SKINS.filter(s=>s.k==='hat'),auras=SKINS.filter(s=>s.k==='aura');
  for(let k=0;k<n;k++){const r=Math.random(),tier=i===0&&k<6?'normal':r<.07?'god':r<.2?'vet':r<.32?'idle':r<(i<=2?.62:.45)?'newbie':'normal';
   const pool=tier==='god'||tier==='vet'||i>=4?J2:i>=2?J1.concat(J2):J1,j=tier==='newbie'?'novice':pool[RI(0,pool.length-1)];
   const b={n:nm[k],j,tier,lv:tier==='god'?RI(92,99):tier==='vet'?RI(70,91):tier==='newbie'?RI(1,12):cl(base+RI(0,14),1,99),h:HAIR[RI(0,5)],x:R(100,M.sz-100),y:i===0?R(430,900):R(100,M.sz-100),mode:i===0?(k<6?'vend':tier==='idle'?'idle':'walk'):tier==='idle'?'idle':'fight',cd:R(0,1),wt:R(0,3),fx:Math.random()<.5?-1:1,emT:R(4,20),hc:0};
