@@ -709,7 +709,7 @@ function calc(){RT.gl=null;
   if(d.b)add(d.b);if(e.bx)add(e.bx);(e.c||[]).forEach(c=>IT[c]&&add(IT[c].b))}
  for(const k in P.sk){const s=SK[k];if(s&&s.t==='pas'&&P.sk[k]>0&&inLine(s.j))add(s.b(P.sk[k]))}
  for(const j of line(P.job))if(PASV[j])add(PASV[j][1]);{const q=P.pets&&P.pet!=null?P.pets[P.pet]:null;if(q){const hs=k=>q.sk===k||q.sk2===k;if(hs('ward'))add({red:8});if(hs('hunt'))add({expb:8})}}
- for(const k in RT.bf)add(SK[k].bf(RT.bf[k].l));if(P.title){const t=TITLES.find(t=>t.id===P.title);if(t)add(t.b)}
+ for(const k in RT.bf)add(SK[k].bf(RT.bf[k].l));if(P.title){const t=TITLES.find(t=>t.id===P.title);if(t)add(t.b)}if(RT.food&&RT.food.t>gt)add(RT.food.b);if(P.mnt&&MOUNTS[P.mnt])add({spd:MOUNTS[P.mnt].s});
  const g=k=>b[k]||0,st={};for(const k of STATS)st[k]=P.st[k]+g(k);
  const J=JOBS[P.job],ranged=wt==='bow',main=ranged?st.dex:st.str,sec=ranged?st.str:st.dex;
  S={...st,wt,ranged,
@@ -757,7 +757,7 @@ function itemName(e){const d=IT[e.id];return(e.r?'+'+e.r+' ':'')+(e.q?QN[e.q]+' 
 const bonusTxt=b=>b?Object.entries(b).map(([k,v])=>`${BL[k]||k} +${v}`).join(', '):'';
 function eqInfo(d){const a=[];if(d.wt)a.push(WT[d.wt]);if(d.atk)a.push('ATK '+d.atk);if(d.matk)a.push('MATK '+d.matk);if(d.def)a.push('DEF '+d.def);if(d.b)a.push(bonusTxt(d.b));if(d.lv>1)a.push('Lv '+d.lv);return a.join(' · ')}
 const cardsTxt=e=>e.c&&e.c.length?'การ์ด: '+e.c.map(c=>IT[c].n.replace('การ์ด','')).join(', ')+' · ':'';
-const useTxt=d=>d.mat?'วัตถุดิบ · ใช้ที่นักปรุงยาและช่างหลอม':d.t==='etc'?'ใช้ตีบวกที่ช่าง':d.hp?'ฟื้น HP '+d.hp:d.spr?'ฟื้น SP '+d.spr:d.cure?'แก้สถานะผิดปกติทั้งหมด':d.endow?'อาวุธเป็นธาตุ'+ELN[d.endow]+' 5 นาที':d.fx==='town'?'กลับเมืองทันที':'สุ่มตำแหน่งในแมพ';
+const useTxt=d=>d.fish>=0?'ปลา · ทำอาหารที่ชาวประมงเฒ่า หรือขาย':d.fish===-2?'เหยื่อตกปลา':d.mat?'วัตถุดิบ · ใช้ที่นักปรุงยาและช่างหลอม':d.t==='etc'?'ใช้ตีบวกที่ช่าง':d.hp?'ฟื้น HP '+d.hp:d.spr?'ฟื้น SP '+d.spr:d.cure?'แก้สถานะผิดปกติทั้งหมด':d.endow?'อาวุธเป็นธาตุ'+ELN[d.endow]+' 5 นาที':d.fx==='town'?'กลับเมืองทันที':'สุ่มตำแหน่งในแมพ';
 function allEq(){return[...Object.entries(P.eq).filter(([s,e])=>e).map(([s,e])=>['e'+s,e]),...P.inv.map((e,i)=>['i'+i,e]).filter(([r,e])=>IT[e.id].t==='eq')]}
 const getRef=r=>r[0]==='e'?P.eq[r.slice(1)]:P.inv[+r.slice(1)];
 function delRef(r){if(r[0]==='e')P.eq[r.slice(1)]=null;else P.inv.splice(+r.slice(1),1)}
@@ -1130,8 +1130,8 @@ function gatherDone(n){const M=MAPS[P.map],T=nodeTbl(M),L=n.k==='H'?T.H:T.O,lv=g
  if(got.gemr)ban('ได้อัญมณีดิบ!');hidSide('gath');n.rt=gt+R(55,95);burst(n.x,n.y-10,n.k==='H'?'wind':'earth',10)}
 function gatherTick(dt,M){const N=RT.nodes||[];for(const n of N)if(n.rt&&gt>n.rt)n.rt=0;
  if(RT.gath){const g=RT.gath;if(P.dead||RT.tg||RT.hitT>g.t0||(RT.mv&&RT.mv!==g.mv)||D(P,g.n)>60){RT.gath=null;return}RT.moving=false;if(gt>=g.t){RT.gath=null;RT.gn=null;gatherDone(g.n)}return}
- if(RT.gn){const n=RT.gn;if(n.rt||RT.tg||P.dead){RT.gn=null;return}if(D(P,n)<46){const dur=Math.max(1.2,2.6-glv()*.07);RT.gath={n,t0:gt,t:gt+dur,dur,mv:null};RT.mv=null;RT.face=n.x<P.x?-1:1}return}
- if(P.auto&&P.agat&&!RT.tg&&!M.town&&!RT.rush&&!RT.mobs.some(m=>!m.dead&&m.agg&&D(P,m)<350)){let b=null,bd=520;for(const n of N)if(!n.rt){const d=D(P,n);if(d<bd){bd=d;b=n}}if(b&&!RT.mobs.some(m=>!m.dead&&D(m,b)<220&&m.d.aggro)){RT.gn=b;RT.mv={x:b.x,y:b.y}}}}
+ if(RT.gn){const n=RT.gn;if(n.rt||RT.tg||P.dead){RT.gn=null;return}if(D(P,n)<46){if(n.k==='F'){RT.gn=null;RT.mv=null;fishStart(n);return}const dur=Math.max(1.2,2.6-glv()*.07);RT.gath={n,t0:gt,t:gt+dur,dur,mv:null};RT.mv=null;RT.face=n.x<P.x?-1:1}return}
+ if(P.auto&&P.agat&&!RT.tg&&!M.town&&!RT.rush&&!RT.mobs.some(m=>!m.dead&&m.agg&&D(P,m)<350)){let b=null,bd=520;for(const n of N)if(!n.rt&&n.k!=='F'){const d=D(P,n);if(d<bd){bd=d;b=n}}if(b&&!RT.mobs.some(m=>!m.dead&&D(m,b)<220&&m.d.aggro)){RT.gn=b;RT.mv={x:b.x,y:b.y}}}}
 function drawNode(n){const x=n.x,y=n.y,s=PX;if(n.k==='H'){const c=n.lvc||(n.lvc=(nodeTbl(MAPS[P.map]).H[0][0]==='herbr'?'#e8453c':nodeTbl(MAPS[P.map]).H[0][0]==='herby'?'#f0d040':'#f0f0f0'));
   cx.fillStyle='#2e5a26';[[-3,0],[-2,-1],[-1,-2],[0,-3],[1,-2],[2,-1],[3,0],[-1,-1],[0,-1],[1,-1],[0,-2],[0,0]].forEach(([a,b])=>cx.fillRect(x+a*s,y+b*s-s,s,s));cx.fillStyle='#4e8a3e';[[-2,-2],[2,-2],[0,-4],[-1,-3],[1,-3]].forEach(([a,b])=>cx.fillRect(x+a*s,y+b*s-s,s,s));
   const b=.6+.4*Math.sin(gt*3+n.ph);cx.fillStyle=c;[[-2,-3],[2,-3],[0,-5]].forEach(([a,q])=>cx.fillRect(x+a*s,y+q*s-s,s,s));cx.globalAlpha=.25*b;el(x,y-12,12,8,c);cx.globalAlpha=1}
@@ -1497,7 +1497,7 @@ function act(a,v){
  case'ins':{const e=getRef(v),c=P.inv[RT.card];if(e&&c){(e.c=e.c||[]).push(c.id);dec(RT.card);calc();msg('เสียบ '+IT[c.id].n+' แล้ว','#ff9af0')}RT.card=null;refresh();break}
  case'buy':{const[id,q]=v.split(',');const c=buyP(id)*q;if(P.z<c)return msg('Zeny ไม่พอ','#f99');P.z-=c;addItem(id,+q);msg('ซื้อ '+IT[id].n+' ×'+q);refresh();break}
  case'sell':{const e=P.inv[+v];if(!e)break;const z=sellP(IT[e.id])*(e.q||1);P.z+=z;P.inv.splice(+v,1);RT.dirty=1;msg('ขายได้ '+fmt(z)+' z');refresh();break}
- case'sellall':{let z=0;for(let i=P.inv.length-1;i>=0;i--){const e=P.inv[i];if(IT[e.id].t==='etc'&&!e.id.startsWith('ore')){z+=sellP(IT[e.id])*e.q;P.inv.splice(i,1)}}P.z+=z;msg('ขายของดรอปได้ '+fmt(z)+' z');refresh();break}
+ case'sellall':{let z=0;for(let i=P.inv.length-1;i>=0;i--){const e=P.inv[i];if(IT[e.id].t==='etc'&&!e.id.startsWith('ore')&&!(IT[e.id].fish>=2)&&e.id!=='f_bait'){z+=sellP(IT[e.id])*e.q;P.inv.splice(i,1)}}P.z+=z;msg('ขายของดรอปได้ '+fmt(z)+' z');refresh();break}
  case'ref':{const e=getRef(v);if(!e)break;const d=IT[e.id],ore=d.s==='w'?'ore':'ore2',z=refZ(e);if(!cnt(ore))return msg('ไม่มี'+IT[ore].n,'#f99');if(P.z<z)return msg('Zeny ไม่พอ','#f99');
   P.z-=z;decId(ore);if(Math.random()*100<rate(e)){e.r++;P.maxref=Math.max(P.maxref||0,e.r);ban('ตีบวกสำเร็จ! '+itemName(e));msg('ตีบวกสำเร็จ '+itemName(e)+' · ตอนนี้ได้ '+refTxt(d,e.r),'#ffd36a');fx(P.x,P.y,70,'#ffd36a',.7);burst(P.x,P.y-30,'holy',24);RT.hs=.08}else{const nm=itemName(e);P.rfail=(P.rfail||0)+1;delRef(v);ban('แตก! '+nm);msg(nm+' แตกหายไป...','#ff6a5a')}calc();refresh();break}
  case'job':{const J=JOBS[v];if(J&&J.t===3){if(JOBS[P.job].t!==2||!SECRET[v].c()||P.jlv<40)break;P.jprev=P.job}else if(!J||J.p!==P.job)break;if(P.jlv<(JOBS[P.job].t?40:10))break;P.job=v;P.jlv=1;P.jx=0;if(J.g)addItem(J.g);if(J.t===2)addItem('wpot',10);calc();P.hp=S.maxhp;P.sp=S.maxsp;ban('เปลี่ยนอาชีพเป็น '+J.n+'!');msg('เปลี่ยนอาชีพเป็น '+J.n+(J.g?' · ได้รับ '+IT[J.g].n:'')+' · ดูสกิลใหม่ที่เมนูสกิล','#ffd36a');fx(P.x,P.y,80,'#ffe27a',1);refresh();RT.dirty=1;break}
@@ -1580,7 +1580,7 @@ function update(dt){gt+=dt;RT.dt=dt;RT.shk=Math.max(0,RT.shk-dt*25);if(!P||!S)re
   if(P.auto&&!M.town){
    if(P.hp<S.maxhp*P.ahp/100)usePot('hp',true);if((RT.pst.poison>gt||RT.pst.burn>gt||RT.pst.freeze>gt)&&cnt('gpot')&&gt>=RT.potT){useItem(P.inv.findIndex(e=>e.id==='gpot'));RT.potT=gt+.4}
    if(RT.wev&&RT.wev.k==='boss'&&!RT.wev.m.dead&&RT.tg!==RT.wev.m&&D(P,RT.wev.m)<1000&&gt>RT.pauseT&&!RT.npc)RT.tg=RT.wev.m;
-    if(gt>RT.pauseT&&!RT.tg&&!RT.npc&&!RT.mv&&!RT.gath&&!RT.gn){const l=P.apick&&nearLoot(450);if(l)RT.mv={x:l.x,y:l.y,lo:l};else{const nn=P.agat&&!RT.rush&&(RT.nodes||[]).some(n=>!n.rt&&D(P,n)<520&&!RT.mobs.some(m=>!m.dead&&D(m,n)<220&&m.d.aggro))&&!RT.mobs.some(m=>!m.dead&&m.agg&&D(P,m)<350);if(!nn)RT.tg=nearest(P,800,1)}}
+    if(gt>RT.pauseT&&!RT.tg&&!RT.npc&&!RT.mv&&!RT.gath&&!RT.gn){const l=P.apick&&nearLoot(450);if(l)RT.mv={x:l.x,y:l.y,lo:l};else{const nn=P.agat&&!RT.rush&&(RT.nodes||[]).some(n=>!n.rt&&n.k!=='F'&&D(P,n)<520&&!RT.mobs.some(m=>!m.dead&&D(m,n)<220&&m.d.aggro))&&!RT.mobs.some(m=>!m.dead&&m.agg&&D(P,m)<350);if(!nn)RT.tg=nearest(P,800,1)}}
    if((RT.ug||0)>=100&&RT.tg&&(RT.tg.d.boss||RT.tg.d.mini||RT.mobs.filter(m=>!m.dead&&D(P,m)<260).length>=3))ult();
    if(RT.tg&&!RT.pend)for(const id of P.hot){const s=id&&SK[id],l=id&&P.sk[id];if(!s||!l||(RT.cd[id]||0)>=gt||P.sp<=s.sp(l)+S.maxsp*.15)continue;if(s.t==='buff'){if(RT.bf[id])continue;cast(id);break}if(s.t==='heal'&&P.hp>=S.maxhp*.6)continue;cast(id);break}}
   let goal=null;const ok=canAct();
@@ -1816,6 +1816,7 @@ function GI(gl,col){const k='v2'+gl+col;if(ICN[k])return ICN[k];const N=40,c=mkC
  case'wing':for(const sx of[-1,1]){g.save();g.scale(sx,1);P([[1,4],[6,-10],[15,-14],[13,-6],[16,-3],[11,1],[13,5],[5,9]],L('#ffffff',sh(.9),0,-14,14,8));g.restore()}break;
  case'card':g.rotate(-.12);P([[-9,-13],[9,-13],[9,13],[-9,13]],L('#fff4fa','#d8b0d0',0,-13,0,13));g.shadowColor='transparent';P([[-6,-10],[6,-10],[6,2],[-6,2]],L(hi,dk,0,-10,0,2),null);break;
  case'flame':P([[0,-15],[6,-6],[10,2],[8,10],[0,14],[-8,10],[-10,2],[-5,-4],[-3,2]],L('#fff0a0','#e0401a',0,-15,0,14));g.shadowColor='transparent';P([[0,-4],[4,4],[2,10],[-2,10],[-4,4]],'#fff6c8',null);break;
+ case'fish':P([[-13,0],[-4,-8],[6,-7],[11,0],[6,7],[-4,8]],L(hi,dk,0,-8,0,8));P([[9,0],[16,-7],[16,7]],L(hi,dk,0,-7,0,7));g.shadowColor='transparent';E(-7,-2,1.8,1.8,'#111',null);break;
  case'drop':P([[0,-15],[8,0],[8,6],[0,13],[-8,6],[-8,0]],L(hi,dk,0,-15,0,13));g.shadowColor='transparent';E(-3,2,1.8,3.5,'rgba(255,255,255,.7)',null);break;
  case'snow':g.shadowColor='transparent';for(let a=0;a<6;a++){g.save();g.rotate(a*1.047);Ln([[0,0],[0,-14]],hi,2.2);Ln([[0,-8],[4,-12]],hi,1.4);Ln([[0,-8],[-4,-12]],hi,1.4);g.restore()}E(0,0,3,3,'#fff',null);break;
  case'bolt':P([[3,-16],[-8,2],[-1,2],[-4,16],[9,-3],[1,-3]],L('#fffbd0',mid,0,-16,0,16));break;
@@ -2110,7 +2111,7 @@ function draw(){if(!P||!S)return;const M=MAPS[P.map],sz=M.sz;
   else if(k===4)pixC(o,o.x,o.y,.85,(o.fx||1)+'|'+(o.mv?1:0)+'|'+(o.down>gt?1:0)+'|'+(gt-(o.sw||-9)<.12?1:0),()=>{if(o.down>gt){cx.save();cx.rotate(-1.4);drawHuman(0,0,{c:'#5a5a5a',h:o.h,ns:1});cx.restore()}else drawHuman(0,0,{c:o.skin?o.skin.body:JOBS[o.j].c,h:o.h,mv:o.mv,dir:o.fx||1,wt:o.mode==='idle'?null:((IT[(o.g||(o.g=botGear(o.j,o.lv||1))).w]||{}).wt||JOBS[o.j].w[0]),sw:gt-(o.sw||-9)<.12,cape:o.skin?o.skin.cape:null,job:o.j,body:o.skin?o.skin.body:null,gear:o.g||(o.g=botGear(o.j,o.lv||1)),hat:o.skin&&o.skin.hat,aura:o.skin&&o.skin.aura,sit:o.mode==='idle'||o.mode==='vend'})},.5)
   else if(k===5)drawPet(o)
   else if(P.dead)pix(P.x,P.y,1,()=>{cx.rotate(-1.4);drawHuman(0,0,{c:'#8a8a8a',h:P.hair,ns:1})})
-  else{{const w=wearOf();if(!drawHero(RT,pSpr(),{x:P.x,y:P.y,mv:RT.moving,fx:RT.face,atkT:RT.swing,hurtT:RT.hitT,hurtD:-(RT.face||1),hat:w.hat,aura:w.aura,gear:RT.gl||(RT.gl=gearLook()),dye:P.wear.dye?SKINS.find(x=>x.id===P.wear.dye)?.dye:null,fam:famOf()}))pixC(RT,P.x,P.y,.85,RT.face+'|'+(RT.moving?1:0)+'|'+(gt-RT.swing<.12?1:0)+'|'+P.job+S.wt+P.hair+P.eye+JSON.stringify(P.wear)+JSON.stringify(gearOfP()),()=>drawHuman(0,0,pOpts(w)),.5)}if(RT.shield>0){cx.globalAlpha=.22;el(P.x,P.y-20,22,28,'#bfe8ff');cx.globalAlpha=1}drawSt(P.x,P.y,RT.pst,1)}}
+  else{{const w=wearOf();drawMount();if(!drawHero(RT,pSpr(),{x:P.x,y:P.y-mntY(),mv:RT.moving,fx:RT.face,atkT:RT.swing,hurtT:RT.hitT,hurtD:-(RT.face||1),hat:w.hat,aura:w.aura,gear:RT.gl||(RT.gl=gearLook()),dye:P.wear.dye?SKINS.find(x=>x.id===P.wear.dye)?.dye:null,fam:famOf()}))pixC(RT,P.x,P.y,.85,RT.face+'|'+(RT.moving?1:0)+'|'+(gt-RT.swing<.12?1:0)+'|'+P.job+S.wt+P.hair+P.eye+JSON.stringify(P.wear)+JSON.stringify(gearOfP()),()=>drawHuman(0,0,pOpts(w)),.5)}if(RT.shield>0){cx.globalAlpha=.22;el(P.x,P.y-20,22,28,'#bfe8ff');cx.globalAlpha=1}drawSt(P.x,P.y,RT.pst,1)}}
  for(const f of RT.fx){const p=f.t/f.d;if(f.ar){const x=f.x+(f.x2-f.x)*p,y=f.y+(f.y2-f.y)*p,a=Math.atan2(f.y2-f.y,f.x2-f.x);cx.strokeStyle='#f5e6c0';cx.lineWidth=2;cx.beginPath();cx.moveTo(x-Math.cos(a)*12,y-Math.sin(a)*12);cx.lineTo(x,y);cx.stroke();continue}
   if(f.pil){cx.globalAlpha=(1-p)*.45;cx.fillStyle=f.c;cx.fillRect(f.x-f.r/2,f.y-160,f.r,160);cx.globalAlpha=1;continue}const r=f.r*(.3+.7*p);cx.globalAlpha=(1-p)*.3;el(f.x,f.y,r,r*.5,f.c);cx.globalAlpha=1-p;cx.strokeStyle=f.c;cx.lineWidth=4*(1-p)+1;cx.beginPath();cx.ellipse(f.x,f.y,r,r*.5,0,0,7);cx.stroke();cx.globalAlpha=1}
  drawVF();
@@ -2214,6 +2215,111 @@ WIN.stall=()=>{const tb=RT.tab==='add'?'add':'shop',L=P.stall||[];let h=tabs([['
  return _a(a,v)}}
 NPC.push({n:'สมาคมทหารรับจ้าง',a:'party',x:170,y:730,c:'#3a4a6a',h:'#c8c8d8'},{n:'แผงขายของของฉัน',a:'stall',x:500,y:880,c:'#8a6a2a',h:'#3a2a1a'});
 NJ.party='knight';NJ.stall='merch';
+
+// ===== FISHING + COOKING + MOUNTS =====
+const FBAND=[
+ [['f_carp','ปลาตะเพียนเงิน',40,'#d8e0e8',0],['f_cat','ปลาดุกโคลน',50,'#7a6a4a',0],['f_gtil','ปลานิลทอง',400,'#f0c040',1],['f_moss','ปลาไหลมอสเรืองแสง',2500,'#7ae0a0',2]],
+ [['f_sand','ปลาหมอทราย',120,'#d8b070',0],['f_crab','ปูก้ามแดง',140,'#e05a3a',0],['f_squid','หมึกเงา',900,'#6a5a9a',1],['f_coral','ปลาปะการังรุ้ง',6000,'#ff8ad8',2]],
+ [['f_blind','ปลาผลึกตาบอด',260,'#b8d8f0',0],['f_ice','ปลาหิมะ',280,'#e8f4ff',0],['f_lant','ปลาตะเกียงใต้ดิน',1800,'#ffe07a',1],['f_frost','ฉลามน้ำแข็ง',12000,'#8ad0ff',2]],
+ [['f_bone','ปลากระดูก',450,'#e8e0d0',0],['f_grave','ปลาไหลสุสาน',480,'#5a6a4a',0],['f_ghost','ปลาวิญญาณ',3500,'#c8d8ff',1],['f_moon','ปลาจันทร์ดำ',22000,'#5a4a8a',2]],
+ [['f_ash','ปลาเถ้าถ่าน',700,'#8a7a7a',0],['f_cloud','ปลาเมฆ',750,'#f0f0ff',0],['f_flame','ปลาเพลิง',6000,'#ff7a2a',1],['f_star','ปลาดาวตก',40000,'#ffe8a0',2]]];
+const FLEG={'ทุ่งหญ้าเอลดอร์':['fl_1','ราชาตะเพียนทุ่งทอง','#ffd36a'],'ป่ามอสวูด':['fl_2','งูน้ำมอสพันปี','#7ad87a'],'ทะเลทรายสนธยา':['fl_3','วาฬทรายสนธยา','#e0b070'],'ถ้ำผลึกลึก':['fl_4','ปลาผลึกราชินี','#b8e0ff'],'ปราสาทร้าง':['fl_5','ปลาคูเมืองต้องสาป','#b0a0c0'],'ปากปล่องอัคนี':['fl_6','ปลาราชันมังกร','#ff6a1a'],'ชายฝั่งคลื่นคราม':['fl_7','ฉลามคลื่นคราม','#4a9ad8'],'แดนหิมะนิรันดร์':['fl_8','วาฬน้ำแข็งนิรันดร์','#d8f0ff'],'สุสานไร้นาม':['fl_9','ปลาวิญญาณไร้นาม','#c0d0b0'],'แดนลอยฟ้า':['fl_10','ปลาเมฆสวรรค์','#f0f0ff'],'ห้วงอเวจี':['fl_11','อสูรห้วงลึก','#a04ad8'],'ป่าจันทราลับ':['fl_12','ปลาจันทราลับ','#b8a8ff']};
+FBAND.forEach((B,bi)=>B.forEach(([id,n,p,mc,r])=>it(id,{n,t:'etc',p,mc,fish:r,band:bi})));
+Object.entries(FLEG).forEach(([mn,[id,n,mc]],k)=>it(id,{n,t:'etc',p:60000+k*15000,mc,fish:3,map:mn}));
+it('f_junk',{n:'รองเท้าบูทขึ้นสนิม',t:'etc',p:10,mc:'#7a6a5a',fish:-1});
+it('f_bait',{n:'เหยื่อหนอนเรืองแสง',t:'etc',p:60,mc:'#e0a0c0',fish:-2});
+const FOODS=[['d_grill','ปลาย่างเกลือ',[['f_carp',2],['f_cat',1]],{atk:15,hit:6},'#e8a060'],['d_curry','แกงปูก้ามแดง',[['f_crab',2],['f_sand',2]],{atkPct:5,crit:4},'#e05a3a'],['d_sashimi','ซาชิมิผลึก',[['f_blind',2],['f_ice',2]],{matkPct:6,int:4},'#b8d8f0'],['d_stew','สตูว์ปลาวิญญาณ',[['f_ghost',1],['f_bone',3]],{flee:15,agi:5},'#c8d8ff'],['d_feast','ปลาเพลิงย่างทั้งตัว',[['f_flame',1],['f_ash',3]],{atkPct:8,matkPct:8,hpPct:8},'#ff7a2a'],['d_royal','ซุปราชันย์แห่งสายน้ำ',[['LEG',1]],{str:5,agi:5,vit:5,int:5,dex:5,luk:5,hpPct:15},'#ffd36a']];
+FOODS.forEach(([id,n,,b,mc])=>it(id,{n,t:'use',p:id==='d_royal'?50000:1500,mc,food:{b,dur:id==='d_royal'?1800:900}}));
+const RODS=[{n:'คันไม้ไผ่',p:0,z:0,rm:1,bw:0},{n:'คันเหล็กกล้า',p:25000,z:.05,rm:1.25,bw:.25},{n:'คันมิธริล',p:150000,z:.1,rm:1.6,bw:.45},{n:'คันเทพสมุทร',p:600000,leg:3,z:.16,rm:2.2,bw:.6}];
+const flv=()=>Math.min(20,1+Math.floor(Math.sqrt((P.fsx||0)/10)));
+const fLegCnt=()=>Object.values(FLEG).filter(([id])=>(P.fbk||{})[id]).length;
+TITLES.push({id:'t_fish1',n:'นักตกปลาสมัครเล่น',d:'ตกปลาได้ 100 ตัว',c:()=>(P.fcnt||0)>=100,b:{luk:3,dex:2}},{id:'t_fish2',n:'ราชันแห่งสายน้ำ',d:'ตกปลาในตำนานได้ 5 ชนิด',c:()=>fLegCnt()>=5,b:{luk:6,crit:3,hpPct:5}},{id:'t_rider',n:'นักขี่ผู้ช่ำชอง',d:'มีพาหนะ 3 ตัว',c:()=>(P.mounts||[]).length>=3,b:{agi:4,flee:5}});
+// spots
+{const _gn=genNodes;genNodes=function(M){_gn(M);fishEnd();if(M.town||M.tower||!M.mobs||!M.mobs.length)return;const G=RT.gnd,N=G?G.N:0,T=(x,y)=>G?G.T[cl(y/PX|0,0,N-1)*N+cl(x/PX|0,0,N-1)]:0;let n=0;
+ const ok=(x,y)=>!blocked(x,y)&&!blocked(x+30,y)&&!blocked(x-30,y)&&M.portals.every(p=>Math.hypot(x-p.x,y-p.y)>160)&&RT.nodes.every(q=>Math.hypot(q.x-x,q.y-y)>120);
+ for(let t=0;t<400&&n<3;t++){const x=R(80,M.sz-80),y=R(80,M.sz-80);if(!ok(x,y))continue;let w=0;for(let a=0;a<8&&!w;a++){const v=T(x+Math.cos(a*.785)*46,y+Math.sin(a*.785)*46);if(v===2||v===3)w=v}if(!w)continue;RT.nodes.push({nd:1,k:'F',x,y,rt:0,ph:R(0,6),lava:w===3});n++}
+ for(let t=0;t<200&&n<3;t++){const x=R(80,M.sz-80),y=R(80,M.sz-80);if(!ok(x,y))continue;RT.nodes.push({nd:1,k:'F',x,y,rt:0,ph:R(0,6),lava:MAPS[P.map].n==='ปากปล่องอัคนี'});n++}}}
+{const _dn=drawNode;drawNode=function(n){if(n.k!=='F')return _dn(n);const x=n.x,y=n.y,lv=n.lava,F=RT.fish&&RT.fish.n===n;
+ el(x,y,26,10,lv?'#7a2a10':'#1e4a6a');el(x,y-1,23,8,lv?'#e0581a':'#3a7ab0');cx.globalAlpha=.5;el(x-6,y-3,7,2,lv?'#ffd070':'#bfe8ff');cx.globalAlpha=1;
+ for(let k=0;k<2;k++){const q=((gt*.6+n.ph+k*.5)%1);cx.globalAlpha=(1-q)*.6;cx.strokeStyle=lv?'#ffb050':'#cfeeff';cx.lineWidth=1.5;cx.beginPath();cx.ellipse(x+(k?8:-5),y+(k?2:-1),3+q*10,1.2+q*4,0,0,7);cx.stroke()}cx.globalAlpha=1;
+ if(!F&&Math.sin(gt*1.3+n.ph)>.3){cx.globalAlpha=.35;el(x+Math.sin(gt*.9+n.ph)*10,y+1,6,2,'#0a1a2a');cx.globalAlpha=1}
+ if(!F&&!n.rt){const b=Math.sin(gt*3+n.ph);ptxt(x,y-20+b*2,'🎣','#fff','14px sans-serif')}
+ if(F){const f=RT.fish,bob=f.st==='bite'?Math.sin(gt*30)*3+4:Math.sin(gt*3)*1.5,bx=x+(RT.face>0?-4:4),by=y-2+bob,hx=P.x+RT.face*14,hy=P.y-mntY()-34;
+  cx.strokeStyle='rgba(240,240,240,.8)';cx.lineWidth=1;cx.beginPath();cx.moveTo(hx,hy);cx.quadraticCurveTo((hx+bx)/2,Math.max(hy,by)+10,bx,by-3);cx.stroke();
+  cx.fillStyle='#e8453c';cx.fillRect(bx-2,by-5,4,3);cx.fillStyle='#fff';cx.fillRect(bx-2,by-2,4,2);
+  if(f.st==='bite'){cx.globalAlpha=.6;el(bx,by+2,10+Math.sin(gt*20)*3,3,'#fff');cx.globalAlpha=1;ptxt(x,y-34,'!','#ffd36a','700 22px Kanit,sans-serif')}}}}
+// minigame
+function fTable(M){const lv=parseInt(M.lv)||1,b=Math.min(4,Math.floor(lv/20));return{B:FBAND[b],L:FLEG[M.n],lv}}
+function fishUI(){let u=document.getElementById('fishui');if(u)return u;u=document.createElement('div');u.id='fishui';
+ u.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:170px;width:300px;max-width:88vw;background:rgba(18,14,10,.93);border:1px solid #c9a24e;border-radius:14px;padding:10px 12px;z-index:60;color:#f0e6cc;font-family:Kanit,sans-serif;text-align:center;display:none;touch-action:manipulation;user-select:none;-webkit-user-select:none';
+ u.innerHTML='<div id="fu_t" style="font-weight:600;font-size:15px;margin-bottom:6px">ตกปลา</div><div id="fu_bar" style="position:relative;height:22px;background:#2a2620;border-radius:11px;overflow:hidden;border:1px solid #5a4a2a"><div id="fu_z" style="position:absolute;top:0;bottom:0;background:rgba(90,208,106,.55);border-left:2px solid #7af08a;border-right:2px solid #7af08a"></div><div id="fu_c" style="position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2px;background:#ffd36a;box-shadow:0 0 6px #ffd36a"></div></div><div id="fu_s" style="font-size:13px;margin:6px 0;min-height:18px;color:#d8d0bc"></div><div style="display:flex;gap:8px"><button id="fu_go" style="flex:3;padding:16px 4px;font-size:18px;font-weight:600;border-radius:10px;background:#3a5a2a;color:#fff;border:1px solid #7af08a">ดึง!</button><button id="fu_x" style="flex:1;padding:16px 4px;font-size:14px;border-radius:10px;background:#3a2a2a;color:#ddd;border:1px solid #6a4a4a">เลิก</button></div>';
+ document.body.appendChild(u);u.querySelector('#fu_go').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fishTap()});u.querySelector('#fu_x').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fishEnd('เก็บเบ็ดแล้ว')});u.addEventListener('pointerdown',e=>e.stopPropagation());return u}
+function fishStart(n){if(P.dead)return;if(!n.uses)n.uses=RI(3,5);if(P.auto){P.auto=false;try{hud()}catch(e){}msg('ปิดออโต้ระหว่างตกปลา','#bfe8ff')}
+ RT.tg=RT.mv=RT.pend=null;RT.face=n.x<P.x?-1:1;const bait=P.fbait!==false&&cnt('f_bait')>0;if(bait)decId('f_bait');
+ RT.fish={n,map:P.map,st:'wait',t:gt+R(1.6,5)*(bait?.6:1),t0:gt,bait,cur:0,dir:1,hit:0,miss:0};const u=fishUI();u.style.display='block';fishPaint()}
+function fishEnd(s){const u=document.getElementById('fishui');if(u)u.style.display='none';if(s&&RT.fish)msg(s,'#bfe8ff');RT.fish=null}
+function fishRoll(M){const T=fTable(M),rod=RODS[P.rod||0],m=rod.rm*(RT.fish.bait?1.6:1)*(1+flv()*.03),r=Math.random();
+ if(r<.06)return{id:'f_junk',r:-1};if(r<.072)return{id:'CHEST',r:1};const q=Math.random();
+ if(T.L&&q<.003*m)return{id:T.L[0],r:3};const pool=r2=>T.B.filter(f=>f[4]===r2);if(q<.028*m)return{id:pool(2)[0][0],r:2};if(q<.16*m)return{id:pool(1)[0][0],r:1};const c=pool(0);return{id:c[RI(0,c.length-1)][0],r:0}}
+function fishPaint(){const f=RT.fish,u=document.getElementById('fishui');if(!f||!u)return;const $$=s=>u.querySelector(s);
+ const tl={wait:'รอปลากินเบ็ด...',bite:'ปลากินเบ็ด! กดดึงเลย!',reel:'กดตอนเส้นเหลืองอยู่ในโซนเขียว'}[f.st];$$('#fu_t').textContent=tl;$$('#fu_t').style.color=f.st==='bite'?'#ffd36a':'#f0e6cc';
+ const z=f.st==='reel'?f.zw:0;$$('#fu_z').style.left=(f.zx||0)*100+'%';$$('#fu_z').style.width=z*100+'%';$$('#fu_c').style.left=(f.st==='reel'?f.cur:0)*100+'%';$$('#fu_c').style.display=f.st==='reel'?'block':'none';
+ $$('#fu_s').innerHTML=f.st==='reel'?`ดึงได้ ${'●'.repeat(f.hit)}${'○'.repeat(f.need-f.hit)} · พลาด ${'✕'.repeat(f.miss)}${'·'.repeat(3-f.miss)}${f.r>=2?' · <b style="color:#ffd36a">ตัวใหญ่!</b>':''}`:`ทักษะตกปลา Lv ${flv()} · ${RODS[P.rod||0].n}${f.bait?' · ใช้เหยื่อ':''}`;
+ $$('#fu_go').style.background=f.st==='bite'?'#8a6a1a':'#3a5a2a'}
+function fishTap(){const f=RT.fish;if(!f)return;
+ if(f.st==='wait'){f.t=gt+R(1.2,3);txt(P.x,P.y-60,'ดึงเร็วไป','#aaa');fishPaint();return}
+ if(f.st==='bite'){const c=fishRoll(MAPS[P.map]);f.c=c;f.r=Math.max(0,c.r);const rod=RODS[P.rod||0];f.st='reel';f.need=2+f.r;f.zw=cl(.27-f.r*.05+rod.z+flv()*.004,.08,.5);f.zx=R(0,1-f.zw);f.sp=.85+f.r*.35;f.cur=0;f.dir=1;fishPaint();return}
+ if(f.st==='reel'){if(f.cur>=f.zx&&f.cur<=f.zx+f.zw){f.hit++;txt(P.x,P.y-60,'ดึง!','#7af08a');if(f.hit>=f.need)return fishCatch();f.zx=R(0,1-f.zw);f.sp*=1.08}else{f.miss++;txt(P.x,P.y-60,'พลาด','#f99');if(f.miss>=3){fishEnd();msg('สายขาด ปลาหลุดไปแล้ว...','#f99');return}}fishPaint()}}
+function fishCatch(){const f=RT.fish,n=f.n,c=f.c,M=MAPS[P.map];
+ if(c.id==='CHEST'){chest(P.x+RT.face*30,P.y,parseInt(M.lv)||1,1);ban('ตกได้หีบสมบัติ!')}
+ else{const d=IT[c.id],cm=c.r<0?0:Math.round(R(15,45)*(1+c.r*.8)*(1+Math.random()*.6));addItem(c.id,1);P.fbk=P.fbk||{};const b=P.fbk[c.id]=P.fbk[c.id]||{n:0,m:0},nw=!b.n,rec=cm>b.m&&b.n>0;b.n++;b.m=Math.max(b.m,cm);if(c.r>=0)P.fcnt=(P.fcnt||0)+1;
+  txt(P.x,P.y-74,'+'+d.n,d.mc,c.r>=2);msg('ตกได้ '+d.n+(cm?' ขนาด '+cm+' ซม.':'')+(nw?' · ใหม่ในสมุดปลา!':rec?' · ทำลายสถิติ!':''),c.r>=2?'#ffd36a':c.r===1?'#9fd0ff':'#d8f0ff');
+  if(c.r===3){ban('ปลาในตำนาน! '+d.n);fx(P.x,P.y,120,d.mc,1.2);RT.shk=6}else if(c.r===2){ban('ได้ '+d.n+'!');fx(P.x,P.y,70,d.mc,.8)}
+  const ol=flv();P.fsx=(P.fsx||0)+[1,2,6,15,50][c.r+1];if(flv()>ol){ban('ทักษะตกปลา Lv '+flv());msg('ทักษะตกปลาขึ้น: โซนเขียวกว้างขึ้น ปลาหายากมาบ่อยขึ้น','#ffd36a')}}
+ burst(n.x,n.y-6,n.lava?'fire':'water',12);n.uses--;fishEnd();if(n.uses<=0){n.rt=gt+R(60,100);msg('ปลาแถวนี้หมดแล้ว ลองจุดอื่นหรือรอสักพัก','#aaa')}
+ else if(!P.dead)RT.q.push({t:gt+.6,f:()=>{if(!RT.fish&&!RT.tg&&!RT.mv&&D(P,n)<60&&!n.rt&&P.map===MAPS.indexOf(M))fishStart(n)}})}
+function fishTick(dt){if(RT.food&&RT.food.t<gt){RT.food=null;calc();msg('ฤทธิ์อาหารหมดแล้ว','#aaa')}
+ const f=RT.fish;if(!f)return;if(P.dead||f.map!==P.map||RT.tg||RT.mv||RT.hitT>f.t0||D(P,f.n)>70)return fishEnd(RT.hitT>f.t0?'โดนโจมตี! เก็บเบ็ดก่อน':'เก็บเบ็ดแล้ว');RT.moving=false;
+ if(f.st==='wait'&&gt>=f.t){f.st='bite';f.t=gt+1+RODS[P.rod||0].bw+flv()*.02;burst(f.n.x,f.n.y-4,f.n.lava?'fire':'water',6);fishPaint()}
+ else if(f.st==='bite'&&gt>=f.t){f.st='wait';f.t=gt+R(2,5);txt(P.x,P.y-60,'ปลาหนีไปแล้ว','#aaa');fishPaint()}
+ else if(f.st==='reel'){f.cur+=f.dir*f.sp*dt;if(f.cur>1){f.cur=1;f.dir=-1}if(f.cur<0){f.cur=0;f.dir=1}const u=document.getElementById('fishui');if(u)u.querySelector('#fu_c').style.left=f.cur*100+'%'}}
+// mounts
+const MOUNTS={wolf:{n:'หมาป่าเงา',m:'wolf',s:30,kc:150,z:25000,ms:.85},galeh:{n:'หมาป่าเนินทราย',m:'xdunewolf',s:40,kc:200,z:120000,ms:.8},bear:{n:'หมีน้ำแข็ง',m:'xfrostbear',s:42,kc:250,z:220000,ms:.52},drake:{n:'เดรคอัคนี',m:'drake',s:50,kc:300,z:400000,ms:.58,ox:.08,oy:.55},wyvern:{n:'ไวเวิร์นมิติ',m:'xriftwyvern',s:65,fish:'fl_6',z:1000000,ms:.9,nf:-1}};
+const mntY=()=>{const o=P.mnt&&MOUNTS[P.mnt];return o&&!P.dead?Math.round((MSPR[o.m]?MSPR[o.m].h:50)*o.ms*(o.oy||.42)):0};
+function drawMount(){const o=P.mnt&&MOUNTS[P.mnt];if(!o||P.dead)return;loadMon(o.m);const im=MIMG[o.m];if(!im||!im.complete||!im.naturalWidth||!MB[o.m])return;
+ const m=RT.mo&&RT.mo.k===P.mnt?RT.mo:(RT.mo={k:P.mnt,ph:0,d:Object.assign({},MB[o.m],{ms:o.ms,boss:0,mini:0,spr:o.m})});m.x=P.x-(RT.face||1)*Math.round((MSPR[o.m]?MSPR[o.m].h:50)*o.ms*(o.ox!=null?o.ox:.5));m.y=P.y+2;m.mv=RT.moving;m.fx=-(RT.face||1)*(o.nf||1);try{drawMonSpr(m)}catch(e){}}
+// food use
+{const _u=useItem;useItem=function(i){const e=P.inv[i],d=e&&IT[e.id];if(d&&d.food&&!P.dead){RT.food={id:e.id,b:d.food.b,t:gt+d.food.dur};calc();dec(i);fx(P.x,P.y,50,d.mc,.6);msg('กิน'+d.n+': '+bonusTxt(d.food.b)+' '+Math.round(d.food.dur/60)+' นาที','#ffd36a');refresh();return}return _u(i)}}
+{const _ig=itGlyph;itGlyph=function(id){const d=IT[id];if(d&&d.fish!=null)return d.fish===-2?['drop',d.mc]:['fish',d.mc];if(d&&d.food)return['heart',d.mc];return _ig(id)}}
+{const _ub=updBots;updBots=function(dt,M){fishTick(dt);_ub(dt,M)}}
+// windows
+WIN.fish=()=>{const tb=['shop','cook','book'].includes(RT.tab)?RT.tab:'shop',rod=P.rod||0;let h=tabs([['shop','เบ็ด/เหยื่อ'],['cook','ทำอาหาร'],['book','สมุดปลา']],tb);
+ if(tb==='shop'){h+=`<p class="sub">จุดตกปลา 🎣 มี 3 จุดในทุกแมพ แตะแล้วเดินไปตกได้เลย · ทักษะตกปลา Lv ${flv()} · ตกได้แล้ว ${P.fcnt||0} ตัว · ปลาแต่ละแมพไม่เหมือนกัน และทุกแมพมี <b style="color:#ffd36a">ปลาในตำนาน</b> 1 ชนิด</p><h4>คันเบ็ด (ตอนนี้: ${RODS[rod].n})</h4>`;
+  h+=RODS.map((r,i)=>{const own=i<=rod,legOk=!r.leg||fLegCnt()>=r.leg;return row(r.n,i?`โซนเขียว +${Math.round(r.z*100)}% · โอกาสปลาหายาก ×${r.rm} · เวลากดตอนปลากิน +${r.bw} วิ`+(r.leg?` · ต้องเคยตกปลาในตำนาน ${r.leg} ชนิด (${fLegCnt()}/${r.leg})`:''):'คันเริ่มต้น',own?'<em>มีแล้ว</em>':i===rod+1?`<button data-a="frod" data-v="${i}" ${P.z>=r.p&&legOk?'':'disabled'}>${fmt(r.p)} z</button>`:'<em class="no">ซื้อขั้นก่อนหน้า</em>')}).join('');
+  h+=`<h4>เหยื่อ (มี ${cnt('f_bait')})</h4>`+row(icI('f_bait')+'เหยื่อหนอนเรืองแสง','ใช้ 1 ชิ้นต่อการตก · ปลาหายาก ×1.6 · ปลากินไวขึ้น',`<button data-a="fbait" data-v="10">10<br>${fmt(600)}</button><button data-a="fbait" data-v="50">50<br>${fmt(3000)}</button>`)+`<button class="wide" data-a="fbt">${P.fbait!==false?'✓ ใช้เหยื่ออัตโนมัติ (แตะเพื่อปิด)':'✗ ไม่ใช้เหยื่อ (แตะเพื่อเปิด)'}</button>`}
+ if(tb==='cook'){h+=`<p class="sub">กินแล้วได้บัฟ 15 นาที (ซุปราชันย์ 30 นาที) · มีผลได้ทีละ 1 จาน${RT.food&&RT.food.t>gt?` · ตอนนี้: <b>${IT[RT.food.id].n}</b> เหลือ ${Math.ceil((RT.food.t-gt)/60)} นาที`:''}</p>`;
+  h+=FOODS.map(([id,n,ing,b],i)=>{const legs=Object.values(FLEG).map(x=>x[0]).filter(x=>cnt(x)>0),ok=ing.every(([k,q])=>k==='LEG'?legs.length>=q:cnt(k)>=q);return row(icI(id)+n+` <span class="lv">(มี ${cnt(id)})</span>`,bonusTxt(b)+'<br>'+ing.map(([k,q])=>k==='LEG'?`<span style="color:${legs.length?'#bfe8a0':'#f99'}">ปลาในตำนานชนิดใดก็ได้ ×${q}</span>`:`<span style="color:${cnt(k)>=q?'#bfe8a0':'#f99'}">${IT[k].n} ${cnt(k)}/${q}</span>`).join(' + '),`<button data-a="fcook" data-v="${i}" ${ok?'':'disabled'}>ทำ</button>`)}).join('')}
+ if(tb==='book'){const all=[...FBAND.flat().map(f=>f[0]),...Object.values(FLEG).map(x=>x[0])],bk=P.fbk||{};h+=`<p class="sub">สะสมแล้ว ${all.filter(id=>bk[id]).length}/${all.length} ชนิด · ปลาในตำนาน ${fLegCnt()}/${Object.keys(FLEG).length}</p>`;
+  const RN=['ธรรมดา','หายาก','หายากมาก','ตำนาน'],RC=['#d8d0bc','#9fd0ff','#d8a8ff','#ffd36a'];
+  h+=all.map(id=>{const d=IT[id],b=bk[id],where=d.fish===3?d.map:['แมพ Lv 1-19','แมพ Lv 20-39','แมพ Lv 40-59','แมพ Lv 60-79','แมพ Lv 80+'][d.band];return b?row(icI(id)+`<span style="color:${RC[d.fish]}">${d.n}</span>`,`${RN[d.fish]} · ${where} · ตกได้ ${b.n} ตัว · ใหญ่สุด ${b.m} ซม.`,''):row('<span class="lock">???</span>',`${RN[d.fish]} · ${where}`,'')}).join('')}
+ return['ชาวประมงเฒ่า · '+fmt(P.z)+' z',h]};
+WIN.mount=()=>{const own=P.mounts||[];let h=`<p class="sub">ขี่แล้ววิ่งเร็วขึ้นตลอด (ตีและใช้สกิลได้ตามปกติ) · ปลดล็อกได้โดยล่ามอนชนิดนั้นให้ครบ แล้วจ่ายค่าฝึก</p>`;
+ if(P.mnt)h+=`<button class="wide" data-a="mride" data-v="">ลงจาก${MOUNTS[P.mnt].n}</button>`;
+ h+=Object.entries(MOUNTS).map(([k,o])=>{const has=own.includes(k),kc=(P.kc||{})[o.m]||0,req=o.fish?cnt(o.fish)>=1:kc>=o.kc,rq=o.fish?`ต้องมี ${IT[o.fish].n} 1 ตัว (${cnt(o.fish)}/1)`:`ล่า ${MB[o.m]?MB[o.m].n:o.m} ${Math.min(kc,o.kc)}/${o.kc} ตัว`;
+  return row(o.n+` <span class="lv">ความเร็ว +${o.s}%</span>`,has?(P.mnt===k?'<b style="color:#7af08a">กำลังขี่</b>':'ฝึกแล้ว'):rq+` · ค่าฝึก ${fmt(o.z)} z`,has?(P.mnt===k?'':`<button data-a="mride" data-v="${k}">ขี่</button>`):`<button data-a="mbuy" data-v="${k}" ${req&&P.z>=o.z?'':'disabled'}>ฝึก</button>`)}).join('');
+ return['คอกพาหนะ · '+fmt(P.z)+' z',h]};
+{const _a=act;act=function(a,v){
+ if(a==='frod'){const i=+v,r=RODS[i];if(!r||i!==(P.rod||0)+1||P.z<r.p||(r.leg&&fLegCnt()<r.leg))return;P.z-=r.p;P.rod=i;ban('ได้ '+r.n+'!');save();refresh();return}
+ if(a==='fbait'){const q=+v,z=q*60;if(P.z<z)return msg('Zeny ไม่พอ','#f99');P.z-=z;addItem('f_bait',q);msg('ซื้อเหยื่อ '+q+' ชิ้น');refresh();return}
+ if(a==='fbt'){P.fbait=P.fbait===false;refresh();return}
+ if(a==='fcook'){const[id,n,ing]=FOODS[+v];for(const[k,q]of ing){if(k==='LEG'){const L=Object.values(FLEG).map(x=>x[0]).filter(x=>cnt(x)>0);if(L.length<q)return}else if(cnt(k)<q)return}
+  for(const[k,q]of ing){if(k==='LEG'){const L=Object.values(FLEG).map(x=>x[0]).filter(x=>cnt(x)>0).sort((a,b)=>IT[a].p-IT[b].p);decId(L[0],1)}else decId(k,q)}addItem(id,1);msg('ทำ '+n+' สำเร็จ!','#ffd36a');save();refresh();return}
+ if(a==='mbuy'){const o=MOUNTS[v];if(!o||(P.mounts||[]).includes(v))return;const kc=(P.kc||{})[o.m]||0;if(o.fish?cnt(o.fish)<1:kc<o.kc)return;if(P.z<o.z)return msg('Zeny ไม่พอ','#f99');P.z-=o.z;if(o.fish)decId(o.fish,1);(P.mounts=P.mounts||[]).push(v);P.mnt=v;loadMon(o.m);calc();ban('ได้พาหนะ '+o.n+'!');fx(P.x,P.y,70,'#ffd36a',.8);save();refresh();return}
+ if(a==='mride'){P.mnt=v||null;if(v)loadMon(MOUNTS[v].m);calc();msg(v?'ขี่'+MOUNTS[v].n:'ลงจากพาหนะแล้ว','#bfe8ff');save();refresh();return}
+ return _a(a,v)}}
+NPC.push({n:'ชาวประมงเฒ่า',a:'fish',x:860,y:850,c:'#2a4a6a',h:'#d8d8d8'},{n:'คอกพาหนะ',a:'mount',x:120,y:880,c:'#6a4a2a',h:'#3a2a1a'});
+NJ.fish='hunter';NJ.mount='knight';
+if(P&&P.mnt)loadMon((MOUNTS[P.mnt]||{}).m);
 
 // ================= INIT =================
 P=load();
