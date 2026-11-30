@@ -226,7 +226,7 @@ const BL={str:'STR',agi:'AGI',vit:'VIT',int:'INT',dex:'DEX',luk:'LUK',atk:'ATK',
 const SL={w:'อาวุธ',sh:'โล่',h:'หมวก',a:'เกราะ',g:'ผ้าคลุม',f:'รองเท้า',r:'แหวน'};
 const WT={dagger:'มีด',sword:'ดาบ',spear:'หอก',staff:'คทา',bow:'ธนู',mace:'กระบอง',katar:'กรงเล็บ',axe:'ขวาน'};
 const TWOH=['bow','katar'];
-const expNext=l=>Math.floor(10+8*l**2.4);
+const expNext=l=>Math.floor((10+8*l**2.4)*(l>60?1+(l-60)*.08:1));// Lv 60+ steepens: long-haul game, not a 10h run
 const jobNext=(l,t)=>Math.floor(10+6*l**2.1*(t+1));
 const scost=v=>Math.floor((v-1)/10)+2;
 const JOBS={
@@ -2705,13 +2705,13 @@ const JR=[
  {t:'ผู้พิทักษ์ผลึก',d:'ถึง Lv 99',...JL(99),r:{it:[['sc4',1],['sc3',2]],cape:'j_dawn'}}];
 JR.forEach((j,i)=>j.r.z=Math.round(400*(i+1)**1.45/100)*100);
 const jIdx=()=>Math.min(P.jr||0,JR.length),jCur=()=>JR[jIdx()];
-const rnNeed=()=>Math.floor(expNext(98)*(1+(P.rn||0)*.12));
+const rnNeed=()=>Math.floor((10+8*98**2.4)*2*(1+(P.rn||0)*.1));
 {const _gaL=gaLookP;gaLookP=function(){const o=_gaL();if(P.wear&&P.wear.cape!==undefined)o.g=P.wear.cape&&GA_GAR[P.wear.cape]?P.wear.cape:null;return o}}
 {const _gn=gain;gain=function(ex,jx){if(P.blv>=99&&ex>0){P.rnx=(P.rnx||0)+ex;let up=0;while(P.rnx>=rnNeed()){P.rnx-=rnNeed();P.rn=(P.rn||0)+1;up=1;addItem(['sc2','sc3','ore','ore2','bbranch','wpot'][RI(0,5)],P.rn%5?1:3);if(P.rn%5===0)P.z+=P.rn*2000}if(up){lvup('RENOWN ★ '+P.rn+' · พลังทั้งหมด +'+Math.min(50,P.rn)+'%');calc()}}return _gn(ex,jx)}}
 {const _c=calc;calc=function(){_c();const r=Math.min(50,P.rn||0);if(r&&S){const f=1+r/100;S.atk=Math.floor(S.atk*f);S.matk=Math.floor(S.matk*f);S.maxhp=Math.floor(S.maxhp*f)}}}
 {const _ng=nextGoal;nextGoal=function(){const r=_ng(),j=jCur();if(!j)return r;const pri=r&&['st','sk','npc:job'].includes(r[2]);if(j.c()&&!pri)return['★ เส้นทางนักผจญภัย: รับรางวัล "'+j.t+'"','win','journey'];if(!r||!r[0]||r[2]==='daily'||r[0].startsWith('ออกล่ามอนทองคำ')){const p=j.p();return['เส้นทาง '+(jIdx()+1)+'/'+JR.length+': '+j.d+' ('+fmt(p[0])+'/'+fmt(p[1])+')','win','journey']}return r}}
 const jRw=r=>[r.z?fmt(r.z)+' z':'',...(r.it||[]).map(([id,q])=>IT[id].n+' ×'+q),r.cape?'<b style="color:#ffd36a">'+JCAPE[r.cape]+'</b>':''].filter(Boolean).join(' · ');
-WIN.journey=()=>{const i=jIdx(),done=i>=JR.length;let h=`<p class="sub">เป้าใหญ่ทุก 20–30 นาที ตลอดราว 10 ชั่วโมง · ทุก 5 ขั้นได้ผ้าคลุมพิเศษ</p><div style="height:8px;background:#2a2420;border-radius:4px;margin:6px 0 10px"><div style="height:8px;width:${Math.round(i/JR.length*100)}%;background:#ffd36a;border-radius:4px"></div></div>`;
+WIN.journey=()=>{const i=jIdx(),done=i>=JR.length;let h=`<p class="sub">เป้าใหญ่ตลอดทางถึง Lv 99 · ทุก 5 ขั้นได้ผ้าคลุมพิเศษ · หลังจบมี Renown ไม่สิ้นสุด</p><div style="height:8px;background:#2a2420;border-radius:4px;margin:6px 0 10px"><div style="height:8px;width:${Math.round(i/JR.length*100)}%;background:#ffd36a;border-radius:4px"></div></div>`;
  if(!done){const j=JR[i],p=j.p();h+=`<div class="item" style="border:1px solid #ffd36a"><div><b>ขั้น ${i+1}: ${j.t}</b><small>${j.d} · ${fmt(p[0])}/${fmt(p[1])}</small><small>รางวัล: ${jRw(j.r)}</small></div><div class="acts"><button data-a="jclaim" ${j.c()?'':'disabled'}>รับ</button></div></div>`;
   h+=JR.slice(i+1,i+4).map((j,k)=>row('ขั้น '+(i+2+k)+': '+j.t,j.d+' · '+jRw(j.r),'<span class="sub">ล็อก</span>')).join('');if(i+4<JR.length)h+=`<p class="sub">…อีก ${JR.length-i-4} ขั้นรออยู่</p>`}
  else h+=`<div class="item" style="border:1px solid #ffd36a"><div><b>เดินครบเส้นทางแล้ว · RENOWN ★ ${P.rn||0}</b><small>หลัง Lv 99 EXP จะสะสมเป็นเลเวล Renown ไม่มีรีเซ็ต · ทุกเลเวลพลังโจมตี/เวท/HP +1% (สูงสุด +50%) และได้ของหายาก ทุก 5 เลเวลได้เงินก้อน</small><small>ความคืบหน้า ${fmt(P.rnx||0)}/${fmt(rnNeed())} EXP</small></div></div>`;
