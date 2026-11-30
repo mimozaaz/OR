@@ -2009,6 +2009,7 @@ const ICS=1.5;
  for(const[m,cl]of emit){const e=mkC(N,N),eg=e.getContext('2d'),id=eg.createImageData(N,N),C=icRGB(cl);for(let i=0;i<N*N;i++)if(m[i]){id.data[i*4]=C[0];id.data[i*4+1]=C[1];id.data[i*4+2]=C[2];id.data[i*4+3]=255}eg.putImageData(id,0,0);g.globalCompositeOperation='lighter';for(const[r,a]of[[5,.07],[3,.12],[1.5,.2]])for(let k=0;k<8;k++){g.globalAlpha=a;g.drawImage(e,Math.cos(k*.785)*r,Math.sin(k*.785)*r)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
  g.drawImage(t,0,0);
  if(glow){g.fillStyle='#ffffff';const st=(x,y,s)=>{g.fillRect(x-s,y,s*2+1,1);g.fillRect(x,y-s,1,s*2+1)};st(76,16,4);st(18,70,3);st(82,60,2);g.fillStyle=glow;g.globalAlpha=.9;g.fillRect(70,30,3,3);g.fillRect(26,22,2,2);g.fillRect(60,82,2,2);g.globalAlpha=1}
+ {const a=g.getImageData(0,0,N,N).data;let x0=N,y0=N,x1=0,y1=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;if(own[i]>=0){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}if(x1>x0){const w=x1-x0+1,h=y1-y0+1,S=Math.max(w,h)+10;if(S<N-6){const o=mkC(N,N),og=o.getContext('2d');og.imageSmoothingEnabled=false;const sc=N/S;og.drawImage(c,x0-(S-w)/2,y0-(S-h)/2,S,S,0,0,N,N);return o.toDataURL()}}}
  return c.toDataURL()}}
 // filigree helper: thin gold stroke following a polyline
 const icFil=(pts,w=1.4)=>g=>{g.lineWidth=w;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()};
