@@ -1231,9 +1231,7 @@ function rollEq(x,y,lv,boost){const L=eqPool(lv);if(L.length){dropLoot(L[RI(0,L.
 function chest(x,y,lv,tier){fx(x,y,90,'#ffd36a',.9);RT.shk=Math.max(RT.shk,7);burst(x,y-10,'crit',26);RT.hs=.09;
  for(let i=0;i<3+tier*2;i++)dropLoot('zeny',x+R(-20,20),y+R(-14,14),Math.round(lv*R(14,24)*tier));
  for(let i=0;i<tier;i++)if(Math.random()<.55)rollEq(x,y,lv);if(Math.random()<.35*tier)dropLoot('sc2',x,y);if(Math.random()<.18*tier)dropLoot('branch',x,y);if(tier>=2&&Math.random()<.25)dropLoot('sc3',x,y)}
-function cbAdd(m){const c=RT.cb||(RT.cb={n:0,t:-9});const gap=gt-c.t;if(gap<5)c.n++;else if(gap<15&&c.n>1)c.n=Math.floor(c.n/2)+1;else{c.n=1;c.hi=0}c.lk=gt;c.t=gt;c.pop=gt;if(c.n>(P.cbBest||0))P.cbBest=c.n;
- const k=c.n>=100&&c.n%100===0?100:c.n,M={10:['10 คอมโบ! ฟื้น HP/SP 30%',()=>{P.hp=Math.min(S.maxhp,P.hp+S.maxhp*.3);P.sp=Math.min(S.maxsp,P.sp+S.maxsp*.3)}],25:['25 คอมโบ! ถุงเงินหล่น',()=>dropLoot('zeny',m.x,m.y,Math.round(m.lv*R(25,40)))],50:['50 คอมโบ! ของสวมใส่หล่น',()=>rollEq(m.x,m.y,m.lv)],100:['100 คอมโบ!! หีบสมบัติ',()=>chest(m.x,m.y,m.lv,2)]};
- if(M[k]&&c.n>(c.hi||0)){ban(M[k][0]);M[k][1]();fx(P.x,P.y,60,'#ffd36a',.6)}c.hi=Math.max(c.hi||0,c.n)}
+function cbAdd(m){} // combo removed: RO has no kill-chain bonus
 const ULT={novice:['หมัดสุดแรงเกิด','#ffe08a'],sword:['ดาบพิฆาตพสุธา','#ffd36a'],mage:['อุกกาบาตทลายฟ้า','#ff7a3a'],archer:['ฝนศรพันดอก','#a8f0a0'],acol:['แสงพิพากษา','#fff2a0'],thief:['เงาสังหาร','#b08aff'],merch:['ระเบิดทองคำ','#ffcf4a']};
 function ugAdd(v){if(P.dead)return;const o=RT.ug||0;RT.ug=Math.min(100,o+v);if(o<100&&RT.ug>=100){msg('ท่าไม้ตายพร้อมแล้ว! กดปุ่มเรืองแสง','#ffd36a');RT.ugT=gt}}
 function ultBase(){const L=line(P.job);return ULT[L[1]]?L[1]:'novice'}
@@ -1248,7 +1246,7 @@ function ult(){if(P.dead||(RT.ug||0)<100||!canAct())return;const near=RT.mobs.fi
  else{const r=b==='sword'?230:160;fx(P.x,P.y,r,col,.7);vf({k:'slash',x:P.x,y:P.y-16,r:r*.7,a:0,C:['#ffffff',col,'#a07a2a'],d:.3});by(12,r).forEach(m=>{phys(m,b==='sword'?6:5);if(!m.dead&&!m.d.boss)inflictM(m,'stun')})}
  renderUlt()}
 function renderUlt(){const e=$('#ultb');if(!e)return;const v=Math.floor(RT.ug||0);if(e._v===v)return;e._v=v;e.style.setProperty('--p',v+'%');e.classList.toggle('full',v>=100);e.querySelector('small').textContent=v>=100?'พร้อม!':v+'%'}
-function cbMul(){const c=RT.cb;return c&&gt-c.t<5?1+Math.min(c.n,BAL.cbMax)*BAL.cbStep:1}
+function cbMul(){return 1}
 function spawnAround(id,r0,r1){const m=newMob(id),M=MAPS[P.map];for(let i=0;i<20;i++){const a=R(0,6.28),r=R(r0,r1),x=cl(P.x+Math.cos(a)*r,40,M.sz-40),y=cl(P.y+Math.sin(a)*r,40,M.sz-40);if(!blocked(x,y)){m.x=m.hx=x;m.y=m.hy=y;break}}m.sum=1;m.elite=0;RT.mobs.push(m);loadMon(m.d.spr||m.d.id);return m}
 function mapPool(M){return(M.mobs||[]).map(x=>x[0]).filter(id=>MB[id]&&!MB[id].boss&&!MB[id].mini&&!MB[id].n2)}
 function funTick(dt,M){if(M.town||P.dead||M.secret||M.tower)return;const pool=mapPool(M);if(!pool.length)return;
@@ -3592,8 +3590,6 @@ function pIcon(id){if(PIC[id]!==undefined)return PIC[id];const d=IT[id];if(!d||d
 {const _ci=catUse;catUse=function(id){const r=_ci(id);if(r&&IT[r])icAssign(IT[r]);return r}}
 {const _g=genItem;genItem=function(...a){const id=_g(...a);try{icAssign(IT[id])}catch(e){}return id}}
 Object.values(CATD).forEach(icAssign);UNIQ.forEach(u=>icAssign(IT[u]));try{Object.values(P.gdef||{}).forEach(d=>{if(IT[d.id])icAssign(IT[d.id])})}catch(e){}
-// combo fairness: hitting a monster keeps the chain alive (single-target jobs no longer lose it mid-fight); a short break halves it instead of wiping it
-{const _h=hurt;hurt=function(m,...a){const c=RT.cb;if(c&&c.n>0&&m&&!m.pkk&&!m.dead&&gt-c.t<5)c.t=gt;return _h(m,...a)}}
 dailyInit();buildMinis();renderHot();hud();
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
