@@ -3234,18 +3234,22 @@ function pkCol(k){return k>=PK_DARK?'#ff2a2a':k>=PK_RED?'#ff5a4a':k>0?'#ffa04a':
 function pkTag(k){return k>=PK_DARK?'หัวแดงเข้ม':k>=PK_RED?'หัวแดง':k>0?'หัวส้ม':'หัวขาว'}
 function pkPCol(){const k=pkK();return k>0?pkCol(k):P.pkOn?'#ffffff':'#f0e6cc'}
 function pkPM(){const k=pkK();return k>=PK_RED?2:k>0?1.25:1}
-function pkField(){const M=MAPS[P.map];return !!M&&!M.town&&!M.secret&&!M.tower}
-function pkLbl(m){const k=m.pkk;if(k==='guard')return['ทหารเมือง Lv'+m.lv,'#ffd36a'];if(k==='hunt')return['[นักล่าค่าหัว] '+m.d.n+' Lv'+m.lv,'#7ad0ff'];if(k==='red')return['☠ '+m.d.n+' Lv'+m.lv+(m.stash?' · ถือของคุณ':''),pkCol(m.km)];return['⚔ '+m.d.n+' Lv'+m.lv+(m.fh==='m'?' · ท้าดวล':''),'#ffffff']}
-function pkSpawn(kind,o={}){
+function pkField(){const M=MAPS[P.map];return !!M&&!M.town&&P.map!==ARI&&P.map!==CSI}
+function pkLbl(m){const k=m.pkk;if(k==='guard')return['ทหารเมือง Lv'+m.lv,'#ffd36a'];const tt=PKT[m.tier]||PKT.normal,tg=tt.n?'['+tt.n+'] ':'';if(k==='hunt')return['[นักล่าค่าหัว] '+tg+m.d.n+' Lv'+m.lv,'#7ad0ff'];if(k==='red')return['☠ '+tg+m.d.n+' Lv'+m.lv+(m.stash?' · ถือของคุณ':''),pkCol(m.km)];return['⚔ '+tg+m.d.n+' Lv'+m.lv+(m.fh==='m'?' · ท้าดวล':''),tt.c||'#ffffff']}
+const PKT={newbie:{n:'มือใหม่',c:'#a8d0a8',hp:.6,atk:.6},normal:{n:'',c:null,hp:1,atk:1},strong:{n:'มือเก๋า',c:'#ffb070',hp:1.45,atk:1.35},god:{n:'เทพ',c:'#ffd36a',hp:2.6,atk:1.85}};
+function pkTier(){const M=MAPS[P.map],m=/^(\d+)-(\d+)$/.exec(M.lv||''),hi=m?+m[2]:PL(),inst=!m;const w=inst?[.05,.4,.35,.2]:hi<20?[.45,.4,.13,.02]:hi<50?[.25,.45,.23,.07]:hi<80?[.15,.45,.28,.12]:[.08,.42,.32,.18];let r=Math.random();const T=['newbie','normal','strong','god'];for(let i=0;i<4;i++){r-=w[i];if(r<=0)return T[i]}return'normal'}
+function pkBase(){const M=MAPS[P.map],m=/^(\d+)-(\d+)$/.exec(M.lv||'');return m?cl(PL(),+m[1],+m[2]+5):PL()}
+function pkLvT(t){const b=pkBase();return t==='newbie'?Math.max(1,b-RI(5,12)):t==='strong'?Math.max(b,PL())+RI(4,9):t==='god'?Math.max(b,PL())+RI(12,20):b+RI(-3,3)}
+function pkSpawn(kind,o={}){if(!o.tier&&kind!=='guard')o.tier=pkTier();const T=PKT[o.tier||'normal'];if(!o.lv&&kind!=='guard')o.lv=pkLvT(o.tier);
  const job=o.job&&JOBSPR[o.job]?o.job:kind==='guard'?'knight':AR_JOBS[RI(0,AR_JOBS.length-1)],nm=o.n||(kind==='guard'?'ทหารเมือง':BOTN[RI(0,BOTN.length-1)]);
  RT.pkSeq=(RT.pkSeq||0)+1;const id='pk_'+RT.pkSeq,lv=Math.max(1,Math.min(140,o.lv||PL()+RI(-3,kind==='red'?5:kind==='guard'?10:3)));
  const st={duel:[3.2,1,1],red:[4.2,1.22,1.2],hunt:[4,1.18,1.2],guard:[7,1.45,1.6]}[kind];
- mb(id,nm,lv,'beast','#ccc',{spr:JOBSPR[job],hpM:st[0],atkM:st[1],defM:st[2],spd:kind==='duel'?75:kind==='guard'?100:92,aggro:kind==='duel'?0:1,drops:[]});
- const m=spawnAround(id,kind==='duel'?220:260,kind==='duel'?380:360);m.pkk=kind;m.jb=job;m.exp=0;m.hx=null;
+ mb(id,nm,lv,'beast','#ccc',{spr:JOBSPR[job],hpM:st[0]*T.hp,atkM:st[1]*T.atk,defM:st[2]*(T.hp>1?1.2:1),spd:kind==='duel'?75:kind==='guard'?100:92,aggro:kind==='duel'?0:1,drops:[]});
+ const m=spawnAround(id,kind==='duel'?220:260,kind==='duel'?380:360);m.pkk=kind;m.jb=job;m.tier=o.tier||'normal';m.exp=0;m.hx=null;
  if(kind==='red'){m.km=o.km||RI(PK_RED,520);m.agg=1}
  if(kind==='hunt'||kind==='guard')m.agg=1;
  if(kind==='duel')m.da=Math.random()<.4;
- fx(m.x,m.y,40,kind==='red'?'#ff4a3a':kind==='hunt'?'#7ad0ff':kind==='guard'?'#ffd36a':'#ffffff',.6);return m}
+ if(m.tier==='god'&&kind!=='guard')msg('⚠ ผู้เล่นระดับเทพ '+nm+' Lv'+lv+' อยู่ใกล้ ๆ','#ffd36a');fx(m.x,m.y,40,kind==='red'?'#ff4a3a':kind==='hunt'?'#7ad0ff':kind==='guard'?'#ffd36a':'#ffffff',.6);return m}
 function pkTick(dt){
  if(!P||!P.name||P.dead)return;const M=MAPS[P.map];
  RT.pkDec=(RT.pkDec||0)+dt;if(RT.pkDec>=120){RT.pkDec=0;if(P.karma>0)P.karma--}
@@ -3273,10 +3277,10 @@ function pkKill(m){m.dead=true;m.dieT=gt;m.gone=1;m.rt=9;m.st={};if(RT.tg===m){R
  if(!mine)return;
  if(k==='duel'&&m.fh==='p'){const was=pkK();P.karma=was+40;P.pkMur=(P.pkMur||0)+1;msg('ฆ่าคนหัวขาวที่ไม่ได้ลงมือก่อน · ค่ากรรม +40 (รวม '+P.karma+')','#ff8a6a');if(was<PK_RED&&P.karma>=PK_RED){ban('คุณกลายเป็นหัวแดง!');msg('หัวแดง: ปิด PK ไม่ได้ · ร้านขายแพง x2 · ทหารเมืองไล่จับ · นักล่าค่าหัวตามล่า · ตายแล้วของร่วงง่ายขึ้น','#ff6a5a')}}
  else if(k==='duel')msg('ป้องกันตัวสำเร็จ · ไม่เสียค่ากรรม','#bfe8ff');
- let z=Math.round(m.lv*(k==='red'?R(60,110)*(1+(m.km||0)/400):k==='hunt'?R(30,50):R(15,30)));
+ const tm={newbie:.6,normal:1,strong:1.6,god:3}[m.tier]||1;let z=Math.round(tm*m.lv*(k==='red'?R(60,110)*(1+(m.km||0)/400):k==='hunt'?R(30,50):R(15,30)));
  if(k==='red'){P.pkB=(P.pkB||0)+1;msg('ค่าหัว '+m.d.n+' · +'+fmt(z)+' z','#ffd36a')}
  dropLoot('zeny',m.x,m.y,z);
- const ich=k==='red'?.45:k==='hunt'?.3:.2;if(Math.random()<ich){try{const fam=['sword','mage','archer','acol','thief','merch'][RI(0,5)],rar=gRoll(k==='red'?'elite':'norm'),id=genItem(m.lv+RI(-2,3),rar,Math.random()<.6?gFam():fam);dropLoot(id,m.x+R(-20,20),m.y+R(-10,10),1);if(rar>=3)fx(m.x,m.y,50,GRC[rar],.8)}catch(e){}}
+ const ich=Math.min(.95,(k==='red'?.45:k==='hunt'?.3:.2)*tm);if(Math.random()<ich){try{const fam=['sword','mage','archer','acol','thief','merch'][RI(0,5)],rar=gRoll(m.tier==='god'?'mini':k==='red'||m.tier==='strong'?'elite':'norm'),id=genItem(m.lv+RI(-2,3),rar,Math.random()<.6?gFam():fam);dropLoot(id,m.x+R(-20,20),m.y+R(-10,10),1);if(rar>=3)fx(m.x,m.y,50,GRC[rar],.8)}catch(e){}}
  if(Math.random()<(k==='red'?.5:.25))dropLoot(PL()>40?'wpot':'ypot',m.x,m.y);
  if(m.stash){const s=m.stash;for(const e of s.items){if(IT[e.id]&&IT[e.id].t==='eq')P.inv.push(e);else if(IT[e.id])addItem(e.id,e.q||1)}if(s.z)P.z+=s.z;P.pkStash=(P.pkStash||[]).filter(x=>x!==s);RT.dirty=1;ban('ชิงของคืนจาก '+s.n+'!');msg('ได้ของคืน '+s.items.length+' อย่าง'+(s.z?' + '+fmt(s.z)+' z':''),'#9fe08f')}
  save()}
@@ -3308,7 +3312,7 @@ function pkLose(by){const k=pkK(),red=k>=PK_RED,lost=[];
 WIN.pk=()=>{const k=pkK(),st=P.pkStash||[];
  let h=`<div class="kv"><span>สถานะ PK</span><b style="color:${P.pkOn?'#ff8a6a':'#9fe08f'}">${P.pkOn?'เปิด':'ปิด'}</b></div><div class="kv"><span>ค่ากรรม</span><b style="color:${pkCol(k)}">${k} · ${pkTag(k)}</b></div>`;
  h+=`<button class="wide" data-a="pkt">${P.pkOn?'ปิด PK':'เปิด PK'}</button>`;
- h+=`<h4>กติกา</h4><p class="sub">• เปิด PK แล้วจะเจอนักผจญภัยที่เปิด PK (⚔ หัวขาว) และหัวแดง (☠) ในแผนที่ล่ามอน · ในเมือง ดันเจี้ยน หอคอย อารีน่าไม่มี PK<br>• ฆ่าคนไม่ได้ EXP ได้แค่ zeny กับของดรอป<br>• ลงมือก่อนกับหัวขาวแล้วฆ่าเขา = ค่ากรรม +40 · ถ้าเขาลงมือก่อน = ป้องกันตัว ไม่เสียกรรม<br>• ฆ่าหัวแดงไม่เสียกรรม และได้ค่าหัว · ฆ่ามอน 1 ตัว ค่ากรรม -1 · ทุก 2 นาที -1<br>• ค่ากรรม 1-99 หัวส้ม: ร้านแพงขึ้น 25%<br>• ${PK_RED}+ หัวแดง: ปิด PK ไม่ได้ · ร้านแพง x2 · ทหารเมืองไล่จับ (โดนจับเสียค่าปรับ แต่กรรม -60) · นักล่าค่าหัวตามล่า<br>• ${PK_DARK}+ หัวแดงเข้ม: ร้าน NPC ไม่ขายของให้<br>• ตายเพราะคนขณะเปิด PK: หัวขาว 50% เสียของในกระเป๋า 1 อย่าง, 8% เสียของที่ใส่ · หัวแดงเสียกระเป๋าได้ 2 อย่างและของที่ใส่ 20-50% · เสีย zeny 2% (หัวแดง 5%)</p>`;
+ h+=`<h4>กติกา</h4><p class="sub">• เปิด PK แล้วจะเจอนักผจญภัยที่เปิด PK (⚔ หัวขาว) และหัวแดง (☠) ในแผนที่ล่ามอน ดันเจี้ยน และหอคอย (ในเมืองกับอารีน่าไม่มี) · มีทั้งมือใหม่ ทั่วไป มือเก๋าที่เก่งกว่าคุณ และระดับเทพ ยิ่งแมพสูง/ดันเจี้ยน/หอคอยยิ่งเจอคนเก่งบ่อย · ยิ่งเก่งยิ่งได้ zeny และของดีขึ้น<br>• ฆ่าคนไม่ได้ EXP ได้แค่ zeny กับของดรอป<br>• ลงมือก่อนกับหัวขาวแล้วฆ่าเขา = ค่ากรรม +40 · ถ้าเขาลงมือก่อน = ป้องกันตัว ไม่เสียกรรม<br>• ฆ่าหัวแดงไม่เสียกรรม และได้ค่าหัว · ฆ่ามอน 1 ตัว ค่ากรรม -1 · ทุก 2 นาที -1<br>• ค่ากรรม 1-99 หัวส้ม: ร้านแพงขึ้น 25%<br>• ${PK_RED}+ หัวแดง: ปิด PK ไม่ได้ · ร้านแพง x2 · ทหารเมืองไล่จับ (โดนจับเสียค่าปรับ แต่กรรม -60) · นักล่าค่าหัวตามล่า<br>• ${PK_DARK}+ หัวแดงเข้ม: ร้าน NPC ไม่ขายของให้<br>• ตายเพราะคนขณะเปิด PK: หัวขาว 50% เสียของในกระเป๋า 1 อย่าง, 8% เสียของที่ใส่ · หัวแดงเสียกระเป๋าได้ 2 อย่างและของที่ใส่ 20-50% · เสีย zeny 2% (หัวแดง 5%)</p>`;
  h+=`<h4>ของที่ถูกปล้น (${st.length}/6)</h4>`+(st.length?st.map(s=>row('☠ '+esc(s.n)+' Lv'+s.lv,s.items.map(e=>{try{return IT[e.id].t==='eq'?itemName(e):IT[e.id].n+' ×'+e.q}catch(_){return'?'}}).join(', ')+(s.z?' · '+fmt(s.z)+' z':''),'')).join('')+'<p class="sub">เปิด PK แล้วออกล่ามอน มีโอกาสเจอคนเหล่านี้ ล้มได้ของคืน</p>':'<p class="empty">ยังไม่เคยโดนปล้น</p>');
  h+=`<p class="sub">ฆ่าหัวแดงไปแล้ว ${P.pkB||0} คน · ฆ่าหัวขาว ${P.pkMur||0} คน</p>`;
  return['PK · ค่ากรรม',h]};
