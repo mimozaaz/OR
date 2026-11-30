@@ -1456,7 +1456,7 @@ const WIN={
   if(tb==='eq')h+=Object.keys(IT).filter(id=>IT[id].t==='eq'&&!IT[id].x&&!IT[id].gen).sort((a,b)=>(IT[a].lv||0)-(IT[b].lv||0)).map(id=>{const d=IT[id];return row(icI(id)+d.n+(d.sl?` [${d.sl}]`:''),fmt(buyP(id))+' z · '+SL[d.s]+' · '+eqInfo(d)+(canEq(d)?'':' · <em class="no">ยังใช้ไม่ได้</em>'),`<button data-a="buy" data-v="${id},1">ซื้อ</button>`)}).join('');
   if(tb==='sell'){h+=`<button class="wide" data-a="sellall">ขายของดรอปทั้งหมด (เก็บแร่ไว้)</button>`;const L=P.inv.map((e,i)=>[e,i]).filter(([e])=>IT[e.id].t!=='use');h+=L.length?L.map(([e,i])=>row(ilab(e)+(e.q>1?' ×'+e.q:''),fmt(sellP(IT[e.id])*(e.q||1))+' z',`<button data-a="sell" data-v="${i}">ขาย</button>`)).join(''):'<p class="empty">ไม่มีของให้ขาย</p>'}
   return['ร้านค้า · '+fmt(P.z)+' z',h]},
- ref:()=>{let h=`<p class="sub">ใช้${IT.ore.n} (อาวุธ) หรือ${IT.ore2.n} (ชุด) 1 ชิ้น + Zeny · มีแร่อาวุธ ${cnt('ore')} · แร่ชุด ${cnt('ore2')}</p><p class="sub"><b class="no">ถ้าตีบวกเกินระยะปลอดภัยแล้วล้มเหลว อุปกรณ์จะแตกหายไป</b> (อาวุธปลอดภัยถึง +7 · ชุดถึง +4)</p>`;
+ ref:()=>{let h=`<p class="sub">ใช้${IT.ore.n} (อาวุธ) หรือ${IT.ore2.n} (ชุด) 1 ชิ้น + Zeny · มีแร่อาวุธ ${cnt('ore')} · แร่ชุด ${cnt('ore2')}</p><p class="sub">ตีจาก <b style="color:#9fe08f">+0~+3 พลาดไม่เสียอะไร</b> · <b style="color:#ffd36a">+4~+7 พลาดแล้วบวกลด 1</b> · <b class="no">+8~+9 พลาดแล้วแตก 50% หรือลด 1</b></p><p class="sub">หินกันแตก ${cnt('abst')} ก้อน${cnt('abst')?` · <button data-a="abtog">${P.abOff?'ไม่ใช้':'ใช้อัตโนมัติ'} (แตะสลับ)</button>`:''} · ใช้ตอนตี +8~+9: พลาดแล้วไม่แตก (ยังลด 1) · ทำได้ที่นักปรุงยาและช่างหลอม ต้องทักษะช่าง Lv 15+</p>`;
   const L=allEq();h+=L.length?L.map(([r,e])=>{if(e.r>=10)return row(ilab(e),'ตีบวกสูงสุดแล้ว','');const rt=rate(e),dd=IT[e.id];return row(ilab(e)+(r[0]==='e'?' <span class="lv">(สวมอยู่)</span>':''),`ไป +${e.r+1} · โอกาส ${rt}% · ${fmt(refZ(e))} z<br><b style="color:#9fe08f">${refDiff(dd,e.r)}</b>${e.r+1===7||e.r+1===9||e.r+1===10?' · <span style="color:#d8b0ff">ได้ออร่าใหม่</span>':''}`,`<button data-a="ref" data-v="${r}">ตีบวก</button>`)}).join(''):'<p class="empty">ไม่มีอุปกรณ์</p>';
   return['ช่างตีบวก · '+fmt(P.z)+' z',h]},
  job:()=>{const J=JOBS[P.job];let h='';
@@ -1526,7 +1526,7 @@ function act(a,v){
  case'sell':{const e=P.inv[+v];if(!e)break;const z=sellP(IT[e.id])*(e.q||1);P.z+=z;P.inv.splice(+v,1);RT.dirty=1;msg('ขายได้ '+fmt(z)+' z');refresh();break}
  case'sellall':{let z=0;for(let i=P.inv.length-1;i>=0;i--){const e=P.inv[i];if(IT[e.id].t==='etc'&&!e.id.startsWith('ore')&&!(IT[e.id].fish>=2)&&e.id!=='f_bait'){z+=sellP(IT[e.id])*e.q;P.inv.splice(i,1)}}P.z+=z;msg('ขายของดรอปได้ '+fmt(z)+' z');refresh();break}
  case'ref':{const e=getRef(v);if(!e)break;const d=IT[e.id],ore=d.s==='w'?'ore':'ore2',z=refZ(e);if(!cnt(ore))return msg('ไม่มี'+IT[ore].n,'#f99');if(P.z<z)return msg('Zeny ไม่พอ','#f99');
-  P.z-=z;decId(ore);if(Math.random()*100<rate(e)){e.r++;P.maxref=Math.max(P.maxref||0,e.r);ban('ตีบวกสำเร็จ! '+itemName(e));msg('ตีบวกสำเร็จ '+itemName(e)+' · ตอนนี้ได้ '+refTxt(d,e.r),'#ffd36a');fx(P.x,P.y,70,'#ffd36a',.7);burst(P.x,P.y-30,'holy',24);RT.hs=.08}else{const nm=itemName(e);P.rfail=(P.rfail||0)+1;delRef(v);ban('แตก! '+nm);msg(nm+' แตกหายไป...','#ff6a5a')}calc();refresh();break}
+  P.z-=z;decId(ore);if(Math.random()*100<rate(e)){e.r++;P.maxref=Math.max(P.maxref||0,e.r);ban('ตีบวกสำเร็จ! '+itemName(e));msg('ตีบวกสำเร็จ '+itemName(e)+' · ตอนนี้ได้ '+refTxt(d,e.r),'#ffd36a');fx(P.x,P.y,70,'#ffd36a',.7);burst(P.x,P.y-30,'holy',24);RT.hs=.08}else{refFail(e,v)}calc();refresh();break}
  case'job':{const J=JOBS[v];if(J&&J.t===3){if(JOBS[P.job].t!==2||!SECRET[v].c()||P.jlv<40)break;P.jprev=P.job}else if(!J||J.p!==P.job)break;if(P.jlv<(JOBS[P.job].t?40:10))break;if(J.t===1||J.t===2){P.pk=Math.max(P.pk||0,PL());P.blv=1;P.bx=0;setTimeout(()=>msg('Base Lv กลับเป็น 1 · พลังคงเดิมที่ Lv '+PL()+' · แต้มสเตตัสคงเดิม','#ffe28a'),400)}P.job=v;P.jlv=1;P.jx=0;if(J.g)addItem(J.g);if(J.t===2)addItem('wpot',10);calc();P.hp=S.maxhp;P.sp=S.maxsp;ban('เปลี่ยนอาชีพเป็น '+J.n+'!');msg('เปลี่ยนอาชีพเป็น '+J.n+(J.g?' · ได้รับ '+IT[J.g].n:'')+' · ดูสกิลใหม่ที่เมนูสกิล','#ffd36a');fx(P.x,P.y,80,'#ffe27a',1);refresh();RT.dirty=1;break}
  case'warp':{const i=+v,z=i*300;if(P.z<z)return msg('Zeny ไม่พอ','#f99');P.z-=z;hideWin();enterMap(i,70,700);break}
  case'qturn':{const q=P.q[+v];if(!q||q.h<q.n)break;gain(q.e,Math.round(q.e*.6));P.z+=q.z;msg('รับรางวัล '+fmt(q.e)+' EXP + '+fmt(q.z)+' z','#ffd36a');P.q.splice(+v,1);P.q.push(oneQ());refresh();break}
@@ -3599,6 +3599,33 @@ function famFix(){let n=0;for(const s in P.eq){const e=P.eq[s];if(e&&IT[e.id]&&!
 {const _a=act;act=function(a,v){const j0=P.job,r=_a(a,v);if(P.job!==j0)setTimeout(famFix,50);return r}}
 {const _ei=eqInfo;eqInfo=function(d){const s=_ei(d);try{if(d&&d.fam&&d.fam!=='novice'){const ok=famOk(d);return`<b style="color:${ok?'#9fe08f':'#ff7a6a'}">เฉพาะ${CFN[d.fam]||d.fam}</b>${ok?'':' (ไม่ใช่สายของคุณ)'} · `+s}}catch(e){}return s}}
 setTimeout(()=>{try{if(P&&P.name)famFix()}catch(e){}},1500);
+// ===== refine rules: +0~3 safe, +4~7 drop 1 on fail, +8~9 break 50% / drop 1; anti-break stone from crafting (craft Lv 15+) =====
+it('abst',{n:'หินกันแตก',t:'etc',p:150000});
+const crlv=()=>Math.min(20,1+Math.floor(Math.sqrt(((P.crafted||0)+(P.forged||0)*5)/6)));
+const crNext=()=>{const l=crlv();return l>=20?0:l*l*6-((P.crafted||0)+(P.forged||0)*5)};
+function refFail(e,v){const r0=e.r,nm=itemName(e);
+ if(r0<=3){msg('ตีบวกไม่สำเร็จ แต่ไม่เสียอะไร','#bfe8ff');return}
+ if(r0<=7){e.r--;ban('บวกลด! '+itemName(e));msg('ตีบวกล้มเหลว '+nm+' ลดเหลือ +'+e.r,'#ffb070');return}
+ const ab=!P.abOff&&cnt('abst')>0;if(ab){e.r--;ban('หินกันแตกทำงาน!');msg('หินกันแตกช่วยไว้ ไม่แตก แต่ลดเหลือ +'+e.r,'#9fe08f');return}
+ if(Math.random()<.5){e.r--;ban('บวกลด! '+itemName(e));msg('ตีบวกล้มเหลว รอดจากการแตก แต่ลดเหลือ +'+e.r,'#ffb070');return}
+ P.rfail=(P.rfail||0)+1;delRef(v);ban('แตก! '+nm);msg(nm+' แตกหายไป...','#ff6a5a')}
+// the stone is used up on every +8/+9 attempt while switched on
+{const _a=act;act=function(a,v){if(a==='ref'){const e=getRef(v);if(e&&e.r>=8&&!P.abOff&&cnt('abst')>0){const d=IT[e.id],ore=d.s==='w'?'ore':'ore2';if(cnt(ore)&&P.z>=refZ(e)){const r=_a(a,v);decId('abst');RT.dirty=1;refresh();return r}}}
+ if(a==='abtog'){P.abOff=!P.abOff;refresh();return}
+ if(a==='abcraft'){if(crlv()<15)return msg('ต้องทักษะช่าง Lv 15 ขึ้นไป','#f99');const need=[['rmith',12],['gemr',3],['ore2',5]];if(!need.every(([id,q])=>cnt(id)>=q)||P.z<80000)return msg('วัตถุดิบหรือเงินไม่พอ','#f99');need.forEach(([id,q])=>decId(id,q));P.z-=80000;P.crafted=(P.crafted||0)+5;addItem('abst',1);ban('ได้หินกันแตก!');save();refresh();return}
+ return _a(a,v)}}
+{const _f=WIN.craft;WIN.craft=()=>{const r=_f();let h=r[1].replace(/ทักษะเก็บ Lv (\d+)/,`ทักษะเก็บ Lv $1 · <b style="color:#ffd36a">ทักษะช่าง Lv ${crlv()}/20</b>${crNext()?` (อีก ${fmt(crNext())} แต้ม · ปรุง/หลอม 1 = 1 แต้ม · ตีของ 1 = 5 แต้ม)`:''}`);
+ if(RT.tab==='smelt'){const need=[['rmith',12],['gemr',3],['ore2',5]],ok=crlv()>=15&&need.every(([id,q])=>cnt(id)>=q)&&P.z>=80000;h+=`<h4>ของช่างระดับสูง</h4>`+row(icI('abst')+'หินกันแตก <span class="lv">(มี '+cnt('abst')+')</span>',(crlv()>=15?'':'<b class="no">ต้องทักษะช่าง Lv 15</b> · ')+need.map(([id,q])=>`<span style="color:${cnt(id)>=q?'#bfe8a0':'#f99'}">${IT[id].n} ${cnt(id)}/${q}</span>`).join(' + ')+' + 80,000 z · กันแตกตอนตี +8~+9',`<button data-a="abcraft" ${ok?'':'disabled'}>ทำ</button>`)}
+ return[r[0],h]}}
+// side-job guide
+WIN.side=()=>{const go=(a,n)=>`<button data-a="go" data-v="npc:${a}">ไปหา ${n}</button>`;let h='<p class="sub">อาชีพเสริมทำได้ทุกอาชีพหลัก · ยิ่งทำมาก Lv ยิ่งสูง · บางทางปลดอาชีพลับได้</p>';
+ h+=row('🌿 เก็บสมุนไพร / ขุดแร่ · Lv '+glv()+'/20','อยู่ในแมพล่ามอน (ไม่ใช่ในเมือง): แตะ<span style="color:#ffd36a">พุ่มไม้เรืองแสง</span> = สมุนไพร · แตะ<span style="color:#ffd36a">หินมีแร่</span> = แร่ดิบ · แมพยิ่งสูงยิ่งได้ของดี','');
+ h+=row('⚗️ ปรุงยา / หลอมแร่ · ทักษะช่าง Lv '+crlv()+'/20','ในเมือง ที่ <span style="color:#ffd36a">นักปรุงยาและช่างหลอม</span>: สมุนไพร+ขวด = ยา · แร่ดิบ+ถ่าน = แร่ตีบวก · Lv 15 ทำ<span style="color:#ffd36a">หินกันแตก</span>ได้',go('craft','นักปรุงยา'));
+ h+=row('🔨 ตีเหล็ก','ในเมือง ที่ <span style="color:#ffd36a">ช่างตีเหล็ก</span>: ใช้ของดรอปจากมอน + แร่ ตีอาวุธ/ชุด · ตีของ 1 ชิ้นได้แต้มทักษะช่าง 5',go('forge','ช่างตีเหล็ก'));
+ h+=row('🎣 ตกปลา','ในแมพที่มีน้ำ: เดินไปริมน้ำที่มีฟองแล้วแตะ · ซื้อเหยื่อ/เบ็ด และทำอาหารที่ <span style="color:#ffd36a">ชาวประมงเฒ่า</span>',go('fish','ชาวประมงเฒ่า'));
+ h+=row('⚒️ ตีบวก','ในเมือง ที่ <span style="color:#ffd36a">ช่างตีบวก</span> · +0~3 ปลอดภัย · +4~7 พลาดลด 1 · +8~9 พลาดแตก/ลด',go('ref','ช่างตีบวก'));
+ return['อาชีพเสริม',h]};
+{const _m=WIN.menu;WIN.menu=()=>{const r=_m();return[r[0],r[1].replace('</div>',`<button class="tile" data-a="win" data-v="side"><img src="${GI('gem','#9fe08f')}" alt="">อาชีพเสริม</button></div>`)]}}
 dailyInit();buildMinis();renderHot();hud();
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
