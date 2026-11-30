@@ -228,7 +228,8 @@ const WT={dagger:'มีด',sword:'ดาบ',spear:'หอก',staff:'คท�
 const TWOH=['bow','katar'];
 const expNext=l=>Math.floor((10+8*l**2.4)*(l>60?1+(l-60)*.08:1));// Lv 60+ steepens: long-haul game, not a 10h run
 const jobNext=(l,t)=>Math.floor(10+6*l**2.1*(t+1));
-const scost=v=>Math.floor((v-1)/10)+2;
+const scost=v=>1;const STPL=3;
+function statCap(){const t=(JOBS[P.job]||{}).t||0;return(t>=2?120:99)+(P.blv>=99?Math.min(10,Math.floor((P.rn||0)/2)):0)}
 const JOBS={
  novice:{n:'โนวิซ',t:0,hp:6,sp:1,dl:900,w:['dagger','sword'],c:'#c9a36b'},
  sword:{n:'นักดาบ',t:1,p:'novice',hp:12,sp:2,dl:800,w:['dagger','sword','spear'],c:'#b8423a',g:'ssword'},
@@ -1127,7 +1128,7 @@ function attack(m){RT.face=m.x<P.x?-1:1;RT.swing=gt;
  if(S.dbl&&!m.dead&&Math.random()*100<S.dbl)phys(m);if(S.pois&&!m.dead&&Math.random()*100<S.pois)inflictM(m,'poison');
  if(S.falc&&!m.dead&&Math.random()*100<S.luk*.3+S.falc*1.5){txt(m.x,m.y-28*m.d.sz-24,'เหยี่ยว!','#7fe0ff');hurt(m,Math.round(S.atk*(.6+.2*S.falc)),'#7fe0ff')}}})}
 function gain(ex,jx){
- if(P.blv<99){P.bx+=ex;while(P.blv<99&&P.bx>=expNext(P.blv)){P.bx-=expNext(P.blv);P.blv++;P.stp+=Math.floor(P.blv/5)+3;lvup('BASE LEVEL UP! Lv '+P.blv)}if(P.blv>=99)P.bx=0}
+ if(P.blv<99){P.bx+=ex;while(P.blv<99&&P.bx>=expNext(P.blv)){P.bx-=expNext(P.blv);P.blv++;P.stp+=STPL;lvup('BASE LEVEL UP! Lv '+P.blv)}if(P.blv>=99)P.bx=0}
  const mj=maxJ(),t=JOBS[P.job].t;if(P.jlv<mj){P.jx+=jx;while(P.jlv<mj&&P.jx>=jobNext(P.jlv,t)){P.jx-=jobNext(P.jlv,t);P.jlv++;P.skp++;lvup('JOB LEVEL UP! Lv '+P.jlv)}if(P.jlv>=mj)P.jx=0}}
 function lvup(s){calc();P.hp=S.maxhp;P.sp=S.maxsp;ban(s);fx(P.x,P.y,70,'#ffe27a',.9);msg(s,'#ffe27a')}
 // ===== FUN: combo streak, treasure carrier, monster rush, hitstop =====
@@ -1426,8 +1427,8 @@ const WIN={
   return['หอคอยไร้จุดจบ',`<p>ไต่ขึ้นไปเรื่อยๆ ยิ่งสูงมอนยิ่งโหด ทุก 5 ชั้นมีมินิบอส · ผ่านชั้น 5 ได้หีบ ชั้น 10 ได้หีบใหญ่ · ผ่านแต่ละชั้นฟื้น 25%</p><p class="sub">ชั้นสูงสุดที่เคยผ่าน: <b>${b}</b> · ตายแล้วกลับเมือง เก็บสถิติไว้ · ของที่ตกถ้าเก็บไม่ทัน จะเข้ากระเป๋าให้ตอนออก · กดปุ่มท่าไม้ตายเมื่อเกจเต็ม</p>`+starts.slice(-4).map(f=>`<button class="wide" data-a="tws" data-v="${f}">เริ่มที่ชั้น ${f}${f>1?' (ทางลัด)':''}</button>`).join('')]},
  new:()=>['เริ่มการผจญภัย',`<div class="logo">OR<span>ORIGIN REALM</span></div><p>ร้อยปีหลังผลึกต้นกำเนิดแตกสลาย แผ่นดินเต็มไปด้วยอสูร เจ้าคือนักผจญภัยคนใหม่ที่เพิ่งมาถึงเมืองเอลดอร์</p><p class="sub">เก็บเลเวล เปลี่ยนอาชีพ ล่าการ์ด ตีบวก ปราบ MVP และรวบรวมเศษผลึกให้ครบ</p><input id="nm" maxlength="16" placeholder="ตั้งชื่อตัวละคร" autocomplete="off"><button class="wide" data-a="start">เริ่มผจญภัย</button><p class="sub">แตะพื้นเพื่อเดิน · แตะมอนสเตอร์เพื่อตี · แตะ NPC ในเมืองเพื่อคุย</p>`],
  dead:()=>['หมดสติ',`<p>คุณหมดสติไป... ${MAPS[P.map].town?'':'เสีย Base EXP 1%'}</p><button class="wide" data-a="revive">ฟื้นที่เมืองเอลดอร์</button>`],
- st:()=>{let h=`<div class="kv"><span>${esc(P.name)}</span><b>${JOBS[P.job].n}</b></div><p class="sub">Base Lv ${P.blv} · Job Lv ${P.jlv}/${maxJ()} · แต้มสเตตัส <b>${P.stp}</b></p><p class="sub">พรสวรรค์: ${line(P.job).filter(j=>PASV[j]).map(j=>'<b>'+PASV[j][0]+'</b> ('+bonusTxt(PASV[j][1])+')').join(' · ')}</p>`;
-  for(const k of STATS){const v=P.st[k],c=scost(v),bn=S[k]-v;h+=`<div class="srow"><b>${SN[k]}</b><span>${v}${bn?`<em>+${bn}</em>`:''}</span><small>${SD[k]}</small><button data-a="st" data-v="${k}" ${P.stp<c||v>=99?'disabled':''}>+ (${c})</button></div>`}
+ st:()=>{let h=`<div class="kv"><span>${esc(P.name)}</span><b>${JOBS[P.job].n}</b></div><p class="sub">Base Lv ${P.blv} · Job Lv ${P.jlv}/${maxJ()} · แต้มสเตตัส <b>${P.stp}</b> · เพดาน ${statCap()}</p><p class="sub">พรสวรรค์: ${line(P.job).filter(j=>PASV[j]).map(j=>'<b>'+PASV[j][0]+'</b> ('+bonusTxt(PASV[j][1])+')').join(' · ')}</p>`;
+  for(const k of STATS){const v=P.st[k],c=scost(v),bn=S[k]-v;h+=`<div class="srow"><b>${SN[k]}</b><span>${v}${bn?`<em>+${bn}</em>`:''}</span><small>${SD[k]}</small><button data-a="st" data-v="${k}" ${P.stp<c||v>=statCap()?'disabled':''}>+ (${c})</button></div>`}
   h+=`<div class="grid2">${[['ATK',S.atk],['ธาตุอาวุธ',ELN[S.wel]],['MATK',S.matk],['DEF',S.def+' + '+S.sdef],['MDEF',S.mdef],['HIT',S.hit],['FLEE',S.flee],['CRIT',S.crit.toFixed(1)],['ตี/วินาที',(1000/S.delay).toFixed(2)],['MaxHP',fmt(S.maxhp)],['MaxSP',fmt(S.maxsp)]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
   h+=`<p class="sub">ปราบ MVP แล้ว ${P.mvpk||0} ครั้ง · สะสมการ์ด ${P.inv.filter(e=>IT[e.id].t==='card').length+allEq().reduce((a,[,e])=>a+(e.c||[]).length,0)} ใบ</p><button class="wide" data-a="sreset">รีเซ็ตสเตตัส (${fmt(P.blv*300)} z)</button>`;return['สถานะ',h]},
  sk:()=>{let h=`<p class="sub">แต้มสกิล <b>${P.skp}</b> · ได้ 1 แต้มทุก Job Level</p>`;
@@ -1507,9 +1508,9 @@ function act(a,v){
  case'tws':hideWin(true);twStart(+v);break;
  case'ult':ult();break;
  case'atk':{if(P.dead)break;const m=RT.tg&&!RT.tg.dead?RT.tg:nearest(P,520);if(!m){msg('ไม่มีมอนใกล้ๆ','#f99');break}RT.tg=m;RT.mv=RT.npc=null;break}
- case'start':{const n=($('#nm').value||'').trim()||'นักผจญภัย';P.name=n.slice(0,16);hideWin(true);msg('แตะพื้นเพื่อเดิน แตะมอนสเตอร์เพื่อโจมตี');msg('มีแต้มสเตตัส 48 แต้ม กด "สถานะ" เพื่ออัป','#ffd36a');msg('คุยกับผู้เฒ่าแห่งเอลดอร์ข้างน้ำพุเพื่อเริ่มเนื้อเรื่อง','#bfe');save();RT.dirty=1;break}
+ case'start':{const n=($('#nm').value||'').trim()||'นักผจญภัย';P.name=n.slice(0,16);P.stv2=1;hideWin(true);msg('แตะพื้นเพื่อเดิน แตะมอนสเตอร์เพื่อโจมตี');msg('มีแต้มสเตตัส 48 แต้ม กด "สถานะ" เพื่ออัป','#ffd36a');msg('คุยกับผู้เฒ่าแห่งเอลดอร์ข้างน้ำพุเพื่อเริ่มเนื้อเรื่อง','#bfe');save();RT.dirty=1;break}
  case'revive':revive();break;
- case'st':{const c=scost(P.st[v]);if(P.stp>=c&&P.st[v]<99){P.stp-=c;P.st[v]++;calc();refresh()}break}
+ case'st':{const c=scost(P.st[v]);if(P.stp>=c&&P.st[v]<statCap()){P.stp-=c;P.st[v]++;calc();refresh()}break}
  case'sreset':{const z=P.blv*300;if(P.z<z)return msg('Zeny ไม่พอ','#f99');P.z-=z;for(const k of STATS){for(let x=1;x<P.st[k];x++)P.stp+=scost(x);P.st[k]=1}calc();refresh();msg('รีเซ็ตสเตตัสแล้ว');break}
  case'skup':{const s=SK[v],l=P.sk[v]||0;if(P.skp>0&&l<s.m){P.sk[v]=l+1;P.skp--;calc();RT.dirty=1;refresh()}break}
  case'hot':{const[id,i]=v.split(',');const was=P.hot[i]===id;P.hot=P.hot.map(x=>x===id?null:x);if(!was)P.hot[i]=id;RT.dirty=1;refresh();break}
@@ -2945,7 +2946,7 @@ JR.forEach((j,i)=>j.r.z=Math.round(400*(i+1)**1.45/100)*100);
 const jIdx=()=>Math.min(P.jr||0,JR.length),jCur=()=>JR[jIdx()];
 const rnNeed=()=>Math.floor((10+8*98**2.4)*2*(1+(P.rn||0)*.1));
 {const _gaL=gaLookP;gaLookP=function(){const o=_gaL();if(P.wear&&P.wear.cape!==undefined)o.g=P.wear.cape&&GA_GAR[P.wear.cape]?P.wear.cape:null;return o}}
-{const _gn=gain;gain=function(ex,jx){if(P.blv>=99&&ex>0){P.rnx=(P.rnx||0)+ex;let up=0;while(P.rnx>=rnNeed()){P.rnx-=rnNeed();P.rn=(P.rn||0)+1;up=1;addItem(['sc2','sc3','ore','ore2','bbranch','wpot'][RI(0,5)],P.rn%5?1:3);if(P.rn%5===0)P.z+=P.rn*2000}if(up){lvup('RENOWN ★ '+P.rn+' · พลังทั้งหมด +'+Math.min(50,P.rn)+'%');calc()}}return _gn(ex,jx)}}
+{const _gn=gain;gain=function(ex,jx){if(P.blv>=99&&ex>0){P.rnx=(P.rnx||0)+ex;let up=0;while(P.rnx>=rnNeed()){P.rnx-=rnNeed();P.rn=(P.rn||0)+1;up=1;P.stp+=STPL;addItem(['sc2','sc3','ore','ore2','bbranch','wpot'][RI(0,5)],P.rn%5?1:3);if(P.rn%5===0)P.z+=P.rn*2000}if(up){lvup('RENOWN ★ '+P.rn+' · พลังทั้งหมด +'+Math.min(50,P.rn)+'%');calc()}}return _gn(ex,jx)}}
 {const _c=calc;calc=function(){_c();const r=Math.min(50,P.rn||0);if(r&&S){const f=1+r/100;S.atk=Math.floor(S.atk*f);S.matk=Math.floor(S.matk*f);S.maxhp=Math.floor(S.maxhp*f)}}}
 {const _ng=nextGoal;nextGoal=function(){const r=_ng(),j=jCur();if(!j)return r;const pri=r&&['st','sk','npc:job'].includes(r[2]);if(j.c()&&!pri)return['★ เส้นทางนักผจญภัย: รับรางวัล "'+j.t+'"','win','journey'];if(!r||!r[0]||r[2]==='daily'||r[0].startsWith('ออกล่ามอนทองคำ')){const p=j.p();return['เส้นทาง '+(jIdx()+1)+'/'+JR.length+': '+j.d+' ('+fmt(p[0])+'/'+fmt(p[1])+')','win','journey']}return r}}
 const jRw=r=>[r.z?fmt(r.z)+' z':'',...(r.it||[]).map(([id,q])=>IT[id].n+' ×'+q),r.cape?'<b style="color:#ffd36a">'+JCAPE[r.cape]+'</b>':''].filter(Boolean).join(' · ');
@@ -3174,6 +3175,7 @@ function dzGet(){return P.dz||(P.dz={hp:1,atk:1,ttk:0,dmg:0})}
 {const _d=die;die=function(...a){const z=dzGet();z.atk=Math.max(.45,z.atk*.85);z.hp=Math.max(.5,z.hp*.93);RT.dOut=RT.dIn=RT.cT=0;RT.kc2=0;return _d(...a)}}
 function M_town(){const M=MAPS[P.map];return !M||M.town}
 function dzLabel(){const z=dzGet(),v=Math.sqrt(z.hp*z.atk);return v<.75?'ผ่อนให้':v<1.15?'ปกติ':v<1.8?'ท้าทาย':v<2.6?'โหด':'นรก'}
+if(!P.stv2&&P.name){const t=48+STPL*(Math.max(1,P.blv)-1)+STPL*(P.rn||0);for(const k in P.st)P.st[k]=1;P.stp=t;P.stv2=1;setTimeout(()=>{msg('ระบบสเตตัสใหม่: อัปแต้มละ 1 · ได้เลเวลละ '+STPL+' แต้ม · คืนแต้มให้ลงใหม่ทั้งหมด '+t+' แต้ม','#ffd36a');try{calc()}catch(e){}},1500)}
 dailyInit();buildMinis();renderHot();hud();
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
