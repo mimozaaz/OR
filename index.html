@@ -711,7 +711,7 @@ function calc(){RT.gl=null;
  const b={};const add=o=>{for(const k in o)b[k]=(b[k]||0)+o[k]};
  let watk=0,wmatk=0,wt=null,edef=0;
  for(const s in P.eq){const e=P.eq[s];if(!e)continue;const d=IT[e.id];if(!d)continue;
-  const rb=refB(d,e.r);if(s==='w'){watk=d.atk+rb.atk;wmatk=(d.matk||0)+rb.matk;wt=d.wt}else edef+=d.def+rb.def;add({hpPct:rb.hp,mdef:rb.mdef,crit:rb.crit});
+  const rb=refB(d,e.r);if(s==='w'){watk=(d.atk||0)+rb.atk;wmatk=(d.matk||0)+rb.matk;wt=d.wt}else edef+=(d.def||0)+rb.def;add({hpPct:rb.hp,mdef:rb.mdef,crit:rb.crit});
   if(d.b)add(d.b);if(e.bx)add(e.bx);(e.c||[]).forEach(c=>IT[c]&&add(IT[c].b))}
  for(const k in P.sk){const s=SK[k];if(s&&s.t==='pas'&&P.sk[k]>0&&inLine(s.j))add(s.b(P.sk[k]))}
  for(const j of line(P.job))if(PASV[j])add(PASV[j][1]);{const q=P.pets&&P.pet!=null?P.pets[P.pet]:null;if(q){const hs=k=>q.sk===k||q.sk2===k;if(hs('ward'))add({red:8});if(hs('hunt'))add({expb:8})}}
