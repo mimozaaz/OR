@@ -2894,7 +2894,7 @@ TITLES.push({id:'t_wb',n:'ผู้ล้มภัยพิบัติ',d:'ล�
 
 // ================= INIT =================
 P=load();if(P&&P.gdef)for(const k in P.gdef)IT[k]=P.gdef[k];
-if(P&&P.job&&JOBS[P.job]){P=Object.assign(newP(P.name),P);if(P.dead){P.dead=false;P.map=0;P.x=500;P.y=620;P.hp=1}P.inv.forEach(e=>{if(IT[e.id]&&IT[e.id].t==='card')P.ce[e.id]=1});calc();enterMap(P.map,P.x,P.y);msg('ยินดีต้อนรับกลับ '+P.name,'#ffd36a');stallOffline()}
+if(P&&P.job&&JOBS[P.job]){P=Object.assign(newP(P.name),P);if(P.dead){P.dead=false;P.map=0;P.x=500;P.y=620;P.hp=1}P.inv.forEach(e=>{if(IT[e.id]&&IT[e.id].t==='card')P.ce[e.id]=1});calc();if(!MAPS[P.map]){RT._lm=[P.map,P.x,P.y];P.map=0;P.x=500;P.y=620}enterMap(P.map,P.x,P.y);msg('ยินดีต้อนรับกลับ '+P.name,'#ffd36a');stallOffline()}
 else{P=newP('');calc();P.hp=S.maxhp;P.sp=S.maxsp;enterMap(0,500,620);openWin('new')}
 resize();
 document.querySelectorAll('.menu button').forEach(b=>{const MI={st:'heart',sk:'burst',inv:'bag',q:'sword',book:'card',sys:'gem'};b.innerHTML=`<img class="mi" src="${GI(MI[b.dataset.v],'#d9b46a')}" alt=""><span>${b.textContent}</span>`});
@@ -2905,6 +2905,7 @@ window.advanceTime=ms=>{RT.manual=1;const n=Math.max(1,Math.round(ms/16.67));for
 {const m={n:'ดันเจี้ยน',lv:'D',tower:1,secret:1,g:'#221a1a',g2:'#1c1618',tc:'#3a2424',dk:['pillar','grave','rock','pillar'],mobs:[],sz:1000},i=MAPS.length;m.portals=[{x:500,y:975,to:0,tx:500,ty:900}];MAPS.push(m);GTH.push(GTH[5]);AMBK.push(AMBK[5]);TINT.push('rgba(60,10,10,.2)');DGI=i;if(P.map===i)enterMap(0,500,620)}
 {const m={n:'อารีน่าวีรชน',lv:'PvP',tower:1,secret:1,g:'#5a4a36',g2:'#52432f',tc:'#6a5a40',dk:['pillar','pillar','rock'],mobs:[],sz:800},i=MAPS.length;m.portals=[{x:400,y:775,to:0,tx:500,ty:900}];MAPS.push(m);GTH.push(GTH[3]);AMBK.push(AMBK[3]);TINT.push('rgba(80,50,20,.08)');ARI=i;if(P.map===i)enterMap(0,500,620)}
 {const m={n:'ลานปราสาท',lv:'GvG',tower:1,secret:1,g:'#4a4a52',g2:'#42424a',tc:'#5a5a64',dk:['pillar','pillar','rock','pillar'],mobs:[],sz:1000},i=MAPS.length;m.portals=[{x:500,y:975,to:0,tx:500,ty:900}];MAPS.push(m);GTH.push(GTH[5]);AMBK.push(AMBK[5]);TINT.push('rgba(30,30,50,.12)');CSI=i;if(P.map===i)enterMap(0,500,620)}
+if(RT._lm){const[a,b,c]=RT._lm;RT._lm=null;if(MAPS[a]&&a!==TWI&&a!==DGI&&a!==ARI&&a!==CSI)enterMap(a,b,c)}
 // ===== Journey: a ~10-hour path of 30 milestones with rewards + capes I drew; Renown: endless growth after Lv 99 (no reset) =====
 Object.assign(GA_GAR,{j_ash:['#4a4a52','#2a2a30','#c8c8d0'],j_ember:['#8a2a14','#4a1208','#ffb04a'],j_royal:['#2a3a8a','#141e4a','#e8c860'],j_jade:['#2a6a4a','#14382a','#c8e8a0'],j_void:['#2a1440','#12081e','#b07aff'],j_dawn:['#e8d8b0','#a89870','#ffd36a']});
 const JCAPE={j_ash:'ผ้าคลุมเถ้าเหล็ก',j_ember:'ผ้าคลุมถ่านเพลิง',j_royal:'ผ้าคลุมราชองครักษ์',j_jade:'ผ้าคลุมหยกพราย',j_void:'ผ้าคลุมห้วงลึก',j_dawn:'ผ้าคลุมรุ่งอรุณ',cloak:'ผ้าคลุม',mant:'ผ้าคลุมนักรบ',pharw:'ผ้าคลุมฟาโรห์',frostfang:'หนังเขี้ยวน้ำแข็ง'};
