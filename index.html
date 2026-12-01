@@ -209,7 +209,7 @@ const $=s=>document.querySelector(s);
 const cv=$('#c');let cx=cv.getContext('2d');
 if(!cx.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
 let W=0,H=0;
-function resize(){let eco=false;try{eco=!!(P&&P.eco)}catch(_){}const r=eco?1:Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0)}
+let DPR=1;function resize(){let eco=false;try{eco=!!(P&&P.eco)}catch(_){}const d=devicePixelRatio||1,r=DPR=eco?Math.min(2,d):Math.min(3,d);W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0)}
 addEventListener('resize',resize);resize();
 const R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1)),cl=(v,a,b)=>v<a?a:v>b?b:v,D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>Math.floor(n).toLocaleString('en-US');
@@ -2437,7 +2437,7 @@ function drawDeco(o){cx.save();cx.translate(o.x,o.y);cx.scale(o.s,o.s);
 function drawPortal(p){const a=gt*2;cx.save();cx.translate(p.x,p.y);for(let i=0;i<3;i++){cx.globalAlpha=.5-i*.12;cx.strokeStyle=['#6fd0ff','#a8e8ff','#ffffff'][i];cx.lineWidth=3;cx.beginPath();cx.ellipse(0,0,22-i*6,9-i*2.5,0,a+i,a+i+4.5);cx.stroke()}cx.globalAlpha=.25;el(0,0,24,10,'#6fd0ff');cx.globalAlpha=1;cx.restore();label(p.x+(p.x<100?40:p.x>900?-40:0),p.y-22,(p.x<100?'◀ ':'')+MAPS[p.to].n+(p.x>900?' ▶':''),'#bfeaff')}
 function draw(){if(!P||!S)return;const M=MAPS[P.map],sz=M.sz;
  const cam=(p,v,ex)=>{const lo=-40,hi=sz-v+40+ex;return lo>hi?(sz-v+ex)/2:cl(p,lo,hi)};
- const Z=RT.z=W<600?1.1:1,VW=W/Z,VH=H/Z;RT.cx=cam(P.x-VW/2,VW,0);RT.cy=cam(P.y-VH*.46,VH,90/Z);RT.cx=Math.round(RT.cx*Z)/Z;RT.cy=Math.round(RT.cy*Z)/Z;
+ const Z=RT.z=W<600?Math.max(1,Math.round(PX*1.1*DPR))/(PX*DPR):1,VW=W/Z,VH=H/Z;RT.cx=cam(P.x-VW/2,VW,0);RT.cy=cam(P.y-VH*.46,VH,90/Z);RT.cx=Math.round(RT.cx*Z)/Z;RT.cy=Math.round(RT.cy*Z)/Z;
  cx.fillStyle=M.town?'#15181a':shade(M.g,-.6);cx.fillRect(0,0,W,H);
  cx.save();cx.scale(Z,Z);cx.translate(-RT.cx+(Math.random()-.5)*RT.shk*2,-RT.cy+(Math.random()-.5)*RT.shk*2);
  cx.imageSmoothingEnabled=false;const G=RT.gnd;if(G){const sx=cl(Math.floor(RT.cx/PX)-1,0,G.N),sy=cl(Math.floor(RT.cy/PX)-1,0,G.N),sw=Math.min(G.N-sx,Math.ceil(VW/PX)+3),sh=Math.min(G.N-sy,Math.ceil(VH/PX)+3);if(sw>0&&sh>0)cx.drawImage(G.c,sx,sy,sw,sh,sx*PX,sy*PX,sw*PX,sh*PX)}
