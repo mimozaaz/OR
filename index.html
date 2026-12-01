@@ -1448,7 +1448,7 @@ const WIN={
   const L=P.inv.map((e,i)=>[e,i]).filter(([e])=>IT[e.id].t===tb);
   h+=L.length?L.map(([e,i])=>{const d=IT[e.id];const q=e.q>1?' ×'+e.q:'';
    if(tb==='use')return row(icI(e.id)+d.n+q,useTxt(d),`<button data-a="use" data-v="${i}">ใช้</button>`);
-   if(tb==='eq')return row(ilab(e),SL[d.s]+' · '+cardsTxt(e)+eqInfo(d)+(e.bx?' · '+bxTxt(e):'')+(e.r?' · <b style="color:#9fe08f">ตีบวก '+refTxt(d,e.r)+'</b>':'')+(canEq(d)?'':' · <em class="no">ยังสวมไม่ได้</em>'),`<button data-a="eq" data-v="${i}" ${canEq(d)?'':'disabled'}>สวม</button>`);
+   if(tb==='eq')return row(ilab(e),SL[d.s]+' · '+cardsTxt(e)+eqInfo(d)+(e.bx?' · '+bxTxt(e):'')+(e.r?' · <b style="color:#9fe08f">ตีบวก '+refTxt(d,e.r)+'</b>':'')+(canEq(d)?'':' · <em class="no">'+(typeof eqWhy==='function'?eqWhy(d):'ยังสวมไม่ได้')+'</em>'),`<button data-a="eq" data-v="${i}" ${canEq(d)?'':'disabled'}>สวม</button>`);
    if(tb==='card')return row(icI(e.id)+`<span style="color:#f0a0e8">${d.n}</span>`+q,SL[d.s]+' · '+bonusTxt(d.b),`<button data-a="card" data-v="${i}">เสียบ</button>`);
    return row(icI(e.id)+d.n+q,useTxt(d).replace('ใช้ตีบวกที่ช่าง','')||('ขายได้ '+fmt(sellP(d))+' z'),'')}).join(''):'<p class="empty">ว่าง</p>';
   return['กระเป๋า · '+fmt(P.z)+' z',h]},
@@ -3012,7 +3012,7 @@ function eqBetter(e){const d=IT[e.id];if(d.t!=='eq'||!canEq(d))return false;retu
 function eqCmp(e){const d=IT[e.id],cur=P.eq[d.s];if(!cur)return'<p style="color:#9fe08f">ช่องนี้ยังว่าง · สวมแล้วได้เพิ่มทั้งหมด</p>';const c=IT[cur.id],row2=(n,a,b)=>a===b?'':`<span style="margin-right:8px">${n} ${b}→<b style="color:${a>b?'#9fe08f':'#ff8a7a'}">${a} ${a>b?'▲':'▼'}${Math.abs(a-b)}</b></span>`,sa=eqScore(e),sb=eqScore(cur);return`<p>เทียบกับ <span style="color:${rar(cur)}">${itemName(cur)}</span>: ${row2('ATK',d.atk||0,c.atk||0)}${row2('MATK',d.matk||0,c.matk||0)}${row2('DEF',d.def||0,c.def||0)}${row2('ช่องการ์ด',d.sl||0,c.sl||0)}${row2('ตีบวก',e.r||0,cur.r||0)}</p><p>คะแนนรวม <b style="color:${sa>=sb?'#9fe08f':'#ff8a7a'}">${sa} ${sa>sb?'▲ ดีกว่า':sa<sb?'▼ แย่กว่า':'= เท่ากัน'}</b> (ที่สวม ${sb})</p>`}
 function eqPow(){return Math.round(S.atk*2+S.matk*2+S.def*6+S.mdef*3+S.maxhp/4+S.hit+S.flee+S.crit*8)}
 function eqDetail(){const q=RT.isel;if(!q)return'';let e,i=-1;if(q.s){e=P.eq[q.s];if(!e)return''}else{i=q.i;e=P.inv[i];if(!e){RT.isel=null;return''}}const d=IT[e.id];let info='',btn='';
- if(d.t==='eq'){info=SL[d.s]+' · '+eqInfo(d)+(cardsTxt(e)?' · '+cardsTxt(e):'')+(e.bx?' · '+bxTxt(e):'')+(e.r?' · <b style="color:#9fe08f">ตีบวก '+refTxt(d,e.r)+'</b>':'')+(GEARFX[e.id]?' · <span style="color:#d8b0ff">'+GEARFX[e.id][2]+'</span>':'');btn=q.s?`<button data-a="uneq" data-v="${q.s}">ถอด</button>`:`<button data-a="eq" data-v="${i}" ${canEq(d)?'':'disabled'}>สวม</button>${canEq(d)?'':'<span class="sub">ยังสวมไม่ได้</span>'}`}
+ if(d.t==='eq'){info=SL[d.s]+' · '+eqInfo(d)+(cardsTxt(e)?' · '+cardsTxt(e):'')+(e.bx?' · '+bxTxt(e):'')+(e.r?' · <b style="color:#9fe08f">ตีบวก '+refTxt(d,e.r)+'</b>':'')+(GEARFX[e.id]?' · <span style="color:#d8b0ff">'+GEARFX[e.id][2]+'</span>':'');btn=q.s?`<button data-a="uneq" data-v="${q.s}">ถอด</button>`:`<button data-a="eq" data-v="${i}" ${canEq(d)?'':'disabled'}>สวม</button>${canEq(d)?'':'<span class="sub" style="color:#ff9a7a">'+(typeof eqWhy==='function'?eqWhy(d):'ยังสวมไม่ได้')+'</span>'}`}
  else if(d.t==='use'){info=useTxt(d);btn=`<button data-a="use" data-v="${i}">ใช้</button>`}
  else if(d.t==='card'){info=SL[d.s]+' · '+bonusTxt(d.b);btn=`<button data-a="card" data-v="${i}">เสียบ</button>`}
  else info=useTxt(d).replace('ใช้ตีบวกที่ช่าง','')||('ขายได้ '+fmt(sellP(d))+' z');
@@ -3606,6 +3606,8 @@ function myFam(){let L=line(P.job);if(L.length<2&&P.jprev)L=line(P.jprev);return
 function famOk(d){return !d||!d.fam||d.fam==='novice'||d.fam===myFam()}
 {const _j=jfam;jfam=function(){const r=_j();if(r.f==='novice'&&P.job!=='novice')r.f=myFam();return r}}
 {const _c=canEq;canEq=function(d){return _c(d)&&famOk(d)}}
+function eqWhy(d){if(!d||d.t!=='eq')return'';if((d.lv||1)>PL())return'ต้อง Lv '+d.lv+' (ตอนนี้ '+PL()+')';if(!famOk(d))return'เป็นของ'+(CFN[d.fam]||d.fam);if(d.s==='w'&&!JOBS[P.job].w.includes(d.wt))return JOBS[P.job].n+'ใช้อาวุธประเภทนี้ไม่ได้';if(d.s==='sh'&&twoH())return'ถืออาวุธสองมืออยู่ ใส่โล่ไม่ได้';return'ยังสวมไม่ได้'}
+{const WF={bow:'archer',staff:'mage',katar:'thief',mace:'acol',axe:'merch',spear:'sword',sword:'sword',dagger:'thief'};let n=0;try{for(const k in IT){const d=IT[k];if(!d||d.t!=='eq'||d.s!=='w'||!d.fam||d.fam==='novice'||!d.wt)continue;if(!famW(d.fam).includes(d.wt)&&!(d.wt==='dagger')){const f=WF[d.wt];if(f&&f!==d.fam){d.fam=f;n++}}}}catch(e){}if(n){try{save()}catch(e){}}}
 function famFix(){let n=0;for(const s in P.eq){const e=P.eq[s];if(e&&IT[e.id]&&!famOk(IT[e.id])){P.inv.push(e);P.eq[s]=null;n++}}if(n){RT.gl=null;RT.dirty=1;calc();msg('ถอดของที่ไม่ใช่สาย'+(CFN[myFam()]||'').replace('สาย','')+' ออก '+n+' ชิ้น (อยู่ในกระเป๋า)','#ffb070');save()}}
 {const _a=act;act=function(a,v){const j0=P.job,r=_a(a,v);if(P.job!==j0)setTimeout(famFix,50);return r}}
 {const _ei=eqInfo;eqInfo=function(d){const s=_ei(d);try{if(d&&d.fam&&d.fam!=='novice'){const ok=famOk(d);return`<b style="color:${ok?'#9fe08f':'#ff7a6a'}">เฉพาะ${CFN[d.fam]||d.fam}</b>${ok?'':' (ไม่ใช่สายของคุณ)'} · `+s}}catch(e){}return s}}
