@@ -203,7 +203,7 @@ button{touch-action:manipulation}button:active:not(:disabled){transform:scale(.9
 <div id="rpad"></div>
 <button id="ultb" data-a="ult" aria-label="ท่าไม้ตาย"><img src="i/fury.png" alt=""><small>0%</small></button>
 <div id="win" hidden><div class="wh"><b id="wt"></b><button id="wx" data-a="close" aria-label="ปิด">✕</button></div><div id="wb"></div></div>
-<script>window.__errs=[];window.__rep=function(m){window.dispatchEvent(new ErrorEvent('error',{message:m,lineno:0,colno:0}))};window.addEventListener('error',function(e){try{window.__errs.push('[v78] '+(e.message||'')+' @'+(e.lineno||'?')+':'+(e.colno||'?'));var d=document.getElementById('__eb');if(!d){d=document.createElement('div');d.id='__eb';d.style.cssText='position:fixed;left:8px;right:8px;bottom:90px;z-index:99999;background:#400c;color:#fdd;font:12px monospace;padding:8px;border:1px solid #f66;border-radius:6px;white-space:pre-wrap;max-height:40vh;overflow:auto';d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)}d.textContent='ERROR (แคปจอส่งให้ Claude · แตะเพื่อปิด)\n'+window.__errs.slice(-4).join('\n')}catch(_){}});</script><script>
+<script>window.__errs=[];window.__rep=function(m){window.dispatchEvent(new ErrorEvent('error',{message:m,lineno:0,colno:0}))};window.addEventListener('error',function(e){try{window.__errs.push('[v80] '+(e.message||'')+' @'+(e.lineno||'?')+':'+(e.colno||'?'));var d=document.getElementById('__eb');if(!d){d=document.createElement('div');d.id='__eb';d.style.cssText='position:fixed;left:8px;right:8px;bottom:90px;z-index:99999;background:#400c;color:#fdd;font:12px monospace;padding:8px;border:1px solid #f66;border-radius:6px;white-space:pre-wrap;max-height:40vh;overflow:auto';d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)}d.textContent='ERROR (แคปจอส่งให้ Claude · แตะเพื่อปิด)\n'+window.__errs.slice(-4).join('\n')}catch(_){}});</script><script>
 {
 const $=s=>document.querySelector(s);
 const cv=$('#c');let cx=cv.getContext('2d');
@@ -744,7 +744,7 @@ function stkKey(e){const d=IT[e.id];if(!d||d.t!=='eq')return e.id;if(e.r||(e.c&&
 function bagMax(){return 100+(P.bagX||0)*20}
 function bagUsed(){const k=new Set();let n=0;for(const e of P.inv){const s=stkKey(e);if(s==null)n++;else if(!k.has(s)){k.add(s);n++}}return n}
 function bagFits(id){if(id==='zeny')return true;const d=IT[id];if(!d)return true;if(d.t!=='eq'&&P.inv.some(e=>e.id===id))return true;return bagUsed()<bagMax()}
-function sellCands(mode){const out=[];P.inv.forEach((e,i)=>{const d=IT[e.id];if(!d||d.t!=='eq'||e.lk||e.r||(e.c&&e.c.length)||d.x||GEARFX[e.id]||(e.q||0)>=3)return;if(mode==='weak'){const cur=P.eq[d.s];if(cur&&eqScore(e)<eqScore(cur))out.push(i)}else if(mode==='nouse'){if(typeof famOk==='function'&&!famOk(d))out.push(i)}});return out}
+function sellCands(mode){const out=[];P.inv.forEach((e,i)=>{const d=IT[e.id];if(!d||d.t!=='eq'||Object.values(P.eq).includes(e)||e.lk||e.r||(e.c&&e.c.length)||d.x||GEARFX[e.id]||(e.q||0)>=3)return;if(mode==='weak'){const cur=P.eq[d.s];if(cur&&eqScore(e)<eqScore(cur))out.push(i)}else if(mode==='nouse'){if(typeof famOk==='function'&&!famOk(d))out.push(i)}});return out}
 function dec(i,n=1){const e=P.inv[i];if(!e)return;e.q=(e.q||1)-n;if(e.q<=0)P.inv.splice(i,1);RT.dirty=1}
 function decId(id,n=1){const i=P.inv.findIndex(e=>e.id===id);if(i>=0)dec(i,n)}
 const bestPot=()=>['wpot','ypot','opot','rpot'].find(id=>cnt(id)>0);
@@ -1459,7 +1459,7 @@ const WIN={
  shop:()=>{const tb=RT.tab||'use';let h=tabs([['use','ยา/ของใช้'],['eq','อุปกรณ์'],['sell','ขาย']],tb);
   if(tb==='use')h+=['rpot','opot','ypot','wpot','bpot','gpot','wing','fly','sc1','sc2','rsk','ore','ore2','cfire','cwater','cwind','cearth'].map(id=>row(icI(id)+IT[id].n,fmt(buyP(id))+' z · '+useTxt(IT[id]),`<button data-a="buy" data-v="${id},1">1</button><button data-a="buy" data-v="${id},10">10</button>`)).join('');
   if(tb==='eq')h+=Object.keys(IT).filter(id=>IT[id].t==='eq'&&!IT[id].x&&!IT[id].gen).sort((a,b)=>(IT[a].lv||0)-(IT[b].lv||0)).map(id=>{const d=IT[id];return row(icI(id)+d.n+(d.sl?` [${d.sl}]`:''),fmt(buyP(id))+' z · '+SL[d.s]+' · '+eqInfo(d)+(canEq(d)?'':' · <em class="no">ยังใช้ไม่ได้</em>'),`<button data-a="buy" data-v="${id},1">ซื้อ</button>`)}).join('');
-  if(tb==='sell'){h+=`<button class="wide" data-a="sellall">ขายของดรอปทั้งหมด (เก็บแร่ไว้)</button>`;const L=P.inv.map((e,i)=>[e,i]).filter(([e])=>IT[e.id].t!=='use');h+=L.length?L.map(([e,i])=>row(ilab(e)+(e.q>1?' ×'+e.q:''),fmt(sellP(IT[e.id])*(e.q||1))+' z',`<button data-a="sell" data-v="${i}">ขาย</button>`)).join(''):'<p class="empty">ไม่มีของให้ขาย</p>'}
+  if(tb==='sell'){h+=`<button class="wide" data-a="sellall">ขายของดรอปทั้งหมด (เก็บแร่ไว้)</button>`;const L=P.inv.map((e,i)=>[e,i]).filter(([e])=>IT[e.id].t!=='use'&&!Object.values(P.eq).includes(e));h+=L.length?L.map(([e,i])=>row(ilab(e)+(e.q>1?' ×'+e.q:''),fmt(sellP(IT[e.id])*(e.q||1))+' z',`<button data-a="sell" data-v="${i}">ขาย</button>`)).join(''):'<p class="empty">ไม่มีของให้ขาย</p>'}
   return['ร้านค้า · '+fmt(P.z)+' z',h]},
  ref:()=>{let h=`<p class="sub">ใช้${IT.ore.n} (อาวุธ) หรือ${IT.ore2.n} (ชุด) 1 ชิ้น + Zeny · มีแร่อาวุธ ${cnt('ore')} · แร่ชุด ${cnt('ore2')}</p><p class="sub">ตีจาก <b style="color:#9fe08f">+0~+3 พลาดไม่เสียอะไร</b> · <b style="color:#ffd36a">+4~+7 พลาดแล้วบวกลด 1</b> · <b class="no">+8~+9 พลาดแล้วแตก 50% หรือลด 1</b></p><p class="sub">หินกันแตก ${cnt('abst')} ก้อน${cnt('abst')?` · <button data-a="abtog">${P.abOff?'ไม่ใช้':'ใช้อัตโนมัติ'} (แตะสลับ)</button>`:''} · ใช้ตอนตี +8~+9: พลาดแล้วไม่แตก (ยังลด 1) · ทำได้ที่นักปรุงยาและช่างหลอม ต้องทักษะช่าง Lv 15+</p>`;
   const L=allEq();h+=L.length?L.map(([r,e])=>{if(e.r>=10)return row(ilab(e),'ตีบวกสูงสุดแล้ว','');const rt=rate(e),dd=IT[e.id];return row(ilab(e)+(r[0]==='e'?' <span class="lv">(สวมอยู่)</span>':''),`ไป +${e.r+1} · โอกาส ${rt}% · ${fmt(refZ(e))} z<br><b style="color:#9fe08f">${refDiff(dd,e.r)}</b>${e.r+1===7||e.r+1===9||e.r+1===10?' · <span style="color:#d8b0ff">ได้ออร่าใหม่</span>':''}`,`<button data-a="ref" data-v="${r}">ตีบวก</button>`)}).join(''):'<p class="empty">ไม่มีอุปกรณ์</p>';
@@ -1528,7 +1528,7 @@ function act(a,v){
  case'cardx':RT.card=null;refresh();break;
  case'ins':{const e=getRef(v),c=P.inv[RT.card];if(e&&c){(e.c=e.c||[]).push(c.id);dec(RT.card);calc();msg('เสียบ '+IT[c.id].n+' แล้ว','#ff9af0')}RT.card=null;refresh();break}
  case'buy':{const[id,q]=v.split(',');const c=buyP(id)*q;if(P.z<c)return msg('Zeny ไม่พอ','#f99');P.z-=c;addItem(id,+q);msg('ซื้อ '+IT[id].n+' ×'+q);refresh();break}
- case'sell':{const e=P.inv[+v];if(!e)break;const z=sellP(IT[e.id])*(e.q||1);P.z+=z;P.inv.splice(+v,1);RT.dirty=1;msg('ขายได้ '+fmt(z)+' z');refresh();break}
+ case'sell':{const e=P.inv[+v];if(!e)break;if(Object.values(P.eq).includes(e)){msg('ของที่ใส่อยู่ขายไม่ได้ ถอดออกก่อน','#f99');break}const z=sellP(IT[e.id])*(e.q||1);P.z+=z;P.inv.splice(+v,1);RT.dirty=1;msg('ขายได้ '+fmt(z)+' z');refresh();break}
  case'bagx':{const n=P.bagX||0;if(n>=10)break;const c=(n+1)*100000;if(P.z<c)return msg('Zeny ไม่พอ','#f99');P.z-=c;P.bagX=n+1;msg('ขยายกระเป๋าเป็น '+bagMax()+' ช่อง','#bfe');save();refresh();break}
  case'sellwk':case'sellnu':{const md=a==='sellwk'?'weak':'nouse';if(RT.sq!==md){RT.sq=md;clearTimeout(RT.sqT);RT.sqT=setTimeout(()=>{RT.sq=null;refresh()},4000);refresh();break}RT.sq=null;const ix=sellCands(md);let z=0;for(const i of ix.sort((x,y)=>y-x)){z+=sellP(IT[P.inv[i].id]);P.inv.splice(i,1)}P.z+=z;RT.isel=null;RT.dirty=1;msg('ขาย '+ix.length+' ชิ้น ได้ '+fmt(z)+' z','#ffd36a');save();refresh();break}
  case'sellall':{let z=0;for(let i=P.inv.length-1;i>=0;i--){const e=P.inv[i];if(IT[e.id].t==='etc'&&!e.id.startsWith('ore')&&!(IT[e.id].fish>=2)&&e.id!=='f_bait'){z+=sellP(IT[e.id])*e.q;P.inv.splice(i,1)}}P.z+=z;msg('ขายของดรอปได้ '+fmt(z)+' z');refresh();break}
@@ -2467,7 +2467,7 @@ function draw(){if(!P||!S)return;const M=MAPS[P.map],sz=M.sz;
  for(const q of RT.pt){cx.globalAlpha=Math.min(1,q.l/q.m*1.6);cx.fillStyle=q.c;cx.fillRect(Math.round(q.x/PX)*PX,Math.round(q.y/PX)*PX,q.s,q.s)}cx.globalAlpha=1;
  for(const m of RT.mobs){if(m.dead)continue;if(m.st)drawSt(m.x,m.y,m.st,m.d.sz);const w=m.d.boss?60:m.d.mini?48:34;if(m.hp<m.mhp||m===RT.tg||m.d.boss||m.d.mini)bar(m.x-w/2,m.y+7,w,4,m.hp/m.mhp,'#e8453c');if(m.pkk){const q=pkLbl(m);label(m.x,m.y+22,q[0],q[1],'600 11px Kanit,sans-serif')}else if(m===RT.tg||m.d.boss||m.d.mini||m.elite||m.tr)label(m.x,m.y-30*m.d.sz-8,(m.tr?'ตัวขนสมบัติ ':m.elite?'ทองคำ ':'')+m.d.n+' Lv'+m.lv+' · '+ELN[m.d.el||'neu'],m.d.boss?'#ffb02a':m.d.mini?'#d8a8ff':'#ffffff')}
  if(M.town){for(const n of NPC)label(n.x,n.y-50,n.n,'#ffe08a');const n=NPC.find(n=>n.a==='story'),rd=sReady();el(n.x,n.y-74,9,9,rd?'#ffd36a':'#ffffff','#5a4a1a');ptxt(n.x,n.y-69,rd?'!':'…','#3a2a00','600 13px Kanit,sans-serif')}
- for(const b of RT.bots){if(b.pm){label(b.x,b.y+16,'['+PROLE[b.pm.role].n+'] '+b.n+(ptBond(b.n)?' ♥'+ptBond(b.n):''),PROLE[b.pm.role].c,'600 11px Kanit,sans-serif');if(!(b.down>gt))bar(b.x-16,b.y+24,32,3,b.hp/b.mhp,'#5ad06a');continue}label(b.x,b.y+16,b.n+' Lv'+b.lv,b.tier==='god'?'#ffd36a':b.tier==='newbie'?'#a8d0a8':'#d8d4cc','11px Kanit,sans-serif');if(b.mode==='vend'){cx.font='600 11px Kanit,sans-serif';const w=cx.measureText(b.sign).width+12;rr(b.x-w/2,b.y-74,w,18,4,'#fffbe8','#8a6a2a');ptxt(b.x,b.y-61,b.sign,'#5a3a10','600 11px Kanit,sans-serif')}else if(b.emo&&b.emE>gt){el(b.x+14,b.y-58,9,8,'#fff','#555');ptxt(b.x+14,b.y-54,b.emo,'#333','600 10px Kanit,sans-serif')}}
+ for(const b of RT.bots){if(b.pm){label(b.x,b.y+16,'['+PROLE[b.pm.role].n+'] '+b.n+(ptBond(b.n)?' ♥'+ptBond(b.n):''),PROLE[b.pm.role].c,'600 11px Kanit,sans-serif');if(!(b.down>gt))bar(b.x-16,b.y+24,32,3,b.hp/b.mhp,'#5ad06a');continue}label(b.x,b.y+16,(b.tier==='god'?'★ ':'')+b.n+' Lv'+b.lv,b.tier==='god'?'#ffd36a':b.tier==='newbie'?'#a8d0a8':'#d8d4cc','11px Kanit,sans-serif');if(b.mode==='vend'){cx.font='600 11px Kanit,sans-serif';const w=cx.measureText(b.sign).width+12;rr(b.x-w/2,b.y-74,w,18,4,'#fffbe8','#8a6a2a');ptxt(b.x,b.y-61,b.sign,'#5a3a10','600 11px Kanit,sans-serif')}else if(b.emo&&b.emE>gt){el(b.x+14,b.y-58,9,8,'#fff','#555');ptxt(b.x+14,b.y-54,b.emo,'#333','600 10px Kanit,sans-serif')}}
  for(const l of RT.loot){const t=IT[l.id].t;if(t==='card'||t==='eq')label(l.x,l.y+14,IT[l.id].n,t==='card'?'#ff9af0':'#ffd36a','11px Kanit,sans-serif')}
  if(RT.pet&&pet()&&!P.dead){const q=pet();label(RT.pet.x,RT.pet.y+13,MB[q.id].n+' Lv'+q.lv,'#bfe8ff','10px Kanit,sans-serif')}
  label(P.x,P.y+18,P.name||'',P.dead?'#aaa':pkPCol(),'600 11px Kanit,sans-serif');if(P.title){const t=TITLES.find(t=>t.id===P.title);if(t)label(P.x,P.y+31,'«'+t.n+'»','#d9b46a','10px Kanit,sans-serif')}
@@ -4471,7 +4471,7 @@ const _a=act;act=function(a,v){
 {const _m=WIN.menu;WIN.menu=()=>{const r=_m();return[r[0],r[1].replace('</div>',`<button class="tile" data-a="win" data-v="mkt"><img src="${GI('gem','#ffd36a')}" alt="">ตลาดรวม</button><button class="tile" data-a="win" data-v="stall"><img src="${GI('bag','#ffd36a')}" alt="">แผงของฉัน</button></div>`)]}}
 // --- บอทในแมพเก่งขึ้น ---
 const _gb=genBots;genBots=function(i){const B=_gb(i);try{const M=MAPS[i],base=parseInt(M.lv)||0;if(!M.town&&base){for(const b of B){if(b.mode!=='fight')continue;const t=b.tier;b.lv=Math.min(150,Math.max(b.lv,t==='god'?base+RI(8,18):t==='vet'?base+RI(2,10):t==='newbie'?b.lv:base+RI(0,8)))}
- for(let k=0;k<2;k++){const e=mkEvBot(R(150,M.sz-150),R(150,M.sz-150));delete e.ev;e.lv=Math.min(150,Math.max(e.lv,base+RI(5,15)));B.push(e)}}}catch(e){console.error(e)}return B};
+ for(let k=0;k<2;k++){const e=mkEvBot(R(150,M.sz-150),R(150,M.sz-150));delete e.ev;if(k===0)e.tier='god';e.lv=Math.min(150,Math.max(e.lv,base+RI(5,15)));B.push(e)}}}catch(e){console.error(e)}return B};
 const _bp=botPow;botPow=function(b){let d=1;try{d=Math.max(1,dzGet().hp*.75)}catch(e){}return _bp(b)*d*({god:1.6,vet:1.4,newbie:1}[b.tier]||1.25)};
 const _ub=updBots;updBots=function(dt,M){const _r=_ub(dt,M);try{const PB=RT.tg&&!RT.tg.dead&&RT.tg.d&&(RT.tg.d.boss||RT.tg.d.mini)?RT.tg:null;let WB=null;for(const m of RT.mobs)if(!m.dead&&!m.gone&&(m.d.boss||m.d.mini)){WB=m;if(m.d.boss)break}
  for(const b of RT.bots){if(b.pm||b.mode==='vend'||b.down>gt||!(b.tier==='god'||b.tier==='vet'||b.tier==='normal'))continue;const g=b.tier==='god'||b.tier==='vet',B=PB||(g?WB:null);
@@ -4480,6 +4480,31 @@ const _ub=updBots;updBots=function(dt,M){const _r=_ub(dt,M);try{const PB=RT.tg&&
   if(b._as){const m=b._as,d=Math.hypot(m.x-b.x,m.y-b.y);if(d>m.r+40){step(b,m.x,m.y,(b.tier==='god'?190:150)*dt);b.mv=true}else{b.fx=m.x<b.x?-1:1;b.cd-=dt;if(b.cd<=0){b.cd=b.tier==='god'?R(.4,.6):R(.6,.9);b.sw=gt;b.hc=(b.hc||0)+1;
    let dm=Math.max(1,Math.round(botPow(b)*R(.85,1.15)*.35-m.def*.5));if(b.hc%4===0){dm*=2.2;fx(m.x,m.y,80,(b.skin&&b.skin.aura)||'#9ad8ff',.5);txt(b.x,b.y-60,'สกิล!','#ffd36a')}
    if(dm>0&&!m.dead){m.hp-=dm;m.hf=gt+.1;txt(m.x,m.y-28*m.d.sz-6,dm,b.tier==='god'?'#ffd36a':'#cfe0ff',b.tier==='god');if(m.hp<=0)botKill(b,m)}}}}}}catch(e){console.error(e)}return _r};
+
+// --- บอทใช้สกิล ---
+const BSK={novice:[['ฟาดสุดแรง','slash','neu',0,2.2]],
+ sword:[['โบว์ลิ่งบาช','slam','fire',110,2],['แม็กนั่มเบรก','explode','fire',120,1.8],['สไปรัลเพียร์ซ','thrust','neu',0,4]],
+ mage:[['สตอร์มกัสต์','spike','water',140,1.9],['ลอร์ดออฟเวอร์มิลเลี่ยน','lightning','wind',130,2],['เมทิโอสตอร์ม','meteor','fire',140,2.2],['ไฟร์วอลล์','flame','fire',100,1.7]],
+ archer:[['แอร์โรว์ชาวเวอร์','rain','neu',120,1.8],['ชาร์จแอร์โรว์','streak','wind',0,3.6],['ชาร์ปชูตติ้ง','streak','neu',0,4.2]],
+ acol:[['แม็กนัสเอ็กซอร์ซิสมุส','holycross','holy',130,2.1],['โฮลี่ไลท์','pillar','holy',0,3.5],['แอสเพอร์ชิโอ','halo','holy',110,1.6]],
+ thief:[['โซนิคเบลด','shuri','shadow',0,4.4],['เมทิโอแอสซอลต์','darkvortex','shadow',120,2],['กริมทูธ','whirl','neu',100,1.8]],
+ merch:[['แมมโมไนต์','coins','neu',0,4],['คาร์ทรีโวลูชั่น','slam','earth',110,1.9],['แอซิดเดโมสเตรชั่น','flask','poison',0,4.2]]};
+const PROJ={shuri:1,flask:1,thrust:1,streak:1};
+function botCast(b,m){const ln=LINE(b.j),L=BSK[ln]||BSK.novice,sk=L[RI(0,L.length-1)],[nm,k,el,rad,mul]=sk,C=VC[el]||VC.neu,tx=m.x,ty=m.y-12;
+ txt(b.x,b.y-72,nm+'!!',b.tier==='god'?'#ffd36a':'#bfe8ff',1);b.sw=gt;b.fx=m.x<b.x?-1:1;
+ if(PROJ[k])for(let i=0;i<(k==='shuri'||k==='thrust'?3:1);i++)vf({k,x:b.x,y:b.y-24,x2:tx+R(-6,6),y2:ty+R(-6,6),C,d:.25,dl:i*.06});
+ else if(k==='meteor')for(let i=0;i<4;i++)vf({k,x:tx+R(-rad,rad)*.5,y:ty+R(-rad,rad)*.25,r:rad*.4,col:C[1],C,d:.9,dl:i*.15});
+ else if(k==='lightning')for(let i=0;i<3;i++)vf({k,x:tx+R(-50,50),y:ty+R(-20,20),C,d:.35,dl:i*.1});
+ else vf({k,x:tx,y:ty,r:rad||40,C,d:.7,n:k==='rain'?16:8,ice:k==='spike'?1:0});
+ burst(tx,ty,el==='poison'?'neu':el,10);fx(tx,ty,(rad||40)*.6,C[1],.4);
+ const pw=botPow(b),TG=rad?RT.mobs.filter(x=>!x.dead&&!x.gone&&Math.hypot(x.x-m.x,x.y-m.y)<rad&&(x===m||(!x.d.boss&&!x.agg&&x!==RT.tg))):[m];
+ setTimeout(()=>{for(const x of TG){if(x.dead)continue;let dm=Math.max(1,Math.round(pw*mul*R(.9,1.1)*(x.d.boss||x.d.mini?.35:1)-x.def*.5));if(x.wb){dm=Math.round(dm*.06);if(RT.wev)RT.wev.bd+=dm}
+  x.hp-=dm;x.hf=gt+.1;txt(x.x,x.y-28*x.d.sz-6,dm,b.tier==='god'?'#ffd36a':'#ffe0a0',1);
+  if(x.hp<=0){if(x.d.boss||x.d.mini)botKill(b,x);else{x.dead=true;x.rt=R(6,11);x.dieT=gt;x.bot=null;if(RT.tg===x)RT.tg=null}}}
+  if(b.tg&&b.tg.dead)b.tg=null},k==='meteor'?450:200)}
+{const _u2=updBots;updBots=function(dt,M){const r=_u2(dt,M);try{for(const b of RT.bots){if(b.pm||b.tier==='newbie'||b.down>gt)continue;const m=b._as||(b.mode==='fight'?b.tg:null);if(!m||m.dead||m.gone)continue;
+  if(Math.hypot(m.x-b.x,m.y-b.y)>(PROJ[(BSK[LINE(b.j)]||[[0,'']])[0][1]]?300:m.r+60))continue;
+  if(b.skT==null)b.skT=R(1,3);b.skT-=dt;if(b.skT<=0){b.skT=b.tier==='god'?R(2.2,3.5):b.tier==='vet'?R(3.5,5.5):R(6,9);botCast(b,m)}}}catch(e){console.error(e)}return r}}
 }catch(e){console.error('market',e)}})();
 
 // ===== fashion unlocks: gacha / boss 0.01% / secret quests =====
