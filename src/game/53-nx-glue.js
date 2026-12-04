@@ -11,6 +11,7 @@ const SKMAP=Object.fromEntries(SKINS.map(s=>[s.k,s]));
 const RESET={head:{hat:'',halo:null,tusk:0,fang:0,nose:null},body:{pat:'',dress:null,shirt:null},back:{cape:null,wings:null,quiver:null,pack:null,moonback:null,sunhalo:null},weapon:{},aura:{},off:{shield:null}};
 // ---- job lines & base looks ----
 const LINE=j=>{let k=j,g=0;while(JOBS[k]&&JOBS[k].t>1&&g++<5)k=JOBS[k].p;return JOBS[k]&&JOBS[k].t===1?k:'novice'};
+NXB.LINE=LINE;
 const JOBW={novice:['dagger','sword'],sword:['sword','spear','dagger'],mage:['staff','dagger'],archer:['bow','dagger'],acol:['mace','holy'],thief:['dagger','katar','sword'],merch:['axe','sword','dagger']};
 const WTSHAPE={dagger:'dg_dagger',knife:'dg_dagger',sword:'sw_long',spear:'sp_spear',bow:'bw_long',staff:'orb',mace:'mc_mace',katar:'kt_katar',axe:'ax_axe'};
 const clsOfWt=(wt,ln)=>wt==='staff'?(ln==='acol'?'holy':'staff'):wt==='knife'?'dagger':wt;

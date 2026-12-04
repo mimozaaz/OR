@@ -18,9 +18,9 @@ const PKSPD={newbie:92,normal:108,strong:124,god:140,legend:165},PKRC={newbie:4.
 {mw('pkSpawn',function(next,kind,o){const m=next(kind,o);if(m&&kind!=='guard'&&kind!=='duel')m.d.spd=PKSPD[m.tier]||108;return m})}
 {mw('updBots',function(next,dt,...a){const r=next(dt,...a);try{if(!P.dead)for(const m of RT.mobs){if(!m.pkk||m.pkk==='guard'||m.dead||m.gone||!m.agg)continue;if(m.pkk==='duel'&&!m.fh)continue;
   const dp=D(m,P);m.pkr=(m.pkr==null?1.5:m.pkr)-dt;if(m.pkr>0||dp<70||dp>380)continue;m.pkr=PKRC[m.tier]||3.4;m.atkT=gt;m.fx=P.x<m.x?-1:1;
-  const tx=P.x,ty=P.y,col=m.tier==='god'||m.tier==='legend'?'#ffd36a':'#ff5a3a',L=BSK[LINE(m.jb)]||BSK.novice,[nm,k,el]=L[RI(0,L.length-1)],C=VC[el]||VC.neu;
+  const tx=P.x,ty=P.y,col=m.tier==='god'||m.tier==='legend'?'#ffd36a':'#ff5a3a',L=NXB.BSK[NXB.LINE(m.jb)]||NXB.BSK.novice,[nm,k,el]=L[RI(0,L.length-1)],C=VC[el]||VC.neu;
   txt(m.x,m.y-72,nm+'!!',col,1);tele(tx,ty,58,col,.7);
-  RT.q.push({t:gt+.7,f:()=>{if(m.dead||m.gone)return;try{if(PROJ[k])vf({k,x:m.x,y:m.y-24,x2:tx,y2:ty-12,C,d:.25});else vf({k,x:tx,y:ty-12,r:60,col:C[1],C,d:.7,n:8})}catch(e){}
+  RT.q.push({t:gt+.7,f:()=>{if(m.dead||m.gone)return;try{if(NXB.PROJ[k])vf({k,x:m.x,y:m.y-24,x2:tx,y2:ty-12,C,d:.25});else vf({k,x:tx,y:ty-12,r:60,col:C[1],C,d:.7,n:8})}catch(e){}
    if(!P.dead&&Math.hypot(P.x-tx,P.y-ty)<62){fx(tx,ty,70,col,.5);RT.shk=7;mobHit(m,1.25,true)}else{fx(tx,ty,50,'#888',.3);txt(P.x,P.y-60,'หลบได้!','#9cf')}}})}}catch(e){console.error(e)}return r})}
 // ===== RIVAL: ผู้เล่นระดับตำนาน (เก่งกว่าผู้เล่น) โผล่มาแย่งบอส และไล่ฆ่าผู้เล่น =====
 PKT.legend={n:'ตำนาน',c:'#ff5ad0',hp:3.5,atk:2.4};

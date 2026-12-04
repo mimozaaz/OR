@@ -31,14 +31,14 @@ const dayAdd=k=>{const n=dayUse(k);P[k]={d:dToday(),n:n+1}};
 const DGS=[{n:'สุสานราชาเห็ด',lv:15,min:10,c:'#9ad07a'},{n:'เหมืองผลึกร้าง',lv:36,min:28,c:'#8ad0ff'},{n:'วิหารเพลิงอนธการ',lv:58,min:48,c:'#ff8a4a'},{n:'ห้วงอเวจีชั้นใน',lv:84,min:70,c:'#c08aff'}];
 const DG_DAY=3,DG_ROOMS=['ห้องที่ 1 · ฝูงทัพหน้า','ห้องที่ 2 · ผู้คุมกับลูกสมุน','ห้องที่ 3 · ห้องกับดัก (เอาตัวรอด 20 วิ หลบวงแดง!)','ห้องที่ 4 · มินิบอสเฝ้าประตู','ห้องสุดท้าย · บอสดันเจี้ยน'];
 function dgStart(k){const g=DGS[k];if(!g||PL()<g.min||dayUse('dgDay')>=DG_DAY)return;dayAdd('dgDay');P.auto=false;enterMap(DGI,500,560);RT.dg={k,room:0,st:'wait',t:gt+2.5,end:gt+600};ban(g.n);msg('ดันเจี้ยน '+g.n+' · 5 ห้อง · เวลา 10 นาที · ตายหรือหมดเวลา = ล้มเหลว','#ffd36a');hideWin(true)}
-function dgSpawnRoom(){const d=RT.dg,g=DGS[d.k],pool=twPool(g.lv),sc=1+Math.max(0,PL()-g.lv)*.02,mk=(id,a,b)=>{const m=spawnAround(id,a,b);m.dgm=1;m.agg=1;m.hp=m.mhp=Math.round(m.mhp*sc);m.atk=Math.round(m.atk*sc);return m};
+function dgSpawnRoom_core(){const d=RT.dg,g=DGS[d.k],pool=twPool(g.lv),sc=1+Math.max(0,PL()-g.lv)*.02,mk=(id,a,b)=>{const m=spawnAround(id,a,b);m.dgm=1;m.agg=1;m.hp=m.mhp=Math.round(m.mhp*sc);m.atk=Math.round(m.atk*sc);return m};
  ban(DG_ROOMS[d.room]);d.st='fight';
  if(d.room===0)for(let i=0;i<9;i++)mk(pool[RI(0,pool.length-1)],160,360);
  else if(d.room===1){for(let i=0;i<9;i++)mk(pool[RI(0,pool.length-1)],160,360);const c=mk(pool[0],200,260);c.hp=c.mhp=c.mhp*5;c.atk=Math.round(c.atk*1.5);c.elite=1;c.exp*=4}
  else if(d.room===2){d.st='trap';d.t=gt+20;d.tt=gt+1}
  else if(d.room===3){const mi=Object.keys(MB).filter(id=>MB[id].mini).sort((a,b)=>Math.abs(MB[a].lv-g.lv)-Math.abs(MB[b].lv-g.lv))[0];const m=mk(mi,200,280);m.hx=null;m.hp=m.mhp=Math.round(m.mhp*1.2)}
  else{const bo=Object.keys(MB).filter(id=>MB[id].boss).sort((a,b)=>Math.abs(MB[a].lv-g.lv)-Math.abs(MB[b].lv-g.lv))[0];const m=mk(bo,220,300);m.hp=m.mhp=Math.round(m.mhp*.55);ban('บอส: '+m.d.n)}}
-function dgTick(dt){const d=RT.dg;if(!d)return;if(P.map!==DGI){RT.dg=null;return}if(P.dead)return;
+function dgTick_core(dt){const d=RT.dg;if(!d)return;if(P.map!==DGI){RT.dg=null;return}if(P.dead)return;
  if(gt>d.end){RT.dg=null;msg('หมดเวลา! ดันเจี้ยนล้มเหลว','#f99');ban('ดันเจี้ยนล้มเหลว');enterMap(0,500,620);return}
  if(d.st==='wait'){if(gt>d.t)dgSpawnRoom();return}
  if(d.st==='trap'){if(gt>d.tt){d.tt=gt+1.6;for(let i=0;i<3;i++){const a=R(0,6.28),r=i?R(60,220):R(0,30),x=cl(P.x+Math.cos(a)*r,40,960),y=cl(P.y+Math.sin(a)*r,40,960);tele(x,y,56,'#ff3a2a',1.2);RT.q.push({t:gt+1.2,f:()=>{if(RT.dg!==d)return;fx(x,y,62,'#ff5a3a',.4);burst(x,y-8,'fire',10);if(!P.dead&&Math.hypot(P.x-x,P.y-y)<58){const dm=Math.round(S.maxhp*.09);P.hp-=dm;RT.hitT=gt;txt(P.x,P.y-60,dm,'#f66');if(P.hp<=0)die()}}})}

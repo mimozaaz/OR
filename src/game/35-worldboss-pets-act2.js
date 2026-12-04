@@ -1,6 +1,6 @@
 // ===== WORLD BOSS + PET EVOLUTION + SWORN COMPANION + STORY ACT 2 =====
 it('evost',{n:'ศิลาวิวัฒน์',t:'etc',p:40000,mc:'#ffd36a'});
-{const _we=wevEnd;wevEnd=function(win,left){const W=RT.wev;if(win&&!left&&W&&W.k==='boss'&&W.pd>0){const tot=W.pd+W.bd,sh=tot?W.pd/tot:0;if(sh>=.15||Math.random()<.4){addItem('evost',1);msg('ได้ศิลาวิวัฒน์จากบอสโลก! (ใช้วิวัฒน์ภูต)','#ffd36a')}}return _we(win,left)}}
+{mw('wevEnd',function(_we,win,left){const W=RT.wev;if(win&&!left&&W&&W.k==='boss'&&W.pd>0){const tot=W.pd+W.bd,sh=tot?W.pd/tot:0;if(sh>=.15||Math.random()<.4){addItem('evost',1);msg('ได้ศิลาวิวัฒน์จากบอสโลก! (ใช้วิวัฒน์ภูต)','#ffd36a')}}return _we(win,left)})}
 // ---- pet evolution ----
 {const _wp=WIN.pet;WIN.pet=()=>{const[t,h]=_wp(),q=pet();if(!q)return[t,h];const d=MB[q.id];let x='<h4>วิวัฒนาการภูต</h4>';
  if(q.ev)x+=`<p class="sub"><b style="color:#ffd36a">${d.n} ร่างวิวัฒน์</b> · ตัวใหญ่ขึ้น มีออร่าทอง · ตีแรงขึ้น 50% · ทุกสเตตัส +3</p>`;

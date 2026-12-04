@@ -40,20 +40,20 @@ const CS_DAY=2,CS_JOBS=['knight','wizard','hunter','priest','assassin','merch'].
 const csOwn=k=>!!(P.cs&&P.cs[k]&&P.cs[k].own);
 const csAny=()=>CS.some((c,k)=>csOwn(k));
 function csB(){const o={};CS.forEach((c,k)=>{if(csOwn(k)){o.atkPct=(o.atkPct||0)+3;o.matkPct=(o.matkPct||0)+3;o.hpPct=(o.hpPct||0)+3}});return o}
-function csDaily(){P.cs=P.cs||{};const d=dToday();if(P.csDay===d)return;const first=!P.csDay;P.csDay=d;if(first)return;
+function csDaily_core(){P.cs=P.cs||{};const d=dToday();if(P.csDay===d)return;const first=!P.csDay;P.csDay=d;if(first)return;
  CS.forEach((c,k)=>{const s=P.cs[k];if(!s||!s.own)return;if(s.threat){s.own=false;s.threat=false;calc();ban('เสีย'+c.n+'!');msg(c.g+' ยึด'+c.n+'คืนไปแล้ว เพราะไม่ได้ป้องกัน','#f99');return}if(Math.random()<.35){s.threat=true;msg('⚔ '+c.g+' เตรียมบุก'+c.n+'! ไปป้องกันที่กองบัญชาการภายในวันนี้','#ff9a6a');ban(c.n+' ถูกท้าทาย!')}})}
 function csMkDef(lv,i){const j=CS_JOBS[i%CS_JOBS.length],id='cs_'+j;if(!MB[id]||MB[id].lv!==lv)mb(id,'ทหาร'+JOBS[j].n,lv,'beast','#aaa',{spr:JOBSPR[j],hpM:1.6,atkM:1,defM:1.2,spd:80,aggro:1,drops:[]});return id}
-function csStart(k,mode){const c=CS[k];if(!c||PL()<c.lv-15)return;if(mode==='atk'){if(dayUse('csDay2')>=CS_DAY)return;dayAdd('csDay2')}P.auto=false;enterMap(CSI,500,880);hideWin(true);
+function csStart_core(k,mode){const c=CS[k];if(!c||PL()<c.lv-15)return;if(mode==='atk'){if(dayUse('csDay2')>=CS_DAY)return;dayAdd('csDay2')}P.auto=false;enterMap(CSI,500,880);hideWin(true);
  const lv=c.lv,st={k,mode,lv,end:gt+(mode==='atk'?240:150),nw:gt+3,w:0};RT.cs=st;
  if(mode==='atk'){mb('cs_emp','เอ็มพีเรียม',lv,'blob','#ffd36a',{spr:'__none',hpM:9,atkM:0,defM:2.5,spd:0,aggro:0,drops:[]});const m=newMob('cs_emp');m.x=m.hx=500;m.y=m.hy=230;m.sum=1;m.emp=1;m.elite=0;m.atk=0;m.r=26;RT.mobs.push(m);st.emp=m;
   ban('บุก'+c.n+'!');msg('ทำลายเอ็มพีเรียม (คริสตัลทองบนสุด) ให้ได้ใน 4 นาที · ทหาร'+c.g+'จะมาเพิ่มเรื่อยๆ','#ffd36a')}
  else{st.hp=st.mhp=100;RT.nodes.push({nd:1,k:'EMP',x:500,y:230,rt:0,ph:0});ban('ป้องกัน'+c.n+'!');msg('ปกป้องเอ็มพีเรียมของคุณ 2.5 นาที · ศัตรูจะเดินไปตีคริสตัล ดึงมันมาสู้กับคุณ!','#ffd36a')}}
-function csEnd(win){const s=RT.cs;if(!s)return;RT.cs=null;const c=CS[s.k];RT.mobs.forEach(m=>{if(m.csm&&!m.dead){m.dead=true;m.gone=1}});RT.nodes=(RT.nodes||[]).filter(n=>n.k!=='EMP');P.cs=P.cs||{};const st=P.cs[s.k]=P.cs[s.k]||{};
+function csEnd_core(win){const s=RT.cs;if(!s)return;RT.cs=null;const c=CS[s.k];RT.mobs.forEach(m=>{if(m.csm&&!m.dead){m.dead=true;m.gone=1}});RT.nodes=(RT.nodes||[]).filter(n=>n.k!=='EMP');P.cs=P.cs||{};const st=P.cs[s.k]=P.cs[s.k]||{};
  if(win&&s.mode==='atk'){st.own=true;st.threat=false;st.col='';calc();ban('ยึด'+c.n+'สำเร็จ!');msg('คุณคือลอร์ดแห่ง'+c.n+'! รับรายได้รายวันที่กองบัญชาการ · บัฟลอร์ด ATK/MATK/HP +3%','#ffd36a');chest(P.x,P.y+40,c.lv,2);P.hc=(P.hc||0)+20}
  else if(win){st.threat=false;ban('ป้องกันสำเร็จ!');msg('ป้องกัน'+c.n+'ไว้ได้! +10 เหรียญวีรชน','#ffd36a');P.hc=(P.hc||0)+10;dropLoot('zeny',P.x,P.y+20,c.lv*300)}
  else if(s.mode==='def'){st.own=false;st.threat=false;calc();ban('เสีย'+c.n+'...');msg('เอ็มพีเรียมแตก '+c.g+' ยึดปราสาทคืนไปแล้ว','#f99')}
  else{ban('บุกไม่สำเร็จ');msg('ตีเอ็มพีเรียมไม่แตกทันเวลา ลองใหม่พรุ่งนี้หรือพาเพื่อนร่วมทีมมาช่วย','#f99')}save()}
-function csTick(dt){const s=RT.cs;if(!s)return;if(P.map!==CSI){RT.cs=null;return}if(P.dead)return;
+function csTick_core(dt){const s=RT.cs;if(!s)return;if(P.map!==CSI){RT.cs=null;return}if(P.dead)return;
  if(gt>s.end){csEnd(s.mode==='def');return}
  if(gt>s.nw&&RT.mobs.filter(m=>m.csm&&!m.dead).length<(s.mode==='atk'?10:14)){s.nw=gt+(s.mode==='atk'?18:12);s.w++;const n=s.mode==='atk'?5:6;
   for(let i=0;i<n;i++){const id=csMkDef(s.lv,i+s.w),m=newMob(id);if(s.mode==='atk'){m.x=R(380,620);m.y=R(260,420)}else{m.x=R(300,700);m.y=R(900,970)}m.hx=s.mode==='atk'?m.x:500;m.hy=s.mode==='atk'?m.y:260;m.sum=1;m.csm=1;m.elite=0;m.agg=s.mode==='atk'?0:0;RT.mobs.push(m);loadMon(m.d.spr)}

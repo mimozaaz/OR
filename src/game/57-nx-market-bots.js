@@ -60,6 +60,7 @@ const BSK={novice:[['ฟาดสุดแรง','slash','neu',0,2.2]],
  thief:[['โซนิคเบลด','shuri','shadow',0,4.4],['เมทิโอแอสซอลต์','darkvortex','shadow',120,2],['กริมทูธ','whirl','neu',100,1.8]],
  merch:[['แมมโมไนต์','coins','neu',0,4],['คาร์ทรีโวลูชั่น','slam','earth',110,1.9],['แอซิดเดโมสเตรชั่น','flask','poison',0,4.2]]};
 const PROJ={shuri:1,flask:1,thrust:1,streak:1};
+NXB.BSK=BSK;NXB.PROJ=PROJ; // ส่งออกให้ไฟล์อื่น (ไฟล์นี้อยู่ใน IIFE)
 function botCast(b,m){const ln=LINE(b.j),L=BSK[ln]||BSK.novice,sk=L[RI(0,L.length-1)],[nm,k,el,rad,mul]=sk,C=VC[el]||VC.neu,tx=m.x,ty=m.y-12;
  txt(b.x,b.y-72,nm+'!!',b.tier==='god'?'#ffd36a':'#bfe8ff',1);b.sw=gt;b.fx=m.x<b.x?-1:1;
  if(PROJ[k])for(let i=0;i<(k==='shuri'||k==='thrust'?3:1);i++)vf({k,x:b.x,y:b.y-24,x2:tx+R(-6,6),y2:ty+R(-6,6),C,d:.25,dl:i*.06});
@@ -68,7 +69,7 @@ function botCast(b,m){const ln=LINE(b.j),L=BSK[ln]||BSK.novice,sk=L[RI(0,L.lengt
  else vf({k,x:tx,y:ty,r:rad||40,C,d:.7,n:k==='rain'?16:8,ice:k==='spike'?1:0});
  burst(tx,ty,el==='poison'?'neu':el,10);fx(tx,ty,(rad||40)*.6,C[1],.4);
  const pw=botPow(b),TG=rad?RT.mobs.filter(x=>!x.dead&&!x.gone&&Math.hypot(x.x-m.x,x.y-m.y)<rad&&(x===m||(!x.d.boss&&!x.agg&&x!==RT.tg))):[m];
- setTimeout(()=>{for(const x of TG){if(x.dead)continue;let dm=Math.max(1,Math.round(pw*mul*R(.9,1.1)*(x.d.boss||x.d.mini?.6:1)-x.def*.5));if(x.wb){dm=Math.round(dm*.06);if(RT.wev)RT.wev.bd+=dm}
+ setTimeout(()=>{for(const x of TG){if(x.dead)continue;let dm=Math.max(1,Math.round(pw*mul*R(.9,1.1)*(x.d.boss||x.d.mini?.6:1)-x.def*.5));if(x.wb){dm=Math.round(dm*.06);if(RT.wev)RT.wev.bd+=dm}if(RT.wev){b.wd=(b.wd||0)+dm;if(x.inv)RT.wev.bd+=dm}
   x.hp-=dm;x.hf=gt+.1;txt(x.x,x.y-28*x.d.sz-6,dm,b.tier==='god'?'#ffd36a':'#ffe0a0',1);
   if(x.hp<=0){if(x.d.boss||x.d.mini)botKill(b,x);else{x.dead=true;x.rt=R(6,11);x.dieT=gt;x.bot=null;if(RT.tg===x)RT.tg=null}}}
   if(b.tg&&b.tg.dead)b.tg=null},k==='meteor'?450:200)}

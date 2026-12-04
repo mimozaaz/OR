@@ -82,7 +82,7 @@ return{human,playerLook,SKINS,SKMAP,fashHTML,fashAct,LINE,QUESTS,pull,ensure,on:
 
 })();window.__NX=NX;
 // ---- test bridge (read-only accessors for automated regression tests) ----
-window.__T={get WIN(){return WIN},get P(){return P},get RT(){return RT},get S(){return S},MAPS,IT,MB,JOBS,MOUNTS,
+window.__T={get WIN(){return WIN},wevStart:(...a)=>wevStart(...a),wevEnd:(...a)=>wevEnd(...a),csStart:(...a)=>csStart(...a),csEnd:(...a)=>csEnd(...a),dgStart:(...a)=>dgStart(...a),CS,DGS,get CSI(){return CSI},get DGI(){return DGI},get P(){return P},get RT(){return RT},get S(){return S},MAPS,IT,MB,JOBS,MOUNTS,
  act:(a,v)=>act(a,v),enterMap:(i,x,y)=>enterMap(i,x,y),newMob:id=>newMob(id),pkSpawn:(k,o)=>pkSpawn(k,o),botPow:b=>botPow(b),calc:()=>calc(),save:()=>save(),
  hurt:(m,d)=>hurt(m,d),kill:m=>kill(m),catUse:id=>catUse(id),get CATD(){return CATD},loadMon:k=>loadMon(k),hideWin:()=>hideWin(true),PL:()=>PL(),dz:()=>dzGet(),fps:()=>RT.fpsAvg||0};
 window.render_game_to_text=()=>{try{return JSON.stringify({map:P.map,mapName:MAPS[P.map]&&MAPS[P.map].n,x:Math.round(P.x),y:Math.round(P.y),lv:P.blv,job:P.job,hp:P.hp,z:P.z,mnt:P.mnt||null,win:RT.win||null,mobs:RT.mobs.filter(m=>!m.dead).length,bots:RT.bots.length})}catch(e){return'{}'}};

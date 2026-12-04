@@ -5,7 +5,7 @@ function pkCol(k){return k>=PK_DARK?'#ff2a2a':k>=PK_RED?'#ff5a4a':k>0?'#ffa04a':
 function pkTag(k){return k>=PK_DARK?'หัวแดงเข้ม':k>=PK_RED?'หัวแดง':k>0?'หัวส้ม':'หัวขาว'}
 function pkPCol(){const k=pkK();return k>0?pkCol(k):P.pkOn?'#ffffff':'#f0e6cc'}
 function pkPM(){const k=pkK();return k>=PK_RED?2:k>0?1.25:1}
-function pkField(){const M=MAPS[P.map];return !!M&&!M.town&&P.map!==ARI&&P.map!==CSI}
+function pkField(){const M=MAPS[P.map];return !!M&&!M.town&&P.map!==ARI&&P.map!==CSI&&P.map!==DGI}
 function pkLbl(m){const k=m.pkk;if(k==='guard')return['ทหารเมือง Lv'+m.lv,'#ffd36a'];const tt=PKT[m.tier]||PKT.normal,tg=tt.n?'['+tt.n+'] ':'';if(k==='hunt')return['[นักล่าค่าหัว] '+tg+m.d.n+' Lv'+m.lv,'#7ad0ff'];if(k==='red')return['☠ '+tg+m.d.n+' Lv'+m.lv+(m.stash?' · ถือของคุณ':''),pkCol(m.km)];return['⚔ '+tg+m.d.n+' Lv'+m.lv+(m.fh==='m'?' · ท้าดวล':''),tt.c||'#ffffff']}
 const PKT={newbie:{n:'มือใหม่',c:'#a8d0a8',hp:.6,atk:.6},normal:{n:'',c:null,hp:1,atk:1},strong:{n:'มือเก๋า',c:'#ffb070',hp:1.45,atk:1.35},god:{n:'เทพ',c:'#ffd36a',hp:2.6,atk:1.85}};
 function pkTier(){const M=MAPS[P.map],m=/^(\d+)-(\d+)$/.exec(M.lv||''),hi=m?+m[2]:PL(),inst=!m;const w=inst?[.05,.4,.35,.2]:hi<20?[.45,.4,.13,.02]:hi<50?[.25,.45,.23,.07]:hi<80?[.15,.45,.28,.12]:[.08,.42,.32,.18];let r=Math.random();const T=['newbie','normal','strong','god'];for(let i=0;i<4;i++){r-=w[i];if(r<=0)return T[i]}return'normal'}

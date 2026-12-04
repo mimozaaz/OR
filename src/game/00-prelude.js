@@ -13,7 +13,8 @@ const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t
 
 // ---- middleware: features extend core functions by registering layers (mw) instead of re-wrapping them.
 // Layers run newest-first, exactly like the old nested wrappers; each layer gets `next` as its first argument.
-const MW={};
+const MW={},NXB={}; // NXB: ของที่ไฟล์ใน IIFE ส่งออกมาให้ไฟล์อื่น
+
 function mw(name,fn){(MW[name]||(MW[name]=[])).push(fn)}
 function mwRun(name,core,args){const L=MW[name]||[];const call=(k,a)=>k<0?core(...a):L[k]((...b)=>call(k-1,b),...a);return call(L.length-1,args)}
 function act(...a){return mwRun('act',act_core,a)}
@@ -26,4 +27,13 @@ function newMob(...a){return mwRun('newMob',newMob_core,a)}
 function calc(...a){return mwRun('calc',calc_core,a)}
 function mobHit(...a){return mwRun('mobHit',mobHit_core,a)}
 function eqInfo(...a){return mwRun('eqInfo',eqInfo_core,a)}
+function wevStart(...a){return mwRun('wevStart',wevStart_core,a)}
+function wevEnd(...a){return mwRun('wevEnd',wevEnd_core,a)}
+function drawFun(...a){return mwRun('drawFun',drawFun_core,a)}
+function csStart(...a){return mwRun('csStart',csStart_core,a)}
+function csEnd(...a){return mwRun('csEnd',csEnd_core,a)}
+function csTick(...a){return mwRun('csTick',csTick_core,a)}
+function csDaily(...a){return mwRun('csDaily',csDaily_core,a)}
+function dgSpawnRoom(...a){return mwRun('dgSpawnRoom',dgSpawnRoom_core,a)}
+function dgTick(...a){return mwRun('dgTick',dgTick_core,a)}
 function pkSpawn(...a){return mwRun('pkSpawn',pkSpawn_core,a)}

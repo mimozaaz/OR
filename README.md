@@ -30,9 +30,12 @@ mw('act', function(next, a, v){
 })
 ```
 
-Functions that support hooks: `act, kill, die, updBots, enterMap, hurt, newMob, calc, mobHit, eqInfo`
+Functions that support hooks: `act, kill, die, updBots, enterMap, hurt, newMob, calc, mobHit, eqInfo, pkSpawn, wevStart, wevEnd, drawFun, csStart, csEnd, csTick, csDaily, dgSpawnRoom, dgTick`
 (the base implementations are named `*_core`). The most recently registered layer runs first.
 The dispatchers live in `00-prelude.js`.
+
+Files 52–58 run inside one IIFE, so their `const`s cannot be seen from other files.
+If another file needs one, export it through the global `NXB` object (e.g. `NXB.BSK`, `NXB.LINE`).
 
 ## Build / test / release
 

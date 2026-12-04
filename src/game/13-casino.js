@@ -73,22 +73,22 @@ function funTick(dt,M){if(M.town||P.dead||M.secret||M.tower)return;const pool=ma
   if(left===0){const fast=RT.rush.end-gt>25;chest(P.x+R(-30,30),P.y+R(10,30),Math.max(RT.rush.lv,PL()-5),fast?2:1);ban(fast?'เคลียร์ RUSH ไวมาก! หีบใหญ่':'เคลียร์ RUSH! ได้หีบสมบัติ');gain(Math.round(expNext(P.blv)*.03),Math.round(jobNext(P.jlv,JOBS[P.job].t)*.03));P.rushW=(P.rushW||0)+1;RT.rush=null}
   else if(gt>RT.rush.end){RT.mobs.forEach(m=>{if(m.rush&&!m.dead){m.gone=1;fx(m.x,m.y,30,'#888',.4)}});msg('RUSH หมดเวลา มอนที่เหลือถอยกลับไปแล้ว','#aaa');RT.rush=null}}}
 function wevTick(dt,M){const W=RT.wev;
- if(!W){if(M.town||M.tower||M.secret||P.dead)return;RT.weT=(RT.weT==null?R(240,420):RT.weT)-dt;if(RT.weT>0)return;RT.weT=R(420,660);const r=Math.random(),k=r<.42?'boss':r<.66?'dxp':r<.86?'meteor':'gold';wevStart(k,M);return}
+ if(!W){if(M.town||M.tower||M.secret||P.dead)return;RT.weT=(RT.weT==null?R(150,270):RT.weT)-dt;if(RT.weT>0)return;RT.weT=R(300,480);const r=Math.random(),k=r<.42?'boss':r<.66?'dxp':r<.86?'meteor':'gold';wevStart(k,M);return}
  if(W.k==='dxp'){if(gt>W.end){msg('อีเวนต์ EXP x2 จบแล้ว','#aaa');RT.wev=null}return}
  if(W.k==='meteor'){if(W.n>0&&gt>W.nt){W.n--;W.nt=gt+R(.6,1.4);const a=R(0,6.28),r=R(80,520),x=cl(P.x+Math.cos(a)*r,60,M.sz-60),y=cl(P.y+Math.sin(a)*r,60,M.sz-60);tele(x,y,40,'#9ad8ff',1.1);RT.q.push({t:gt+1.1,f:()=>{fx(x,y,50,'#bfe8ff',.5);burst(x,y-10,'holy',14);const lv=Math.max(1,PL()),R2=Math.random();dropLoot(R2<.06?'gemr':R2<.25?(lv<45?'rore':'rmith'):R2<.4?(lv<45?'herby':'herbb'):R2<.5?'ore':'zeny',x,y,Math.round(lv*R(6,12)));if(Math.hypot(P.x-x,P.y-y)<40)txt(P.x,P.y-60,'โดนดาวตก!','#bfe8ff')}})}if(W.n<=0&&gt>W.nt+3){msg('ฝนดาวตกจบแล้ว','#aaa');RT.wev=null}return}
  if(W.k==='boss'){const m=W.m;if(P.map!==W.map){wevEnd(false,true);return}
   if(m.dead){wevEnd(true);return}if(gt>W.end){wevEnd(false);return}}}
-function wevStart(k,M){if(k==='dxp'){RT.wev={k,end:gt+300};ban('อีเวนต์โลก: EXP x2 ห้านาที!');msg('ทุกคนในแดนนี้ได้ EXP สองเท่า 5 นาที','#ffd36a');return}
+function wevStart_core(k,M){if(k==='dxp'){RT.wev={k,end:gt+300};ban('อีเวนต์โลก: EXP x2 ห้านาที!');msg('ทุกคนในแดนนี้ได้ EXP สองเท่า 5 นาที','#ffd36a');return}
  if(k==='meteor'){RT.wev={k,n:22,nt:gt+2};ban('อีเวนต์โลก: ฝนดาวตก!');msg('ดาวตกจะร่วงลงมาพร้อมของหายาก วิ่งไปเก็บเร็ว','#bfe8ff');return}
  if(k==='gold'){const pool=mapPool(M);for(let i=0;i<3;i++){const id=pool[0],m=spawnAround(id,250,520);m.tr=1;m.agg=0;m.hp=m.mhp=Math.round(m.mhp*2.5);m.def=0;m.ttl=gt+45;m.exp*=3}ban('อีเวนต์โลก: ฝูงตัวขนสมบัติ!');msg('ตัวขนสมบัติ 3 ตัวโผล่พร้อมกัน','#ffd36a');return}
  const bs=Object.keys(MB).filter(id=>MB[id].boss&&!MB[id].n2).sort((a,b)=>(MB[a].lv>PL()+6?40:0)+Math.abs(MB[a].lv-PL())-((MB[b].lv>PL()+6?40:0)+Math.abs(MB[b].lv-PL()))),id=bs[RI(0,Math.min(1,bs.length-1))],m=spawnAround(id,320,460),gl=Math.max(1,(PL()+2)/m.lv);m.wb=1;m.hp=m.mhp=Math.round(m.mhp*.9*Math.min(6,gl**1.75));m.atk=Math.round(m.atk*.45*Math.min(1,((PL()+3)/m.lv)**1.6)*Math.min(4,gl**1.3));m.lv=Math.max(m.lv,PL()+2);m.agg=0;m.hx=m.x;m.hy=m.y;
  RT.wev={k:'boss',m,map:P.map,end:gt+300,pd:0,bd:0};const nb=RI(3,5);for(let i=0;i<nb;i++){const a=R(0,6.28),b=mkEvBot(m.x+Math.cos(a)*120,m.y+Math.sin(a)*90);RT.bots.push(b);fx(b.x,b.y,40,'#9ad8ff',.6)}
  ban('WORLD BOSS: '+m.d.n+'!');msg('บอสโลกบุกแดนนี้! นักผจญภัยมือเก๋า '+nb+' คนวาร์ปมาช่วย · ดาเมจของคุณยิ่งมากรางวัลยิ่งดี · 5 นาที','#ff9a6a');RT.shk=10}
-function wevEnd(win,left){const W=RT.wev;RT.bots=RT.bots.filter(b=>!b.ev);if(left){RT.wev=null;return}
+function wevEnd_core(win,left){const W=RT.wev;RT.bots=RT.bots.filter(b=>!b.ev);if(left){RT.wev=null;return}
  if(win){const tot=W.pd+W.bd,sh=tot?W.pd/tot:0,lv=Math.max(PL(),W.m.lv),tier=sh>=.35?3:sh>=.12?2:1;if(W.pd>0){chest(P.x+R(-20,20),P.y+20,lv,tier);gain(Math.round(expNext(P.blv)*(.04+sh*.12)),Math.round(jobNext(P.jlv,JOBS[P.job].t)*.05));P.wbk=(P.wbk||0)+1}
   ban('ปราบบอสโลกสำเร็จ! ส่วนร่วม '+Math.round(sh*100)+'%');msg(W.pd>0?(tier===3?'คุณคือผู้ทำดาเมจสูงสุด ได้หีบใหญ่พิเศษ!':'ได้หีบรางวัลตามส่วนร่วม'):'คุณไม่ได้ช่วยตี เลยไม่ได้รางวัล','#ffd36a')}
  else{if(!W.m.dead){W.m.gone=1;fx(W.m.x,W.m.y,80,'#888',.6)}msg('บอสโลกหนีไปแล้ว...','#aaa')}RT.wev=null}
-function drawFun(){const c=RT.cb,y0=H*.3;cx.save();cx.textAlign='left';
+function drawFun_core(){const c=RT.cb,y0=H*.3;cx.save();cx.textAlign='left';
  if(c&&c.n>=3&&gt-c.t<5){const a=Math.min(1,(5-(gt-c.t))*1.5),pop=Math.max(0,.25-(gt-c.pop))*2;cx.globalAlpha=a;cx.lineJoin='round';
   cx.font=`700 ${Math.round(30*(1+pop))}px Kanit,sans-serif`;cx.lineWidth=5;cx.strokeStyle='rgba(0,0,0,.8)';cx.strokeText(c.n,12,y0);cx.fillStyle=c.n>=50?'#ff7a4a':c.n>=25?'#ffb34a':'#ffe08a';cx.fillText(c.n,12,y0);
   const w=cx.measureText(c.n).width;cx.font='700 12px Kanit,sans-serif';cx.lineWidth=3;cx.strokeText('COMBO',18+w,y0-12);cx.fillStyle='#fff';cx.fillText('COMBO',18+w,y0-12);cx.fillStyle='#bfe';cx.strokeText('+'+Math.round(Math.min(c.n,BAL.cbMax)*BAL.cbStep*100)+'% EXP',18+w,y0+1);cx.fillText('+'+Math.round(Math.min(c.n,BAL.cbMax)*BAL.cbStep*100)+'% EXP',18+w,y0+1);
