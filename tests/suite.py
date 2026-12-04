@@ -241,6 +241,16 @@ def d6(b, e):
     return r if (r['hp'] >= 10000*25 and r['spd'] >= 130 and r['lv'] <= r['pl']+3) else False
 
 # ---------------- E ----------------
+@case('D7')
+def d7(b, e):
+    pg = page(b, e); start(pg)
+    ev(pg, "__T.P.blv=110;__T.P.pkOn=1;__T.P.pDps=10000;__T.enterMap(17,700,700)"); pg.wait_for_timeout(2000)
+    r = ev(pg, """(()=>{const T=__T,P=T.P;const id=Object.keys(T.MB).find(k=>T.MB[k].boss);const B=T.newMob(id);B.x=P.x+100;B.y=P.y;T.RT.mobs.push(B);
+      const rnd=Math.random;let n=0;Math.random=()=>n++?rnd():0;try{T.hurt(B,1)}finally{Math.random=rnd}const r=B.rival;return r?{t:r.tier,hp:r.mhp,lv:r.lv,pl:T.PL()}:null})()""")
+    if not r or r['t'] != 'legend' or r['hp'] < 10000*60: return False
+    pg.wait_for_timeout(3000)
+    return r if ev(pg, "!!document.querySelector('canvas')") and not e else False
+
 @case('E1')
 def e1(b, e):
     pg = page(b, e, REAL); pg.wait_for_timeout(2500)
