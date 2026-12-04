@@ -382,6 +382,19 @@ def g2(b, e):
     t0 = time.time(); pg.goto(URL); pg.wait_for_function("window.__T&&window.__NX", timeout=30000)
     return {'load_s': round(time.time() - t0, 2)}
 
+@case('G3')
+def g3(b, e):
+    pg = page(b, e); start(pg); ev(pg, "__T.P.blv=150")
+    bad = []
+    for i in range(ev(pg, "__T.MAPS.length")):
+        r = ev(pg, f"""(()=>{{const T=__T,M=T.MAPS[{i}];if(!M.portals||!M.portals.length)return null;T.enterMap({i},M.sz/2,M.sz/2);const P=T.P,RT=T.RT,g=RT.gnd,st=20,N=Math.ceil(M.sz/st);
+      const blk=(x,y)=>{{if(g){{const px=M.sz/g.N,t=g.T[Math.min(g.N-1,Math.max(0,y/px|0))*g.N+Math.min(g.N-1,Math.max(0,x/px|0))];if(t>=2)return true}}for(const r of RT.solid)if(x>r[0]&&x<r[2]&&y>r[1]&&y<r[3])return true;return false}};
+      const sx=Math.round(P.x/st),sy=Math.round(P.y/st),seen=new Uint8Array(N*N),q=[[sx,sy]];seen[sy*N+sx]=1;
+      while(q.length){{const[x,y]=q.pop();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){{const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=N||Y>=N||seen[Y*N+X])continue;if(blk(X*st,Y*st))continue;seen[Y*N+X]=1;q.push([X,Y])}}}}
+      return M.portals.map(pt=>{{const X=Math.round(Math.min(M.sz-25,Math.max(25,pt.x))/st),Y=Math.round(Math.min(M.sz-25,Math.max(25,pt.y))/st);let ok=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){{const a=Y+dy,c=X+dx;if(a>=0&&c>=0&&a<N&&c<N&&seen[a*N+c])ok=1}}return{{to:pt.to,ok}}}}).concat([{{n:M.n}}])}})()""")
+        if r and any(not x['ok'] for x in r[:-1]): bad.append(r[-1]['n'])
+    return {'maps_ok': True} if not bad else False
+
 if __name__ == '__main__':
     only = os.environ.get('ONLY')
     with sync_playwright() as p:

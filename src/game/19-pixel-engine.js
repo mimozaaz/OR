@@ -53,7 +53,7 @@ function genGround(i){const M=MAPS[i],th=GTH[i],N=M.sz/PX|0,c=mkC(N,N),g=c.getCo
   if(M.town){const e=Math.min(wx,wy,M.sz-wx,M.sz-wy);if(e<80+fbm(x*.05,y*.05)*90||fbm(x*.025+s,y*.025)>.7)t=1}
   else{const w=24+fbm(x*.04,y*.04)*20,pyc=i===5?700:700+Math.sin(wx*.004+s)*150+(fbm(x*.01+s,3)-.5)*160;if(Math.abs(wy-pyc)<(i===5?40:w))t=1;else if(i%2===0&&i!==6){const pxc=700+Math.sin(wy*.005+s)*160;if(Math.abs(wx-pxc)<w*.8)t=1}
    for(const[px,py,pr]of ponds)if(Math.hypot(x-px,y-py)/pr+(fbm(x*.06,y*.06)-.5)*.6<1)t=th.lava?3:2;
-   if(th.sea&&wy<300+fbm(x*.01,3)*160)t=2;
+   if(th.sea&&wy<300+fbm(x*.01,3)*160)t=M.portals.some(p=>p.y<500&&Math.abs(p.x-wx)<34)?1:2; // ทะเล: เว้นสะพานไปประตูที่อยู่ฝั่งทะเล
    if(th.lava&&!t){const ry=320+Math.sin(wx*.006)*60+(fbm(x*.02,7)-.5)*80;if(Math.abs(wy-ry)<12+fbm(x*.05,1)*10&&M.portals.every(p=>Math.abs(p.x-wx)>140))t=3}}
   T[y*N+x]=t}
  const at=(x,y)=>T[cl(y,0,N-1)*N+cl(x,0,N-1)];
