@@ -4187,13 +4187,14 @@ genGround=function(i){const G=_gg(i);try{const M=MAPS[i];if(!M.town)return G;con
  const vnn=(x,y,s)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=hh(xi,yi,s),b=hh(xi+1,yi,s),c=hh(xi,yi+1,s),e=hh(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+e)*u*v};
  const cx0=N/2,cy0=N*.52;
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const t=T[y*N+x];if(t>=2)continue;
-  if(t===1){const r=vnn(x/9,y/9,4);set(x,y,r<.42?GR2:r>.62?GR3:GR);if(hh(x>>2,y>>2,7)<.08&&(x&3)===1&&(y&3)===2)set(x,y,LF);continue}
+  if(t===1){const eg=Math.min(x,y,N-1-x,N-1-y);if(eg<N*.09){const r=vnn(x/9,y/9,4);set(x,y,r<.42?GR2:r>.62?GR3:GR);if(hh(x>>2,y>>2,7)<.08&&(x&3)===1&&(y&3)===2)set(x,y,LF);continue}let col=hh(x>>1,y>>1,1)<.18?DI2:DI;if(Math.abs(vnn(x/16,y/16,9)-.5)<.016)col=CR;set(x,y,col);if(hh(x>>2,y>>2,13)<.05&&(x&3)===1&&(y&3)<2)set(x,y,(y&3)?GR:GR3);continue}
   const dx=(x-cx0)/(N*.3),dy=(y-cy0)/(N*.22),n=vnn(x/30,y/30,3);
-  if(dx*dx+dy*dy<1+(n-.5)*.6||Math.abs(y-cy0-Math.sin(x/40)*6)<10+n*5){const cs=9,cxx=Math.floor(x/cs),cyy=Math.floor(y/cs);let d1=1e9,d2=1e9,id=0,py=0;
+  if(dx*dx+dy*dy<1+(n-.5)*.6||Math.abs(y-cy0-Math.sin(x/40)*6)<10+n*5){const cs=8,cxx=Math.floor(x/cs),cyy=Math.floor(y/cs);let d1=1e9,d2=1e9,id=0,py=0;
    for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){const gx=cxx+k,gy=cyy+j,qx=(gx+.15+hh(gx,gy,5)*.7)*cs,qy=(gy+.15+hh(gx,gy,6)*.7)*cs,dd=Math.hypot(x-qx,(y-qy)*1.15);if(dd<d1){d2=d1;d1=dd;id=gx*31+gy;py=qy}else if(dd<d2)d2=dd}
    let col=d2-d1<1.3?MO:ST[Math.floor(hh(id,0,8)*4)];if(col!==MO){if(d2-d1<2.6&&y>py)col=SH;else if(y-py<-2.5&&d2-d1<3.2)col=HL}set(x,y,col)}
   else{let col=hh(x>>1,y>>1,1)<.18?DI2:DI;const nn=vnn(x/16,y/16,9);if(Math.abs(nn-.5)<.016)col=CR;set(x,y,col);if(hh(x>>3,y>>3,11)<.3&&(x&7)===3&&(y&7)===4){set(x,y,hx('#82828f'));if(x+1<N)set(x+1,y,hx('#a9a9b6'))}}}
  g.putImageData(im,0,0)}catch(e){console.error(e)}return G};
+try{RT.gc={};if(RT.gnd&&P&&P.map!=null){RT.gnd=GND(P.map);if(typeof bakeFlat==='function')bakeFlat()}}catch(e){}
 
 // ===== fashion unlocks: gacha / boss 0.01% / secret quests =====
 const QREW={};
