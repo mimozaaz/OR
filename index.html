@@ -203,7 +203,7 @@ button{touch-action:manipulation}button:active:not(:disabled){transform:scale(.9
 <div id="rpad"></div>
 <button id="ultb" data-a="ult" aria-label="ท่าไม้ตาย"><img src="i/fury.png" alt=""><small>0%</small></button>
 <div id="win" hidden><div class="wh"><b id="wt"></b><button id="wx" data-a="close" aria-label="ปิด">✕</button></div><div id="wb"></div></div>
-<script>window.__errs=[];window.__rep=function(m){window.dispatchEvent(new ErrorEvent('error',{message:m,lineno:0,colno:0}))};window.addEventListener('error',function(e){try{window.__errs.push('[v81] '+(e.message||'')+' @'+(e.lineno||'?')+':'+(e.colno||'?'));var d=document.getElementById('__eb');if(!d){d=document.createElement('div');d.id='__eb';d.style.cssText='position:fixed;left:8px;right:8px;bottom:90px;z-index:99999;background:#400c;color:#fdd;font:12px monospace;padding:8px;border:1px solid #f66;border-radius:6px;white-space:pre-wrap;max-height:40vh;overflow:auto';d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)}d.textContent='ERROR (แคปจอส่งให้ Claude · แตะเพื่อปิด)\n'+window.__errs.slice(-4).join('\n')}catch(_){}});</script><script>
+<script>window.__errs=[];window.__rep=function(m){window.dispatchEvent(new ErrorEvent('error',{message:m,lineno:0,colno:0}))};window.addEventListener('error',function(e){try{window.__errs.push('[v82] '+(e.message||'')+' @'+(e.lineno||'?')+':'+(e.colno||'?'));var d=document.getElementById('__eb');if(!d){d=document.createElement('div');d.id='__eb';d.style.cssText='position:fixed;left:8px;right:8px;bottom:90px;z-index:99999;background:#400c;color:#fdd;font:12px monospace;padding:8px;border:1px solid #f66;border-radius:6px;white-space:pre-wrap;max-height:40vh;overflow:auto';d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)}d.textContent='ERROR (แคปจอส่งให้ Claude · แตะเพื่อปิด)\n'+window.__errs.slice(-4).join('\n')}catch(_){}});</script><script>
 {
 const $=s=>document.querySelector(s);
 const cv=$('#c');let cx=cv.getContext('2d');
@@ -2456,7 +2456,7 @@ function draw(){if(!P||!S)return;const M=MAPS[P.map],sz=M.sz;
  if(RT.tg&&!RT.tg.dead){cx.save();cx.translate(RT.tg.x,RT.tg.y);cx.rotate(gt*2);cx.setLineDash([6,5]);el(0,0,RT.tg.r+8,(RT.tg.r+8)*.45,null,'#ff4a4a');cx.restore()}
  const L=[];for(const o of RT.deco)if(!FLAT[o.k]&&o.x>RT.cx-160&&o.x<RT.cx+VW+160&&o.y>RT.cy-40&&o.y<RT.cy+VH+260)L.push([o.y,0,o]);const vis=o=>o.x>RT.cx-120&&o.x<RT.cx+VW+120&&o.y>RT.cy-60&&o.y<RT.cy+VH+200;for(const m of RT.mobs)if((!m.dead||gt-(m.dieT||-9)<.45)&&vis(m))L.push([m.y,1,m]);for(const b of RT.bots)if(vis(b))L.push([b.y,4,b]);if(RT.pet&&pet()&&!P.dead)L.push([RT.pet.y,5,RT.pet]);if(M.town)for(const n of NPC)L.push([n.y,2,n]);for(const n of RT.nodes||[])if(!n.rt&&vis(n))L.push([n.y,0,n]);L.push([P.y,3,P]);
  L.sort((a,b)=>a[0]-b[0]);
- for(const[,k,o]of L){if(k){const z=k===1?o.d.sz:1;cx.globalAlpha=.28;el(o.x,o.y,10*z,3.6*z,'#000');cx.globalAlpha=1}if(k===0)drawObj(o);else if(k===1){if(MIMG[o.d.spr]&&MIMG[o.d.spr].complete&&MIMG[o.d.spr].naturalWidth)drawMonSpr(o);else pixC(o,o.x,o.y,Math.min(3,o.d.sz),(o.fx||1)+'|'+(o.hf>gt)+'|'+(o.dead?1:0)+'|'+(o.agg?1:0),()=>drawMob({...o,x:0,y:0,_pc:null}))}else if(k===2){if(!drawHero(o,JOBSPR[NJ[o.a]]||'h_drift',{fx:o.x>500?-1:1}))pixC(o,o.x,o.y,.75,'',()=>drawHuman(0,0,{c:o.c,h:o.h,dir:o.x>500?-1:1,job:NJ[o.a]}),.5)}else if(k===4&&!(o.down>gt)&&drawHero(o,o.look!==undefined?(o.look||JOBSPR[o.j]):(o.look=((o.tier==='god'||o.tier==='vet')&&Math.random()<.55)?LOOKS[RI(0,LOOKS.length-1)]:null)||JOBSPR[o.j],{ga:null,mv:o.mv,fx:o.fx||1,atkT:o.sw,aura:o.tier==='god'?'#ffd36a':o.tier==='vet'?'#9ad8ff':null,dye:o.dye!==undefined?o.dye:(o.dye=Math.random()<.45?Object.keys(DYES)[RI(0,10)]:null),fam:o.tier==='god'?(o.fam!==undefined?o.fam:(o.fam=Math.random()<.5?['xfuzzfly','xfalseseraph','xicicleimp','xjelly','xsnowveilsprite'][RI(0,4)]:null)):null})){}
+ for(const[,k,o]of L){if(k){const z=k===1?o.d.sz:1;cx.globalAlpha=.28;el(o.x,o.y,10*z,3.6*z,'#000');cx.globalAlpha=1}if(k===0)drawObj(o);else if(k===1){if(o.pkk&&window.__nxpk&&window.__nxpk(o)){}else if(MIMG[o.d.spr]&&MIMG[o.d.spr].complete&&MIMG[o.d.spr].naturalWidth)drawMonSpr(o);else pixC(o,o.x,o.y,Math.min(3,o.d.sz),(o.fx||1)+'|'+(o.hf>gt)+'|'+(o.dead?1:0)+'|'+(o.agg?1:0),()=>drawMob({...o,x:0,y:0,_pc:null}))}else if(k===2){if(!drawHero(o,JOBSPR[NJ[o.a]]||'h_drift',{fx:o.x>500?-1:1}))pixC(o,o.x,o.y,.75,'',()=>drawHuman(0,0,{c:o.c,h:o.h,dir:o.x>500?-1:1,job:NJ[o.a]}),.5)}else if(k===4&&!(o.down>gt)&&drawHero(o,o.look!==undefined?(o.look||JOBSPR[o.j]):(o.look=((o.tier==='god'||o.tier==='vet')&&Math.random()<.55)?LOOKS[RI(0,LOOKS.length-1)]:null)||JOBSPR[o.j],{ga:null,mv:o.mv,fx:o.fx||1,atkT:o.sw,aura:o.tier==='god'?'#ffd36a':o.tier==='vet'?'#9ad8ff':null,dye:o.dye!==undefined?o.dye:(o.dye=Math.random()<.45?Object.keys(DYES)[RI(0,10)]:null),fam:o.tier==='god'?(o.fam!==undefined?o.fam:(o.fam=Math.random()<.5?['xfuzzfly','xfalseseraph','xicicleimp','xjelly','xsnowveilsprite'][RI(0,4)]:null)):null})){}
   else if(k===4)pixC(o,o.x,o.y,.85,(o.fx||1)+'|'+(o.mv?1:0)+'|'+(o.down>gt?1:0)+'|'+(gt-(o.sw||-9)<.12?1:0),()=>{if(o.down>gt){cx.save();cx.rotate(-1.4);drawHuman(0,0,{c:'#5a5a5a',h:o.h,ns:1});cx.restore()}else drawHuman(0,0,{c:o.skin?o.skin.body:JOBS[o.j].c,h:o.h,mv:o.mv,dir:o.fx||1,wt:o.mode==='idle'?null:((IT[(o.g||(o.g=botGear(o.j,o.lv||1))).w]||{}).wt||JOBS[o.j].w[0]),sw:gt-(o.sw||-9)<.12,cape:o.skin?o.skin.cape:null,job:o.j,body:o.skin?o.skin.body:null,gear:o.g||(o.g=botGear(o.j,o.lv||1)),hat:o.skin&&o.skin.hat,aura:o.skin&&o.skin.aura,sit:o.mode==='idle'||o.mode==='vend'})},.5)
   else if(k===5)drawPet(o)
   else if(P.dead)pix(P.x,P.y,1,()=>{cx.rotate(-1.4);drawHuman(0,0,{c:'#8a8a8a',h:P.hair,ns:1})})
@@ -4505,8 +4505,24 @@ function botCast(b,m){const ln=LINE(b.j),L=BSK[ln]||BSK.novice,sk=L[RI(0,L.lengt
 {const _u2=updBots;updBots=function(dt,M){const r=_u2(dt,M);try{for(const b of RT.bots){if(b.pm||b.tier==='newbie'||b.down>gt)continue;const m=b._as||(b.mode==='fight'?b.tg:null);if(!m||m.dead||m.gone)continue;
   if(Math.hypot(m.x-b.x,m.y-b.y)>(PROJ[(BSK[LINE(b.j)]||[[0,'']])[0][1]]?300:m.r+60))continue;
   if(b.skT==null)b.skT=R(1,3);b.skT-=dt;if(b.skT<=0){b.skT=b.tier==='god'?R(2.2,3.5):b.tier==='vet'?R(3.5,5.5):R(6,9);botCast(b,m)}}}catch(e){console.error(e)}return r}}
+
+// --- PK: บอทในแมพหันมาตีผู้เล่นบ่อยขึ้น ---
+{const _pt=pkTick;pkTick=function(dt){_pt(dt);try{if(!P||!P.name||P.dead||!P.pkOn||!pkField())return;
+ if(!RT.pkB2)RT.pkB2=gt+R(6,10);if(gt<RT.pkB2)return;RT.pkB2=gt+R(9,16);
+ const act=RT.mobs.filter(m=>m.pkk&&!m.dead&&!m.gone&&m.agg).length;if(act>=3)return;
+ const C=RT.bots.filter(b=>!b.pm&&b.mode==='fight'&&!b._as&&!(b.down>gt)&&Math.hypot(b.x-P.x,b.y-P.y)<700);if(!C.length)return;
+ const b=C[RI(0,C.length-1)],tier=b.tier==='god'?'god':b.tier==='vet'?'strong':b.tier==='newbie'?'newbie':'normal',red=Math.random()<.45;
+ const m=pkSpawn(red?'red':'duel',{n:b.n,job:JOBSPR[b.j]?b.j:undefined,lv:b.lv,tier});m.x=b.x;m.y=b.y;m.agg=1;if(!red){m.da=true;m.fh='m'}
+ RT.bots=RT.bots.filter(x=>x!==b);b.tg&&(b.tg.bot=null);
+ txt(m.x,m.y-70,['เจอเหยื่อแล้ว!','PK มาเลย!','ของแกเป็นของข้า!','ดวลกัน!'][RI(0,3)],'#ff6a5a',1);
+ msg((red?'☠ ':'⚔ ')+b.n+' (Lv'+b.lv+(b.tier==='god'?' ★เทพ':'')+') หันมาโจมตีคุณ!',red?'#ff6a5a':'#ffd8a0')}catch(e){console.error(e)}}}
 }catch(e){console.error('market',e)}})();
 
+
+window.__nxpk=m=>{try{if(!JOBS[m.jb])return false;m._nb=m._nb||{n:m.d.n,j:m.jb,tier:m.tier==='god'?'god':m.tier==='strong'?'vet':m.tier==='newbie'?'newbie':'normal',h:['#3a2a20','#d8c070','#c03a2a','#2a2a3a','#e8e8f0'][HSEED(m.d.n)%5],g:{}};
+ const L=botLook(m._nb),dp=m.dead?(gt-m.dieT)/.45:0;if(dp>=1)return true;const a0=cx.globalAlpha;if(dp)cx.globalAlpha=Math.max(0,1-dp);
+ if(m.pkk==='red'||m.pkk==='hunt'){cx.globalAlpha*=.3+.15*Math.sin(gt*5);el(m.x,m.y,22,7,m.pkk==='red'?'#ff2a1a':'#3a9aff');cx.globalAlpha=dp?Math.max(0,1-dp):a0}
+ drawChar(m,{atkT:m.atkT,hurtT:m.hf>gt?gt:null,fx:m.fx},L,m.x,m.y,false);cx.globalAlpha=a0;return true}catch(e){console.error(e);return false}};
 // ===== fashion unlocks: gacha / boss 0.01% / secret quests =====
 const QREW={};
 const QUESTS=[
