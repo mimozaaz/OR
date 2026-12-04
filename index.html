@@ -2226,7 +2226,7 @@ function gaBack(m,G,k,mo,f){const ga=m.ga;if(!ga)return;const hd=headAt(m.d.spr,
 function gaPaulAt(m,G,k,f,side){const ga=m.ga;if(!ga||!ga.a)return;const hd=headAt(m.d.spr,m.img||MIMG[m.d.spr],f,MSPR[m.d.spr])[2],Pp=gaPaul(ga.a,hd);if(!Pp)return;cx.save();cx.translate((G.cxp+side*hd*.78)*k,(G.ny+hd*.12)*k);cx.scale(k*(side>0?-1:1),k);cx.drawImage(Pp.c,-Pp.w*.5,-6,Pp.w,Pp.h);cx.restore()}
 function gaFront(m,G,k,f){gaPaulAt(m,G,k,f,-1)}
 function drawMonSpr(m){const Q=MSPR[m.d.spr],im=m.img||MIMG[m.d.spr],an=Q.an;const big=m.d.boss||m.d.mini||Q.h>=100,AD=big?.75:.45;let act='walk';if(gt-(m.atkT||-9)<AD&&an.attack)act='attack';else if(!m.mv&&an.idle)act='idle';const fr=(big&&act!=='attack')?(an.idle||an.walk):(an[act]||an.walk||an.idle),n=fr.length;
- const i=big&&act!=='attack'?0:act==='attack'?Math.min(n-1,Math.floor((gt-m.atkT)/AD*n)):Math.floor((gt*(m.mv?(big?5:8):act==='idle'?(big?3:6):(big?2:3))+m.ph)%n),f=fr[i],k=Q.k||.5;
+ const i=big&&act!=='attack'?0:act==='attack'?Math.min(n-1,Math.floor((gt-m.atkT)/AD*n)):Math.floor((gt*(m.mv?(big?5:8):act==='idle'?(big?3:6):(big?2:3))+m.ph)%n),f=fr[i],k=Q.k||.5;if(!f)return;
  if(m.hf&&m.hf!==m._hs){m._hs=m.hf;m.hurtT=m.hf-.1;m.hurtD=P&&m.x<P.x?-1:1}
  {const ry=m._ry!=null?m._ry:m.y,vx=m.x-(m._lx!=null?m._lx:m.x),vy=ry-(m._ly!=null?m._ly:ry),sp=Math.hypot(vx,vy);m._lx=m.x;m._ly=ry;const tv=m.mv&&sp>.3&&sp<40?vy/sp:m.mv?(m._vy||0):0;m._vy=(m._vy||0)+(tv-(m._vy||0))*Math.min(1,(RT.dt||.016)*4)}
  const hq=m.hurtT!=null&&!m.dead?(gt-m.hurtT)/.18:9,up=m.dead||!m._hero?0:Math.max(0,-m._vy),dn=m.dead||!m._hero?0:Math.max(0,m._vy),one=fr.length===1||an.walk&&an.walk.length<=2||(an.walk&&an.walk[0]===an.walk[2]);
@@ -4607,6 +4607,11 @@ st.textContent+=`.nxt{position:sticky;top:-2px;z-index:2;background:#16141a;padd
 return{human,playerLook,SKINS,SKMAP,fashHTML,fashAct,LINE,QUESTS,pull,ensure,on:true}
 
 })();window.__NX=NX;
+// ---- test bridge (read-only accessors for automated regression tests) ----
+window.__T={get WIN(){return WIN},get P(){return P},get RT(){return RT},get S(){return S},MAPS,IT,MB,JOBS,MOUNTS,
+ act:(a,v)=>act(a,v),enterMap:(i,x,y)=>enterMap(i,x,y),newMob:id=>newMob(id),pkSpawn:(k,o)=>pkSpawn(k,o),botPow:b=>botPow(b),calc:()=>calc(),save:()=>save(),
+ hurt:(m,d)=>hurt(m,d),kill:m=>kill(m),catUse:id=>catUse(id),get CATD(){return CATD},loadMon:k=>loadMon(k),hideWin:()=>hideWin(true),PL:()=>PL(),dz:()=>dzGet(),fps:()=>RT.fpsAvg||0};
+window.render_game_to_text=()=>{try{return JSON.stringify({map:P.map,mapName:MAPS[P.map]&&MAPS[P.map].n,x:Math.round(P.x),y:Math.round(P.y),lv:P.blv,job:P.job,hp:P.hp,z:P.z,mnt:P.mnt||null,win:RT.win||null,mobs:RT.mobs.filter(m=>!m.dead).length,bots:RT.bots.length})}catch(e){return'{}'}};
 
 }
 </script>
