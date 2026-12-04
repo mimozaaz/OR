@@ -4119,7 +4119,7 @@ function botLook(b){if(b._nxL&&b._nxJ===b.j)return b._nxL;const sd=HSEED(b.n||'b
 const NPCX={shop:{pat:'apron2',pack:'#8a5a2a',pack2:'#5a3a1a',staffT:'ax_axe'},ref:{pat:'apron2',hat:'goggles',hatc:'#5a4a3a',hatc2:'#8a2a1a',staffT:'ax_hammer',orb:'#5a5e6e',blade:'#ffb43a'},job:{hat:'wizhat',hatc:'#2a3a7a',hatc2:'#f0d060',pat:'starp',staffT:'star',orb:'#f0d060'},warp:{style:'hood',pat:'sash',staffT:'crystal',orb:'#9ad8ff'},heal:{pat:'cassock',hatg:'#f0c040',staffT:'hs_wing',orb:'#5ab8f0'},board:{hat:'helm',hatc:'#a8b0c0',hatc2:'#6a6e7e',pat:'plate',staffT:'sp_spear',orb:'#c03030'},story:{style:'bald',beard:'#e8e8f0',pat:'sash',staffT:'branch',orb:'#7af07a'},skin:{hat:'tiara',hatc:'#f06a9a',pat:'heartp',dress:'#c06a9a',dress2:'#8a3a6a',staffT:'umbrella',orb:'#f06a9a'},tower:{hat:'circlet',hatc:'#c070f0',clock:'#c8a040',pat:'sash',staffT:'mg_hourglass',orb:'#c070f0'},craft:{pat:'apron2',tome:'#5ab04a',staffT:'hs_lotus'},forge:{pat:'apron2',beard:'#e8e8e8',style:'bald',staffT:'ax_hammer',orb:'#5a5e6e',blade:'#ffb43a'},casino:{pat:'suit',hat:'cap',hatc:'#1a1a22',hatc2:'#101016',hatg:'#f0c040',staffT:'key',orb:'#f0c040'}};
 function npcLook(n){if(n._nxL)return n._nxL;const sd=HSEED(n.n);const L=baseLook('novice',n.h,null,{hs:sd%6,skin:SKINC[sd%5]},sd);Object.assign(L,{top:n.c||'#6a5a4a',arm:lt(n.c||'#6a5a4a'),top2:'#c8a060',pat:''},NPCX[n.a]||{});if(L.dress===true)L.dress=n.c;L.id='N'+sd;n._nxL=L;return L}
 // ---- drawing in OR world ----
-const SC=2;
+const SC=2;let RFX=0;
 function anim(o,x,y,a){const s=o._nx||(o._nx={x,y,ph:0,dir:'d',bl:3});const dx=x-s.x,dy=y-s.y,d=Math.hypot(dx,dy);s.x=x;s.y=y;const mv=a.mv||d>.3;
  if(d>.3&&d<60){s.dir=Math.abs(dx)>Math.abs(dy)*.8?(dx>0?'r':'l'):(dy>0?'d':'u');s.ph+=d/SC*.16}else if(!mv&&a.fx!=null&&o._nxIdle)s.dir='d';
  if(!mv&&a.fx!=null&&!(d>.3))s.dir=s.dir==='u'?'u':(a.fx>0?'r':'l');if(!mv&&s.dir!=='u'&&(gt*1000|0)%6000<3000)s.dir='d';
@@ -4141,13 +4141,13 @@ function drawChar(o,a,L,x,y,isP){const an=anim(o,x,y,a);if(isP&&o!==RT._pv&&!a._
  const atk=gt-(a.atkT==null?-9:a.atkT)<.18;const c=human(L,an.dir,an.fr,an.mv,{atk,blink:an.blink,wf:Math.floor(gt*(an.mv?6:3))%2});
  const sm=cx.imageSmoothingEnabled;cx.imageSmoothingEnabled=false;
  if(a.hurtT!=null&&gt-a.hurtT<.15){cx.globalAlpha=.6}
- cx.drawImage(c,Math.round(x-17*SC),Math.round(y-30*SC),c.width*SC,c.height*SC);cx.globalAlpha=1;cx.imageSmoothingEnabled=sm;
+ if(RFX){const q=.5+.5*Math.sin(gt*4);cx.save();cx.shadowColor=RFX>=10?'#ffd36a':RFX>=9?'#c08aff':'#7ac8ff';cx.shadowBlur=(4+RFX*.6+q*4)*(RT.z||1)*(typeof DPR!=='undefined'?DPR:1);cx.drawImage(c,Math.round(x-17*SC),Math.round(y-30*SC),c.width*SC,c.height*SC);cx.restore()}cx.drawImage(c,Math.round(x-17*SC),Math.round(y-30*SC),c.width*SC,c.height*SC);cx.globalAlpha=1;cx.imageSmoothingEnabled=sm;
  if(isP&&o!==RT._pv&&gt!==ptT){ptT=gt;drawPts()}return true}
 const _dh=drawHero;
 drawHero=function(o,spr,a){try{if(P&&P.fashOff)return _dh(o,spr,a);const x=a.x!=null?a.x:o.x,y=a.y!=null?a.y:o.y;
  if(a.aura||a.glow){const c=a.aura||a.glow,a0=cx.globalAlpha,q=.5+.5*Math.sin(gt*3);cx.globalAlpha=a0*(.18+.14*q);el(x,y,20,7,c);cx.globalAlpha=a0}
  let L,isP=false;if(o===RT||o===RT._pv){L=playerLook();isP=true}else if(o.j&&JOBS[o.j])L=botLook(o);else if(o.a&&o.n)L=npcLook(o);else return _dh(o,spr,a);
- drawChar(o,a,L,x,y,isP);if(a.fam&&typeof drawFam==='function')drawFam(x,y,a.fx||1,a.fam,o);return true}catch(e){console.error(e);return _dh(o,spr,a)}};
+ const gr=a.gear||(isP&&P.eq?{ref:Math.max((P.eq.w&&P.eq.w.r)||0,(P.eq.a&&P.eq.a.r)||0),fx:[]}:null);if(gr&&typeof drawGearBack==='function')drawGearBack(x,y,gr);RFX=gr&&gr.ref>=7?gr.ref:0;drawChar(o,a,L,x,y,isP);RFX=0;if(gr&&gr.fx&&gr.fx.length&&typeof gearEmit==='function')gearEmit(x,y,gr,gt-(a.atkT||-9)<.15);if(a.fam&&typeof drawFam==='function')drawFam(x,y,a.fx||1,a.fam,o);return true}catch(e){console.error(e);return _dh(o,spr,a)}};
 // ---- fashion window ----
 let fCat='all',fPage=0;const PER=24;const PVC={};
 function preview(s){const F=Object.assign({},P.fash||{});const k=s.k+'|'+P.job+'|'+P.hair+'|'+JSON.stringify(F.body||{});if(PVC[k])return PVC[k];
