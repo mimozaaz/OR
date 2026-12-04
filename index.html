@@ -203,7 +203,7 @@ button{touch-action:manipulation}button:active:not(:disabled){transform:scale(.9
 <div id="rpad"></div>
 <button id="ultb" data-a="ult" aria-label="ท่าไม้ตาย"><img src="i/fury.png" alt=""><small>0%</small></button>
 <div id="win" hidden><div class="wh"><b id="wt"></b><button id="wx" data-a="close" aria-label="ปิด">✕</button></div><div id="wb"></div></div>
-<script>window.__errs=[];window.__rep=function(m){window.dispatchEvent(new ErrorEvent('error',{message:m,lineno:0,colno:0}))};window.addEventListener('error',function(e){try{window.__errs.push('[v75] '+(e.message||'')+' @'+(e.lineno||'?')+':'+(e.colno||'?'));var d=document.getElementById('__eb');if(!d){d=document.createElement('div');d.id='__eb';d.style.cssText='position:fixed;left:8px;right:8px;bottom:90px;z-index:99999;background:#400c;color:#fdd;font:12px monospace;padding:8px;border:1px solid #f66;border-radius:6px;white-space:pre-wrap;max-height:40vh;overflow:auto';d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)}d.textContent='ERROR (แคปจอส่งให้ Claude · แตะเพื่อปิด)\n'+window.__errs.slice(-4).join('\n')}catch(_){}});</script><script>
+<script>window.__errs=[];window.__rep=function(m){window.dispatchEvent(new ErrorEvent('error',{message:m,lineno:0,colno:0}))};window.addEventListener('error',function(e){try{window.__errs.push('[v76] '+(e.message||'')+' @'+(e.lineno||'?')+':'+(e.colno||'?'));var d=document.getElementById('__eb');if(!d){d=document.createElement('div');d.id='__eb';d.style.cssText='position:fixed;left:8px;right:8px;bottom:90px;z-index:99999;background:#400c;color:#fdd;font:12px monospace;padding:8px;border:1px solid #f66;border-radius:6px;white-space:pre-wrap;max-height:40vh;overflow:auto';d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)}d.textContent='ERROR (แคปจอส่งให้ Claude · แตะเพื่อปิด)\n'+window.__errs.slice(-4).join('\n')}catch(_){}});</script><script>
 {
 const $=s=>document.querySelector(s);
 const cv=$('#c');let cx=cv.getContext('2d');
@@ -2531,7 +2531,7 @@ function ptTick(dt,M){if(!P||!P.party||!P.party.length||M.town||P.dead)return;
 
 // ---- player stall ----
 const STL_T=[{n:'ขายถูก',m:.9,p:.3},{n:'ราคาตลาด',m:1.4,p:.12},{n:'โก่งราคา',m:2.2,p:.04}];
-const stlMax=()=>line(P.job).includes('merch')?8:6;
+const stlMax=()=>line(P.job).includes('merch')?12:10;
 const stlVal=e=>{const d=IT[e.id];return d.t==='eq'?d.p*(1+(e.r||0)*.6)*(1+(e.q||0)*.35)*((e.c&&e.c.length)?1.5:1):d.p};
 const stlPrice=s=>Math.max(1,Math.round(stlVal(s.e)*STL_T[s.t].m*(line(P.job).includes('merch')?1.1:1)));
 const stlQty=s=>IT[s.e.id].t==='eq'?1:(s.e.q||1);
@@ -4379,6 +4379,61 @@ enterMap=function(i,x,y){const M=MAPS[i];if(M&&M.minLv&&PL()<M.minLv){msg('ต�
 const _nm=newMob;
 newMob=function(id){const m=_nm(id);if(m&&m.d&&m.d.nx){m.exp=Math.round(m.exp*1.6)}return m};
 
+
+// ===== ตลาดรวม + แผงง่ายขึ้น + บอทเก่งขึ้น =====
+(()=>{try{
+const CATN={all:'ทั้งหมด',eq:'อุปกรณ์',card:'การ์ด',use:'ยา/ของใช้',etc:'วัตถุดิบ'};
+const catOf=d=>d.t==='eq'?'eq':d.t==='card'?'card':d.t==='use'?'use':'etc';
+let mf='all',ms='cheap',sf='all';
+function mktGen(){const nm=[...BOTN].sort(()=>Math.random()-.5),S=[];for(let i=0;i<12;i++){const st=genStock();S.push({n:nm[i%nm.length],sign:st.sign,L:st.L})}
+ // ของจากทวีปสนธยาและ MVP ให้มีโอกาสโผล่
+ const hi=Object.keys(IT).filter(id=>IT[id].x&&!IT[id].gen&&IT[id].t==='eq'&&(IT[id].lv||0)>=60);if(hi.length){const L=[];for(let i=0;i<3;i++){const id=hi[RI(0,hi.length-1)];L.push({id,r:Math.random()<.3?RI(1,5):0,p:Math.round(IT[id].p*R(2.2,3.5))})}S.push({n:nm[13%nm.length],sign:'ของหายากระดับสูง',L})}
+ RT.mkt={t:Date.now(),S}}
+function mktList(){if(!RT.mkt||Date.now()-RT.mkt.t>15*60e3)mktGen();const out=[];RT.mkt.S.forEach((s,si)=>s.L.forEach((o,ii)=>{const d=IT[o.id];if(!d)return;if(mf!=='all'&&catOf(d)!==mf)return;out.push({s,si,ii,o,d})}));
+ out.sort((a,b)=>ms==='cheap'?a.o.p-b.o.p:ms==='exp'?b.o.p-a.o.p:(b.d.lv||0)-(a.d.lv||0));return out}
+const chips=(k,cur,L)=>`<div class="nxr">${L.map(([v,n])=>`<button class="${cur===v?'on':''}" data-a="${k}" data-v="${v}">${n}</button>`).join('')}</div>`;
+WIN.mkt=()=>{const L=mktList(),left=Math.max(0,15-Math.floor((Date.now()-RT.mkt.t)/60e3));
+ let h=`<p class="sub">ของจากแผงบอททุกเจ้า ${RT.mkt.S.length} แผง · ของใหม่ทุก ${15} นาที (อีก ${left} นาที) · มี ${fmt(P.z)} z</p>`;
+ h+=chips('mkf',mf,Object.entries(CATN))+chips('mks',ms,[['cheap','ถูกสุดก่อน'],['exp','แพงสุดก่อน'],['lv','เลเวลสูงก่อน']]);
+ h+=`<div class="nxr"><button data-a="win" data-v="stall" style="border-color:#e8c060">ไปตั้งแผงของฉัน →</button></div>`;
+ h+=L.length?L.slice(0,80).map(({s,si,ii,o,d})=>row(icI(o.id)+`<span style="color:${rar({id:o.id,r:o.r||0})}">${(o.r?'+'+o.r+' ':'')+d.n}</span>`+(o.q?' ×'+o.q:''),fmt(o.p)+' z'+(o.q?'/ชิ้น':'')+' · '+s.n+' · '+(d.t==='eq'?SL[d.s]+(d.lv?' Lv'+d.lv:''):d.t==='card'?SL[d.s]+' · '+bonusTxt(d.b):CATN[catOf(d)]),`<button data-a="mbuy" data-v="${si},${ii}" ${P.z<o.p?'disabled':''}>ซื้อ</button>`)).join(''):'<p class="empty">ไม่มีของหมวดนี้ตอนนี้</p>';
+ return['ตลาดรวม',h]};
+// --- แผงของฉัน: กรอง + ราคาแนะนำ + ลงอัตโนมัติ ---
+const eqd=e=>P.eq&&Object.values(P.eq).includes(e);
+const merch=()=>line(P.job).includes('merch')?1.1:1;
+WIN.stall=()=>{const tb=RT.tab==='add'?'add':'shop',L=P.stall||[];let h=tabs([['shop','แผงของฉัน ('+L.length+'/'+stlMax()+')'],['add','ลงของขาย']],tb);
+ h+=`<p class="sub">บอทแวะซื้อทุก 20 วิ <b>ขายได้แม้ปิดเกม</b> (สูงสุด 8 ชม.) · <b style="color:#ffd36a">ราคาตลาด = ราคาแนะนำ</b> ขายได้ไวและได้มากกว่าร้าน NPC · รายได้รวม ${fmt(P.stE||0)} z</p>`;
+ h+=`<div class="nxr"><button data-a="stlauto" data-v="1" style="border-color:#e8c060">⚡ ลงขายอัตโนมัติ (ราคาแนะนำ)</button>${L.length?'<button data-a="stlall" data-v="1">เก็บคืนทั้งหมด</button>':''}<button data-a="win" data-v="mkt">ไปตลาดรวม →</button></div>`;
+ if(tb==='shop'){h+=L.length?L.map((s,i)=>row(icI(s.e.id)+(IT[s.e.id].t==='eq'?itemName(s.e):IT[s.e.id].n)+(stlQty(s)>1?' ×'+stlQty(s):''),STL_T[s.t].n+' · '+fmt(stlPrice(s))+' z/ชิ้น',`<button data-a="stlrm" data-v="${i}">เก็บคืน</button>`)).join(''):'<p class="empty">แผงว่าง · กด "ลงขายอัตโนมัติ" หรือไปแท็บ "ลงของขาย"</p>';
+  if((P.stLog||[]).length)h+='<h4>ขายล่าสุด</h4>'+P.stLog.map(l=>`<p class="sub">${l.b} ซื้อ ${l.n} · +${fmt(l.z)} z</p>`).join('')}
+ else{h+=chips('stlf',sf,Object.entries(CATN));
+  const I=P.inv.map((e,i)=>[e,i]).filter(([e])=>IT[e.id]&&IT[e.id].p>0&&!eqd(e)&&(sf==='all'||catOf(IT[e.id])===sf)).sort((a,b)=>stlVal(b[0])*(b[0].q||1)-stlVal(a[0])*(a[0].q||1));
+  h+=L.length>=stlMax()?'<p class="empty">แผงเต็มแล้ว</p>':I.length?I.map(([e,i])=>{const v=stlVal(e),q=IT[e.id].t==='eq'?1:(e.q||1);return row(icI(e.id)+(IT[e.id].t==='eq'?itemName(e):IT[e.id].n)+(q>1?' ×'+q:''),'ร้าน NPC '+fmt(sellP(IT[e.id]))+' z · แนะนำ '+fmt(Math.round(v*STL_T[1].m*merch()))+' z',
+   `<button data-a="stladd" data-v="${i},1" style="border-color:#e8c060;color:#ffd36a">ขาย<br>${fmt(Math.round(v*STL_T[1].m*merch()))}</button><button data-a="stladd" data-v="${i},0" style="font-size:11px">ขายไว<br>${fmt(Math.round(v*STL_T[0].m*merch()))}</button>`)}).join(''):'<p class="empty">ไม่มีของหมวดนี้</p>'}
+ return['แผงขายของของฉัน',h]};
+const _a=act;act=function(a,v){
+ if(a==='mkf'){mf=v;refresh();return}if(a==='mks'){ms=v;refresh();return}if(a==='stlf'){sf=v;refresh();return}
+ if(a==='mbuy'){const[si,ii]=v.split(',').map(Number),s=RT.mkt&&RT.mkt.S[si],o=s&&s.L[ii];if(!o)return;if(P.z<o.p)return msg('Zeny ไม่พอ','#f99');P.z-=o.p;
+  if(IT[o.id].t==='eq'){P.inv.push({id:o.id,r:o.r||0,c:[]});RT.dirty=1}else{addItem(o.id,1);if(IT[o.id].t==='card')P.ce[o.id]=1}msg('ซื้อ '+(o.r?'+'+o.r+' ':'')+IT[o.id].n+' จาก '+s.n,'#bfe8c0');if(!(o.q&&--o.q>0))s.L.splice(ii,1);save();refresh();return}
+ if(a==='stlauto'){P.stall=P.stall||[];const free=stlMax()-P.stall.length;if(free<=0)return msg('แผงเต็มแล้ว','#f99');
+  const C=P.inv.map((e,i)=>[e,i]).filter(([e])=>{const d=IT[e.id];return d&&d.p>0&&!eqd(e)&&d.t!=='use'&&!e.lk}).sort((x,y)=>stlVal(y[0])*(y[0].q||1)-stlVal(x[0])*(x[0].q||1)).slice(0,free).map(x=>x[1]).sort((x,y)=>y-x);
+  if(!C.length)return msg('ไม่มีของที่ลงขายได้ (ไม่รวมยาและของที่ใส่อยู่)','#f99');for(const i of C)_a('stladd',i+',1');msg('ลงขาย '+C.length+' ชิ้น ราคาแนะนำ','#ffd36a');RT.tab='shop';save();refresh();return}
+ if(a==='stlall'){const n=(P.stall||[]).length;for(let i=n-1;i>=0;i--)_a('stlrm',String(i));msg('เก็บคืน '+n+' ชิ้น','#bfe8c0');refresh();return}
+ return _a(a,v)};
+{const _m=WIN.menu;WIN.menu=()=>{const r=_m();return[r[0],r[1].replace('</div>',`<button class="tile" data-a="win" data-v="mkt"><img src="${GI('gem','#ffd36a')}" alt="">ตลาดรวม</button><button class="tile" data-a="win" data-v="stall"><img src="${GI('bag','#ffd36a')}" alt="">แผงของฉัน</button></div>`)]}}
+// --- บอทในแมพเก่งขึ้น ---
+const _gb=genBots;genBots=function(i){const B=_gb(i);try{const M=MAPS[i],base=parseInt(M.lv)||0;if(!M.town&&base){for(const b of B){if(b.mode!=='fight')continue;const t=b.tier;b.lv=Math.min(150,Math.max(b.lv,t==='god'?base+RI(8,18):t==='vet'?base+RI(2,10):t==='newbie'?b.lv:base+RI(0,8)))}
+ for(let k=0;k<2;k++){const e=mkEvBot(R(150,M.sz-150),R(150,M.sz-150));delete e.ev;e.lv=Math.min(150,Math.max(e.lv,base+RI(5,15)));B.push(e)}}}catch(e){console.error(e)}return B};
+const _bp=botPow;botPow=function(b){let d=1;try{d=Math.max(1,dzGet().hp*.75)}catch(e){}return _bp(b)*d*({god:1.6,vet:1.4,newbie:1}[b.tier]||1.25)};
+const _ub=updBots;updBots=function(dt,M){const _r=_ub(dt,M);try{const B=RT.tg&&!RT.tg.dead&&RT.tg.d&&(RT.tg.d.boss||RT.tg.d.mini)?RT.tg:null;
+ for(const b of RT.bots){if(b.pm||b.mode==='vend'||b.down>gt||!(b.tier==='god'||b.tier==='vet'||b.tier==='normal'))continue;
+  if(b._as&&(!B||B!==b._as)){b.mode=b._m||'fight';b._as=null}
+  if(B&&!b._as&&(b.mode==='fight')&&Math.hypot(B.x-b.x,B.y-b.y)<650){b._m=b.mode;b.mode='idle';b._as=B;if(b.tg&&b.tg.bot===b)b.tg.bot=null;b.tg=null;txt(b.x,b.y-60,['ช่วยด้วย!','ลุยบอส!','มาแล้ว!'][RI(0,2)],'#bfe8ff')}
+  if(b._as){const m=b._as,d=Math.hypot(m.x-b.x,m.y-b.y);if(d>m.r+40){step(b,m.x,m.y,(b.tier==='god'?190:150)*dt);b.mv=true}else{b.fx=m.x<b.x?-1:1;b.cd-=dt;if(b.cd<=0){b.cd=b.tier==='god'?R(.4,.6):R(.6,.9);b.sw=gt;b.hc=(b.hc||0)+1;
+   let dm=Math.max(1,Math.round(botPow(b)*R(.85,1.15)*.35-m.def*.5));if(b.hc%4===0){dm*=2.2;fx(m.x,m.y,80,(b.skin&&b.skin.aura)||'#9ad8ff',.5);txt(b.x,b.y-60,'สกิล!','#ffd36a')}
+   dm=Math.min(dm,Math.max(0,m.hp-Math.ceil(m.mhp*.02)));if(dm>0){m.hp-=dm;m.hf=gt+.1;txt(m.x,m.y-28*m.d.sz-6,dm,b.tier==='god'?'#ffd36a':'#cfe0ff',b.tier==='god')}}}}}}catch(e){console.error(e)}return _r};
+}catch(e){console.error('market',e)}})();
+
 // ===== fashion unlocks: gacha / boss 0.01% / secret quests =====
 const QREW={};
 const QUESTS=[
@@ -4422,7 +4477,7 @@ kill=function(m){const r=_kill.apply(this,arguments);try{ensure();const d=m.d;le
 // ---- UI ----
 let fTab='ward',fOwn=false,fSel=null,fRes=null;
 const zCost=()=>5000+PL()*200;
-function tabs(){return`<div class="nxr nxt">${[['ward','ตู้เสื้อผ้า'],['gacha','กาชา'],['quest','เควสลับ']].map(([k,n])=>`<button class="${fTab===k?'on':''}" data-a="nxf" data-v="tab:${k}">${n}</button>`).join('')}<button data-a="nxf" data-v="zm">กล้อง ×${P.zm||1}</button><span class="nxw">ตั๋ว <b>${P.fgt}</b> · เศษผ้า <b>${P.fsh}</b> · มีแล้ว <b>${Object.keys(P.fu).length}</b>/${SKINS.length}</span></div>`}
+function ftabs(){return`<div class="nxr nxt">${[['ward','ตู้เสื้อผ้า'],['gacha','กาชา'],['quest','เควสลับ']].map(([k,n])=>`<button class="${fTab===k?'on':''}" data-a="nxf" data-v="tab:${k}">${n}</button>`).join('')}<button data-a="nxf" data-v="zm">กล้อง ×${P.zm||1}</button><span class="nxw">ตั๋ว <b>${P.fgt}</b> · เศษผ้า <b>${P.fsh}</b> · มีแล้ว <b>${Object.keys(P.fu).length}</b>/${SKINS.length}</span></div>`}
 function card(s,extra){return`<img src="${preview(s)}"><b style="color:${TCOL[s.t]}">${s.n}</b><small>${TIERN[s.t]} · ${SKC[s.cat]}</small>${extra||''}`}
 function gachaHTML(){const res=fRes?`<div class="nxres">${fRes.map(([k,nw])=>{const s=SKMAP[k];return`<div class="nxc t${s.t} pop">${nw?'<i>NEW!</i>':''}${card(s,nw?'':`<em>ซ้ำ → เศษผ้า +${SHV[s.t]}</em>`)}</div>`}).join('')}</div>`:'';
  return`<div class="nxgacha"><div class="mach">ตู้กาชาแฟชั่น</div>
@@ -4441,7 +4496,7 @@ function wardHTML(){const F=P.fash||(P.fash={}),ln=LINE(P.job),w=P.eq&&P.eq.w&&I
  <div class="nxg">${list.map(s=>{const o=own(s.k),on=F[s.cat]===s.k,sel=fSel===s.k;const ex=o?'':s.t===5?`<em>🔒 ${SRC(s)}</em>`:`<em>${sel?'แตะอีกครั้ง: แลก '+SHC[s.t]+' เศษ':'🔒 กาชา · '+SHC[s.t]+' เศษ'}</em>`;
   return`<button class="nxc t${s.t} ${on?'on':''} ${o?'':'lk'} ${sel?'sel':''}" data-a="nxf" data-v="w:${s.k}">${on?'<i>ใส่อยู่</i>':''}${card(s,ex)}</button>`}).join('')}</div>
  <div class="nxr" style="justify-content:center"><button data-a="nxf" data-v="pg:-1">◀</button><span>หน้า ${fPage+1}/${pages} · ${all.length} แบบ</span><button data-a="nxf" data-v="pg:1">▶</button></div>`}
-WIN.skin=()=>{ensure();return['ชุดแฟชั่น',`<div class="nxf">${tabs()}${fTab==='gacha'?gachaHTML():fTab==='quest'?questHTML():wardHTML()}</div>`]};
+WIN.skin=()=>{ensure();return['ชุดแฟชั่น',`<div class="nxf">${ftabs()}${fTab==='gacha'?gachaHTML():fTab==='quest'?questHTML():wardHTML()}</div>`]};
 function fashAct2(v){ensure();const F=P.fash||(P.fash={}),[c,arg]=v.split(':');
  if(c==='tab'){fTab=arg;fRes=null;fSel=null;return}
  if(c==='own'){fOwn=!fOwn;fPage=0;return}if(c==='zm'){const Zs=[1,1.3,1.6,2];P.zm=Zs[(Zs.indexOf(P.zm||1)+1)%Zs.length];save();return}
