@@ -233,6 +233,13 @@ def d5(b, e):
     r = ev(pg, "(()=>{__T.RT.pdA=20000;const b=__T.RT.bots[0];const g=[];for(let i=0;i<40;i++)g.push(__T.botPow(Object.assign({},b,{tier:'god'})));return[Math.min(...g),Math.max(...g)]})()")
     return r if (r[0] >= 20000 * 1.09 and r[1] <= 20000 * 1.46) else False
 
+
+@case('D6')
+def d6(b, e):
+    pg = page(b, e); start(pg)
+    r = ev(pg, "(()=>{const P=__T.P;P.pkOn=1;P.pDps=10000;__T.enterMap(17,700,700);const m=__T.pkSpawn('red',{tier:'god'});return{hp:m.mhp,atk:m.atk,spd:m.d.spd,lv:m.lv,pl:__T.PL()}})()")
+    return r if (r['hp'] >= 10000*25 and r['spd'] >= 130 and r['lv'] <= r['pl']+3) else False
+
 # ---------------- E ----------------
 @case('E1')
 def e1(b, e):

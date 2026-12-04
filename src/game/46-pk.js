@@ -11,7 +11,7 @@ const PKT={newbie:{n:'มือใหม่',c:'#a8d0a8',hp:.6,atk:.6},normal:{n
 function pkTier(){const M=MAPS[P.map],m=/^(\d+)-(\d+)$/.exec(M.lv||''),hi=m?+m[2]:PL(),inst=!m;const w=inst?[.05,.4,.35,.2]:hi<20?[.45,.4,.13,.02]:hi<50?[.25,.45,.23,.07]:hi<80?[.15,.45,.28,.12]:[.08,.42,.32,.18];let r=Math.random();const T=['newbie','normal','strong','god'];for(let i=0;i<4;i++){r-=w[i];if(r<=0)return T[i]}return'normal'}
 function pkBase(){const M=MAPS[P.map],m=/^(\d+)-(\d+)$/.exec(M.lv||'');return m?cl(PL(),+m[1],+m[2]+5):PL()}
 function pkLvT(t){const b=pkBase();return t==='newbie'?Math.max(1,b-RI(5,12)):t==='strong'?Math.max(b,PL())+RI(4,9):t==='god'?Math.max(b,PL())+RI(12,20):b+RI(-3,3)}
-function pkSpawn(kind,o={}){if(!o.tier&&kind!=='guard')o.tier=pkTier();const T=PKT[o.tier||'normal'];if(!o.lv&&kind!=='guard')o.lv=pkLvT(o.tier);
+function pkSpawn_core(kind,o={}){if(!o.tier&&kind!=='guard')o.tier=pkTier();const T=PKT[o.tier||'normal'];if(!o.lv&&kind!=='guard')o.lv=pkLvT(o.tier);
  const job=o.job&&JOBSPR[o.job]?o.job:kind==='guard'?'knight':AR_JOBS[RI(0,AR_JOBS.length-1)],nm=o.n||(kind==='guard'?'ทหารเมือง':BOTN[RI(0,BOTN.length-1)]);
  RT.pkSeq=(RT.pkSeq||0)+1;const id='pk_'+RT.pkSeq,lv=Math.max(1,Math.min(140,o.lv||PL()+RI(-3,kind==='red'?5:kind==='guard'?10:3)));
  const st={duel:[3.2,1,1],red:[4.2,1.22,1.2],hunt:[4,1.18,1.2],guard:[7,1.45,1.6]}[kind];

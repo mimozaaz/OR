@@ -26,3 +26,4 @@ function newMob(...a){return mwRun('newMob',newMob_core,a)}
 function calc(...a){return mwRun('calc',calc_core,a)}
 function mobHit(...a){return mwRun('mobHit',mobHit_core,a)}
 function eqInfo(...a){return mwRun('eqInfo',eqInfo_core,a)}
+function pkSpawn(...a){return mwRun('pkSpawn',pkSpawn_core,a)}
