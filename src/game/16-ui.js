@@ -89,7 +89,7 @@ const rate=e=>{const b=(IT[e.id].s==='w'?RATE_W:RATE_A)[e.r];return b>=100?100:M
 const refZ=e=>(IT[e.id].s==='w'?400:600)*(e.r+1);
 function openNpc(n){if(n.a==='story')P.met=1;if(n.vend){RT.vend=n.vend;return openWin('vend')}if(n.a==='heal'){P.hp=S.maxhp;P.sp=S.maxsp;RT.bf.bless={l:5,t:gt+240};RT.bf.agiup={l:5,t:gt+240};calc();fx(P.x,P.y,60,'#fff2b0',.8);msg('แม่ชี: ขอพรแห่งแสงคุ้มครองเจ้า (ฟื้นเต็ม + บัฟ)','#fff2b0');return}openWin(n.a==='board'?'q':n.a)}
 
-function act(a,v){
+function act_core(a,v){
  switch(a){
  case'win':RT.win===v?hideWin():openWin(v);break;
  case'close':hideWin();break;

@@ -14,7 +14,7 @@ WIN.mkt=()=>{const L=mktList(),left=Math.max(0,15-Math.floor((Date.now()-RT.mkt.
  let h=`<p class="sub">ของจากแผงบอททุกเจ้า ${RT.mkt.S.length} แผง · ของใหม่ทุก ${15} นาที (อีก ${left} นาที) · มี ${fmt(P.z)} z</p>`;
  h+=chips('mkf',mf,Object.entries(CATN))+chips('mks',ms,[['cheap','ถูกสุดก่อน'],['exp','แพงสุดก่อน'],['lv','เลเวลสูงก่อน']]);
  h+=`<div class="nxr"><button data-a="win" data-v="stall" style="border-color:#e8c060">ไปตั้งแผงของฉัน →</button></div>`;
- h+=L.length?L.slice(0,80).map(({s,si,ii,o,d})=>row(icI(o.id)+`<span style="color:${rar({id:o.id,r:o.r||0})}">${(o.r?'+'+o.r+' ':'')+d.n}</span>`+(o.q?' ×'+o.q:''),fmt(o.p)+' z'+(o.q?'/ชิ้น':'')+' · '+s.n+' · '+(d.t==='eq'?SL[d.s]+(d.lv?' Lv'+d.lv:''):d.t==='card'?SL[d.s]+' · '+bonusTxt(d.b):CATN[catOf(d)]),`<button data-a="mbuy" data-v="${si},${ii}" ${P.z<o.p?'disabled':''}>ซื้อ</button>`)).join(''):'<p class="empty">ไม่มีของหมวดนี้ตอนนี้</p>';
+ h+=L.length?L.slice(0,80).map(({s,si,ii,o,d})=>row(icI(o.id)+`<span style="color:${rar({id:o.id,r:o.r||0})}">${(o.r?'+'+o.r+' ':'')+d.n}</span>`+(o.q?' ×'+o.q:''),fmt(o.p)+' z'+(o.q?'/ชิ้น':'')+' · '+s.n+' · '+(d.t==='eq'?SL[d.s]+(d.lv?' Lv'+d.lv:''):d.t==='card'?SL[d.s]+' · '+bonusTxt(d.b):CATN[catOf(d)]),`<button data-a="mkbuy" data-v="${si},${ii}" ${P.z<o.p?'disabled':''}>ซื้อ</button>`)).join(''):'<p class="empty">ไม่มีของหมวดนี้ตอนนี้</p>';
  return['ตลาดรวม',h]};
 // --- แผงของฉัน: กรอง + ราคาแนะนำ + ลงอัตโนมัติ ---
 const eqd=e=>P.eq&&Object.values(P.eq).includes(e);
@@ -29,27 +29,27 @@ WIN.stall=()=>{const tb=RT.tab==='add'?'add':'shop',L=P.stall||[];let h=tabs([['
   h+=L.length>=stlMax()?'<p class="empty">แผงเต็มแล้ว</p>':I.length?I.map(([e,i])=>{const v=stlVal(e),q=IT[e.id].t==='eq'?1:(e.q||1);return row(icI(e.id)+(IT[e.id].t==='eq'?itemName(e):IT[e.id].n)+(q>1?' ×'+q:''),'ร้าน NPC '+fmt(sellP(IT[e.id]))+' z · แนะนำ '+fmt(Math.round(v*STL_T[1].m*merch()))+' z',
    `<button data-a="stladd" data-v="${i},1" style="border-color:#e8c060;color:#ffd36a">ขาย<br>${fmt(Math.round(v*STL_T[1].m*merch()))}</button><button data-a="stladd" data-v="${i},0" style="font-size:11px">ขายไว<br>${fmt(Math.round(v*STL_T[0].m*merch()))}</button>`)}).join(''):'<p class="empty">ไม่มีของหมวดนี้</p>'}
  return['แผงขายของของฉัน',h]};
-const _a=act;act=function(a,v){
+mw('act',function(_a,a,v){
  if(a==='mkf'){mf=v;refresh();return}if(a==='mks'){ms=v;refresh();return}if(a==='stlf'){sf=v;refresh();return}
- if(a==='mbuy'){const[si,ii]=v.split(',').map(Number),s=RT.mkt&&RT.mkt.S[si],o=s&&s.L[ii];if(!o)return;if(P.z<o.p)return msg('Zeny ไม่พอ','#f99');P.z-=o.p;
+ if(a==='mkbuy'){const[si,ii]=v.split(',').map(Number),s=RT.mkt&&RT.mkt.S[si],o=s&&s.L[ii];if(!o)return;if(P.z<o.p)return msg('Zeny ไม่พอ','#f99');P.z-=o.p;
   if(IT[o.id].t==='eq'){P.inv.push({id:o.id,r:o.r||0,c:[]});RT.dirty=1}else{addItem(o.id,1);if(IT[o.id].t==='card')P.ce[o.id]=1}msg('ซื้อ '+(o.r?'+'+o.r+' ':'')+IT[o.id].n+' จาก '+s.n,'#bfe8c0');if(!(o.q&&--o.q>0))s.L.splice(ii,1);save();refresh();return}
  if(a==='stlauto'){P.stall=P.stall||[];const free=stlMax()-P.stall.length;if(free<=0)return msg('แผงเต็มแล้ว','#f99');
   const C=P.inv.map((e,i)=>[e,i]).filter(([e])=>{const d=IT[e.id];return d&&d.p>0&&!eqd(e)&&d.t!=='use'&&!e.lk}).sort((x,y)=>stlVal(y[0])*(y[0].q||1)-stlVal(x[0])*(x[0].q||1)).slice(0,free).map(x=>x[1]).sort((x,y)=>y-x);
   if(!C.length)return msg('ไม่มีของที่ลงขายได้ (ไม่รวมยาและของที่ใส่อยู่)','#f99');for(const i of C)_a('stladd',i+',1');msg('ลงขาย '+C.length+' ชิ้น ราคาแนะนำ','#ffd36a');RT.tab='shop';save();refresh();return}
  if(a==='stlall'){const n=(P.stall||[]).length;for(let i=n-1;i>=0;i--)_a('stlrm',String(i));msg('เก็บคืน '+n+' ชิ้น','#bfe8c0');refresh();return}
- return _a(a,v)};
+ return _a(a,v)});
 {const _m=WIN.menu;WIN.menu=()=>{const r=_m();return[r[0],r[1].replace('</div>',`<button class="tile" data-a="win" data-v="mkt"><img src="${GI('gem','#ffd36a')}" alt="">ตลาดรวม</button><button class="tile" data-a="win" data-v="stall"><img src="${GI('bag','#ffd36a')}" alt="">แผงของฉัน</button></div>`)]}}
 // --- บอทในแมพเก่งขึ้น ---
 const _gb=genBots;genBots=function(i){const B=_gb(i);try{const M=MAPS[i],base=parseInt(M.lv)||0;if(!M.town&&base){for(const b of B){if(b.mode!=='fight')continue;const t=b.tier;b.lv=Math.min(150,Math.max(b.lv,t==='god'?base+RI(8,18):t==='vet'?base+RI(2,10):t==='newbie'?b.lv:base+RI(0,8)))}
  for(let k=0;k<2;k++){const e=mkEvBot(R(150,M.sz-150),R(150,M.sz-150));delete e.ev;if(k===0)e.tier='god';e.lv=Math.min(150,Math.max(e.lv,base+RI(5,15)));B.push(e)}}}catch(e){console.error(e)}return B};
-const _bp=botPow;botPow=function(b){let d=1;try{d=Math.max(1,dzGet().hp*.75)}catch(e){}const lvP=_bp(b)*d*({god:1.6,vet:1.4,newbie:1}[b.tier]||1.25);let pd=RT.pdA||0;try{if(!pd)pd=Math.max(S.atk||0,S.matk||0)*1.5}catch(e){}const f={god:R(1.1,1.45),vet:R(.7,.95),newbie:.12}[b.tier]||R(.4,.55);return Math.max(lvP,pd*f)};{const _h=hurt;hurt=function(m,d,...a){try{if(d>0&&isFinite(d)&&!(m.d&&(m.d.boss||m.d.mini)))RT.pdA=RT.pdA?RT.pdA*.95+d*.05:d}catch(e){}return _h(m,d,...a)}}
-const _ub=updBots;updBots=function(dt,M){const _r=_ub(dt,M);try{const PB=RT.tg&&!RT.tg.dead&&RT.tg.d&&(RT.tg.d.boss||RT.tg.d.mini)?RT.tg:null;let WB=null;for(const m of RT.mobs)if(!m.dead&&!m.gone&&(m.d.boss||m.d.mini)){WB=m;if(m.d.boss)break}
+const _bp=botPow;botPow=function(b){let d=1;try{d=Math.max(1,dzGet().hp*.75)}catch(e){}const lvP=_bp(b)*d*({god:1.6,vet:1.4,newbie:1}[b.tier]||1.25);let pd=RT.pdA||0;try{if(!pd)pd=Math.max(S.atk||0,S.matk||0)*1.5}catch(e){}const f={god:R(1.1,1.45),vet:R(.7,.95),newbie:.12}[b.tier]||R(.4,.55);return Math.max(lvP,pd*f)};{mw('hurt',function(_h,m,d,...a){try{if(d>0&&isFinite(d)&&!(m.d&&(m.d.boss||m.d.mini)))RT.pdA=RT.pdA?RT.pdA*.95+d*.05:d}catch(e){}return _h(m,d,...a)})}
+mw('updBots',function(_ub,dt,M){const _r=_ub(dt,M);try{const PB=RT.tg&&!RT.tg.dead&&RT.tg.d&&(RT.tg.d.boss||RT.tg.d.mini)?RT.tg:null;let WB=null;for(const m of RT.mobs)if(!m.dead&&!m.gone&&(m.d.boss||m.d.mini)){WB=m;if(m.d.boss)break}
  for(const b of RT.bots){if(b.pm||b.mode==='vend'||b.down>gt||!(b.tier==='god'||b.tier==='vet'||b.tier==='normal'))continue;const g=b.tier==='god'||b.tier==='vet',B=PB||(g?WB:null);
   if(b._as&&(!B||B!==b._as)){b.mode=b._m||'fight';b._as=null}
   if(B&&!b._as&&(b.mode==='fight')&&Math.hypot(B.x-b.x,B.y-b.y)<(PB?650:950)){b._m=b.mode;b.mode='idle';b._as=B;if(b.tg&&b.tg.bot===b)b.tg.bot=null;b.tg=null;txt(b.x,b.y-60,PB?['แย่งบอส!','ลาสต์ฮิตเป็นของข้า!','ลุยบอส!'][RI(0,2)]:['เจอบอส!','MVP มาแล้ว!','ของข้า!'][RI(0,2)],'#ffb0a0')}
   if(b._as){const m=b._as,d=Math.hypot(m.x-b.x,m.y-b.y);if(d>m.r+40){step(b,m.x,m.y,(b.tier==='god'?190:150)*dt);b.mv=true}else{b.fx=m.x<b.x?-1:1;b.cd-=dt;if(b.cd<=0){b.cd=b.tier==='god'?R(.4,.6):R(.6,.9);b.sw=gt;b.hc=(b.hc||0)+1;
    let dm=Math.max(1,Math.round(botPow(b)*R(.85,1.15)*.6-m.def*.5));if(b.hc%4===0){dm*=2.2;fx(m.x,m.y,80,(b.skin&&b.skin.aura)||'#9ad8ff',.5);txt(b.x,b.y-60,'สกิล!','#ffd36a')}
-   if(dm>0&&!m.dead){m.hp-=dm;m.hf=gt+.1;txt(m.x,m.y-28*m.d.sz-6,dm,b.tier==='god'?'#ffd36a':'#cfe0ff',b.tier==='god');if(m.hp<=0)botKill(b,m)}}}}}}catch(e){console.error(e)}return _r};
+   if(dm>0&&!m.dead){m.hp-=dm;m.hf=gt+.1;txt(m.x,m.y-28*m.d.sz-6,dm,b.tier==='god'?'#ffd36a':'#cfe0ff',b.tier==='god');if(m.hp<=0)botKill(b,m)}}}}}}catch(e){console.error(e)}return _r});
 
 // --- บอทใช้สกิล ---
 const BSK={novice:[['ฟาดสุดแรง','slash','neu',0,2.2]],
@@ -72,14 +72,14 @@ function botCast(b,m){const ln=LINE(b.j),L=BSK[ln]||BSK.novice,sk=L[RI(0,L.lengt
   x.hp-=dm;x.hf=gt+.1;txt(x.x,x.y-28*x.d.sz-6,dm,b.tier==='god'?'#ffd36a':'#ffe0a0',1);
   if(x.hp<=0){if(x.d.boss||x.d.mini)botKill(b,x);else{x.dead=true;x.rt=R(6,11);x.dieT=gt;x.bot=null;if(RT.tg===x)RT.tg=null}}}
   if(b.tg&&b.tg.dead)b.tg=null},k==='meteor'?450:200)}
-{const _u2=updBots;updBots=function(dt,M){const r=_u2(dt,M);try{for(const b of RT.bots){if(b.pm||b.tier==='newbie'||b.down>gt)continue;const m=b._as||(b.mode==='fight'?b.tg:null);if(!m||m.dead||m.gone)continue;
+{mw('updBots',function(_u2,dt,M){const r=_u2(dt,M);try{for(const b of RT.bots){if(b.pm||b.tier==='newbie'||b.down>gt)continue;const m=b._as||(b.mode==='fight'?b.tg:null);if(!m||m.dead||m.gone)continue;
   if(Math.hypot(m.x-b.x,m.y-b.y)>(PROJ[(BSK[LINE(b.j)]||[[0,'']])[0][1]]?300:m.r+60))continue;
-  if(b.skT==null)b.skT=R(1,3);b.skT-=dt;if(b.skT<=0){b.skT=b.tier==='god'?R(2.2,3.5):b.tier==='vet'?R(3.5,5.5):R(6,9);botCast(b,m)}}}catch(e){console.error(e)}return r}}
+  if(b.skT==null)b.skT=R(1,3);b.skT-=dt;if(b.skT<=0){b.skT=b.tier==='god'?R(2.2,3.5):b.tier==='vet'?R(3.5,5.5):R(6,9);botCast(b,m)}}}catch(e){console.error(e)}return r})}
 
 // --- PK: บอทในแมพหันมาตีผู้เล่นบ่อยขึ้น ---
 {const _pt=pkTick;pkTick=function(dt){_pt(dt);try{if(!P||!P.name||P.dead||!P.pkOn||!pkField())return;
  if(!RT.pkB2)RT.pkB2=gt+R(6,10);if(gt<RT.pkB2)return;RT.pkB2=gt+R(9,16);
- const act=RT.mobs.filter(m=>m.pkk&&!m.dead&&!m.gone&&m.agg).length;if(act>=3)return;
+ const nAct=RT.mobs.filter(m=>m.pkk&&!m.dead&&!m.gone&&m.agg).length;if(nAct>=3)return;
  const C=RT.bots.filter(b=>!b.pm&&b.mode==='fight'&&!b._as&&!(b.down>gt)&&Math.hypot(b.x-P.x,b.y-P.y)<700);if(!C.length)return;
  const b=C[RI(0,C.length-1)],tier=b.tier==='god'?'god':b.tier==='vet'?'strong':b.tier==='newbie'?'newbie':'normal',red=Math.random()<.45;
  const m=pkSpawn(red?'red':'duel',{n:b.n,job:JOBSPR[b.j]?b.j:undefined,lv:b.lv,tier});m.x=b.x;m.y=b.y;m.agg=1;if(!red){m.da=true;m.fh='m'}

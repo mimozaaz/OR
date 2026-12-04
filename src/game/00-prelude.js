@@ -11,3 +11,18 @@ const shade=(h,f)=>{const n=parseInt(h.slice(1),16),k=v=>cl(Math.round(f<0?v*(1+
 const hash=(x,y)=>{const s=Math.sin(x*12.9898+y*78.233)*43758.5453;return s-Math.floor(s)};
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
+// ---- middleware: features extend core functions by registering layers (mw) instead of re-wrapping them.
+// Layers run newest-first, exactly like the old nested wrappers; each layer gets `next` as its first argument.
+const MW={};
+function mw(name,fn){(MW[name]||(MW[name]=[])).push(fn)}
+function mwRun(name,core,args){const L=MW[name]||[];const call=(k,a)=>k<0?core(...a):L[k]((...b)=>call(k-1,b),...a);return call(L.length-1,args)}
+function act(...a){return mwRun('act',act_core,a)}
+function kill(...a){return mwRun('kill',kill_core,a)}
+function die(...a){return mwRun('die',die_core,a)}
+function updBots(...a){return mwRun('updBots',updBots_core,a)}
+function enterMap(...a){return mwRun('enterMap',enterMap_core,a)}
+function hurt(...a){return mwRun('hurt',hurt_core,a)}
+function newMob(...a){return mwRun('newMob',newMob_core,a)}
+function calc(...a){return mwRun('calc',calc_core,a)}
+function mobHit(...a){return mwRun('mobHit',mobHit_core,a)}
+function eqInfo(...a){return mwRun('eqInfo',eqInfo_core,a)}

@@ -21,7 +21,7 @@ function genBots(i){const M=MAPS[i],B=[],nm=[...BOTN].sort(()=>Math.random()-.5)
 function botPow(b){return(b.lv*4+b.lv**1.5*.6)*({god:3.2,vet:2.2,newbie:.45}[b.tier]||1)}
 function mkEvBot(x,y){const nm=BOTN[RI(0,BOTN.length-1)],J=Object.keys(JOBS).filter(k=>JOBS[k].t===2),bodies=SKINS.filter(s=>s.k==='body'),hats=SKINS.filter(s=>s.k==='hat'),auras=SKINS.filter(s=>s.k==='aura');
  return{n:nm,j:J[RI(0,J.length-1)],tier:Math.random()<.35?'god':'vet',lv:RI(78,99),h:HAIR[RI(0,5)],x,y,mode:'fight',cd:R(0,1),wt:R(0,3),fx:1,emT:R(4,20),hc:0,ev:1,skin:{body:bodies[RI(0,bodies.length-1)].c,hat:hats[RI(0,hats.length-1)],aura:auras[RI(0,auras.length-1)].c,cape:'#16161e'}}}
-function updBots(dt,M){for(const b of RT.bots){b.emT-=dt;if(b.emT<=0){b.emT=R(8,25);const E=b.tier==='newbie'?['?','!','…']:b.mode==='idle'?['zZ','…']:['!','♪','…','♥','?'];b.emo=E[RI(0,E.length-1)];b.emE=gt+2.2}
+function updBots_core(dt,M){for(const b of RT.bots){b.emT-=dt;if(b.emT<=0){b.emT=R(8,25);const E=b.tier==='newbie'?['?','!','…']:b.mode==='idle'?['zZ','…']:['!','♪','…','♥','?'];b.emo=E[RI(0,E.length-1)];b.emE=gt+2.2}
  b.mv=false;if(b.pm){updParty(b,dt,M);continue}if(b.mode==='vend'||b.mode==='idle')continue;
  if(b.down){if(gt<b.down)continue;b.down=0;b.x=R(100,M.sz-100);b.y=R(100,M.sz-100);b.tg=null}
  if(b.mode==='fight'){const g=b.tier==='god'||b.tier==='vet',nb=b.tier==='newbie';

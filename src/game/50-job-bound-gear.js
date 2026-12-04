@@ -7,6 +7,6 @@ function eqWhy(d){if(!d||d.t!=='eq')return'';if((d.lv||1)>PL())return'ต้อ�
 function famRelabel(){const WF={bow:'archer',staff:'mage',katar:'thief',mace:'acol',axe:'merch',spear:'sword',sword:'sword',dagger:'thief'};let n=0;try{for(const k in IT){const d=IT[k];if(!d||d.t!=='eq'||d.s!=='w'||!d.fam||d.fam==='novice'||!d.wt)continue;const c=CATD[k];if(c&&c!==d&&c.fam&&c.wt===d.wt&&c.fam!==d.fam){d.fam=c.fam;n++;continue}if(!famW(d.fam).includes(d.wt)&&!(d.wt==='dagger')){const f=WF[d.wt];if(f&&f!==d.fam){d.fam=f;n++}}}}catch(e){}if(n){try{save();RT.dirty=1}catch(e){}}}
 famRelabel();setTimeout(()=>{try{famRelabel()}catch(e){}},1200);
 function famFix(){let n=0;for(const s in P.eq){const e=P.eq[s];if(e&&IT[e.id]&&!famOk(IT[e.id])){P.inv.push(e);P.eq[s]=null;n++}}if(n){RT.gl=null;RT.dirty=1;calc();msg('ถอดของที่ไม่ใช่สาย'+(CFN[myFam()]||'').replace('สาย','')+' ออก '+n+' ชิ้น (อยู่ในกระเป๋า)','#ffb070');save()}}
-{const _a=act;act=function(a,v){const j0=P.job,r=_a(a,v);if(P.job!==j0)setTimeout(famFix,50);return r}}
-{const _ei=eqInfo;eqInfo=function(d){const s=_ei(d);try{if(d&&d.fam&&d.fam!=='novice'){const ok=famOk(d);return`<b style="color:${ok?'#9fe08f':'#ff7a6a'}">เฉพาะ${CFN[d.fam]||d.fam}</b>${ok?'':' (ไม่ใช่สายของคุณ)'} · `+s}}catch(e){}return s}}
+{mw('act',function(_a,a,v){const j0=P.job,r=_a(a,v);if(P.job!==j0)setTimeout(famFix,50);return r})}
+{mw('eqInfo',function(_ei,d){const s=_ei(d);try{if(d&&d.fam&&d.fam!=='novice'){const ok=famOk(d);return`<b style="color:${ok?'#9fe08f':'#ff7a6a'}">เฉพาะ${CFN[d.fam]||d.fam}</b>${ok?'':' (ไม่ใช่สายของคุณ)'} · `+s}}catch(e){}return s})}
 setTimeout(()=>{try{if(P&&P.name)famFix()}catch(e){}},1500);

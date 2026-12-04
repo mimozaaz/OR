@@ -9,10 +9,10 @@ function refFail(e,v){const r0=e.r,nm=itemName(e);
  if(Math.random()<.5){e.r--;ban('บวกลด! '+itemName(e));msg('ตีบวกล้มเหลว รอดจากการแตก แต่ลดเหลือ +'+e.r,'#ffb070');return}
  P.rfail=(P.rfail||0)+1;delRef(v);ban('แตก! '+nm);msg(nm+' แตกหายไป...','#ff6a5a')}
 // the stone is used up on every +8/+9 attempt while switched on
-{const _a=act;act=function(a,v){if(a==='ref'){const e=getRef(v);if(e&&e.r>=8&&!P.abOff&&cnt('abst')>0){const d=IT[e.id],ore=d.s==='w'?'ore':'ore2';if(cnt(ore)&&P.z>=refZ(e)){const r=_a(a,v);decId('abst');RT.dirty=1;refresh();return r}}}
+{mw('act',function(_a,a,v){if(a==='ref'){const e=getRef(v);if(e&&e.r>=8&&!P.abOff&&cnt('abst')>0){const d=IT[e.id],ore=d.s==='w'?'ore':'ore2';if(cnt(ore)&&P.z>=refZ(e)){const r=_a(a,v);decId('abst');RT.dirty=1;refresh();return r}}}
  if(a==='abtog'){P.abOff=!P.abOff;refresh();return}
  if(a==='abcraft'){if(crlv()<15)return msg('ต้องทักษะช่าง Lv 15 ขึ้นไป','#f99');const need=[['rmith',12],['gemr',3],['ore2',5]];if(!need.every(([id,q])=>cnt(id)>=q)||P.z<80000)return msg('วัตถุดิบหรือเงินไม่พอ','#f99');need.forEach(([id,q])=>decId(id,q));P.z-=80000;P.crafted=(P.crafted||0)+5;addItem('abst',1);ban('ได้หินกันแตก!');save();refresh();return}
- return _a(a,v)}}
+ return _a(a,v)})}
 {const _f=WIN.craft;WIN.craft=()=>{const r=_f();let h=r[1].replace(/ทักษะเก็บ Lv (\d+)/,`ทักษะเก็บ Lv $1 · <b style="color:#ffd36a">ทักษะช่าง Lv ${crlv()}/20</b>${crNext()?` (อีก ${fmt(crNext())} แต้ม · ปรุง/หลอม 1 = 1 แต้ม · ตีของ 1 = 5 แต้ม)`:''}`);
  if(RT.tab==='smelt'){const need=[['rmith',12],['gemr',3],['ore2',5]],ok=crlv()>=15&&need.every(([id,q])=>cnt(id)>=q)&&P.z>=80000;h+=`<h4>ของช่างระดับสูง</h4>`+row(icI('abst')+'หินกันแตก <span class="lv">(มี '+cnt('abst')+')</span>',(crlv()>=15?'':'<b class="no">ต้องทักษะช่าง Lv 15</b> · ')+need.map(([id,q])=>`<span style="color:${cnt(id)>=q?'#bfe8a0':'#f99'}">${IT[id].n} ${cnt(id)}/${q}</span>`).join(' + ')+' + 80,000 z · กันแตกตอนตี +8~+9',`<button data-a="abcraft" ${ok?'':'disabled'}>ทำ</button>`)}
  return[r[0],h]}}
@@ -25,7 +25,7 @@ WIN.side=()=>{const go=(a,n)=>`<button data-a="go" data-v="npc:${a}">ไปห�
  h+=row('⚒️ ตีบวก','ในเมือง ที่ <span style="color:#ffd36a">ช่างตีบวก</span> · +0~3 ปลอดภัย · +4~7 พลาดลด 1 · +8~9 พลาดแตก/ลด',go('ref','ช่างตีบวก'));
  return['อาชีพเสริม',h]};
 {const _m=WIN.menu;WIN.menu=()=>{const r=_m();return[r[0],r[1].replace('</div>',`<button class="tile" data-a="win" data-v="side"><img src="${GI('gem','#9fe08f')}" alt="">อาชีพเสริม</button></div>`)]}}
-{const _c=calc;calc=function(){try{return _c.apply(this,arguments)}catch(e){const st=(e.stack||'').split('\n').slice(0,3).join(' | ');try{window.__rep('calc: '+e.message+' | '+st)}catch(_){}}}}
+{mw('calc',function(_c){try{return _c()}catch(e){const st=(e.stack||'').split('\n').slice(0,3).join(' | ');try{window.__rep('calc: '+e.message+' | '+st)}catch(_){}}})}
 try{const reg=e=>{if(e&&typeof CATD!=='undefined'&&CATD[e.id]&&!IT[e.id])catUse(e.id)};(P.inv||[]).forEach(reg);Object.values(P.eq||{}).forEach(reg);(P.stash||[]).forEach&&(P.stash||[]).forEach(reg);calc()}catch(e){console.error('reg',e)}
 dailyInit();buildMinis();renderHot();hud();
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);

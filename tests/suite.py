@@ -269,7 +269,7 @@ def e3(b, e):
 def e4(b, e):
     pg = page(b, e); start(pg); ev(pg, "__T.P.z=1e8;__T.act('win','mkt')"); pg.wait_for_timeout(400)
     n0 = ev(pg, "__T.P.inv.reduce((a,x)=>a+(x.q||1),0)"); z0 = ev(pg, "__T.P.z")
-    pg.locator('[data-a="mbuy"]').first.click(); pg.wait_for_timeout(300)
+    pg.locator('[data-a="mkbuy"]').first.click(); pg.wait_for_timeout(300)
     n1 = ev(pg, "__T.P.inv.reduce((a,x)=>a+(x.q||1),0)"); z1 = ev(pg, "__T.P.z")
     for f in ('eq', 'card', 'use', 'etc', 'all'): pg.locator(f'[data-a="mkf"][data-v="{f}"]').click(); pg.wait_for_timeout(100)
     return {'items': [n0, n1], 'z': [z0, z1]} if (n1 > n0 and z1 < z0) else False
@@ -304,6 +304,17 @@ def e7(b, e):
     btn.first.click(); pg.wait_for_timeout(1500)
     r1 = ev(pg, "__T.P.eq.w.r||0"); o1 = ev(pg, "(__T.P.inv.find(x=>x.id==='ore')||{q:0}).q")
     return {'r': [r0, r1], 'ore': [o0, o1]} if o1 == o0 - 1 else False
+
+
+@case('E8')
+def e8(b, e):
+    pg = page(b, e); start(pg); ev(pg, "__T.P.z=1e9;__T.P.blv=99")
+    k = ev(pg, "Object.keys(__T.MOUNTS).find(k=>!(__T.P.mounts||[]).includes(k))")
+    ev(pg, "__T.act('win','mount')"); pg.wait_for_timeout(300)
+    ev(pg, f"__T.P.kc[__T.MOUNTS['{k}'].m]=99999;(__T.MOUNTS['{k}'].fish)&&__T.P.inv.push({{id:__T.MOUNTS['{k}'].fish,q:5}})")
+    z0 = ev(pg, "__T.P.z"); ev(pg, f"__T.act('mbuy','{k}')"); pg.wait_for_timeout(300)
+    r = ev(pg, f"({{own:(__T.P.mounts||[]).includes('{k}'),z:__T.P.z}})")
+    return {'k': k, 'z0': z0, **r} if (r['own'] and r['z'] < z0) else False
 
 # ---------------- F ----------------
 @case('F2')

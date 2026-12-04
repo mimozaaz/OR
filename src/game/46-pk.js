@@ -66,20 +66,20 @@ function pkLose(by){const k=pkK(),red=k>=PK_RED,lost=[];
  save()}
 // hooks
 {const _n=nearest;nearest=function(o,max,nb){const s=[];for(const m of RT.mobs)if(m.pkk==='duel'&&!m.fh&&!m.dead){s.push(m);m.dead=true}try{return _n(o,max,nb)}finally{for(const m of s)m.dead=false}}}
-{const _h=hurt;hurt=function(m,...a){if(m&&m.pkk&&!m.dead){if(m.pkk==='duel'&&!m.fh){if(RT.tg!==m)return;m.fh='p';msg('คุณลงมือก่อนกับ'+m.d.n+' (หัวขาว) · ถ้าฆ่าจะได้ค่ากรรม +40','#ffb070')}RT.pkCT=gt}return _h(m,...a)}}
-{const _mh=mobHit;mobHit=function(m,...a){if(m&&m.pkk){if(!m.fh)m.fh='m';RT.pkBy=m;RT.pkCT=gt}return _mh(m,...a)}}
-{const _k=kill;kill=function(m){if(m&&m.pkk)return pkKill(m);const r=_k(m);if(P.karma>0)P.karma--;return r}}
-{const _d=die;die=function(...a){const M=MAPS[P.map],by=RT.pkBy&&gt-(RT.pkCT||-99)<8?RT.pkBy:null,town=M&&M.town;const r=_d(...a);
+{mw('hurt',function(_h,m,...a){if(m&&m.pkk&&!m.dead){if(m.pkk==='duel'&&!m.fh){if(RT.tg!==m)return;m.fh='p';msg('คุณลงมือก่อนกับ'+m.d.n+' (หัวขาว) · ถ้าฆ่าจะได้ค่ากรรม +40','#ffb070')}RT.pkCT=gt}return _h(m,...a)})}
+{mw('mobHit',function(_mh,m,...a){if(m&&m.pkk){if(!m.fh)m.fh='m';RT.pkBy=m;RT.pkCT=gt}return _mh(m,...a)})}
+{mw('kill',function(_k,m){if(m&&m.pkk)return pkKill(m);const r=_k(m);if(P.karma>0)P.karma--;return r})}
+{mw('die',function(_d,...a){const M=MAPS[P.map],by=RT.pkBy&&gt-(RT.pkCT||-99)<8?RT.pkBy:null,town=M&&M.town;const r=_d(...a);
  if(P.dead&&by){if(town&&by.pkk==='guard'){const f=Math.min(P.z,Math.round(P.z*.08+pkK()*50));P.z-=f;P.karma=Math.max(0,pkK()-60);RT.mobs.forEach(m=>{if(m.pkk==='guard')m.gone=1});setTimeout(()=>msg('ถูกทหารจับ · เสียค่าปรับ '+fmt(f)+' z · ค่ากรรม -60 (เหลือ '+pkK()+')','#ff8a6a'),300);save()}
   else if(P.pkOn&&pkField())pkLose(by)}
- RT.pkBy=null;return r}}
+ RT.pkBy=null;return r})}
 {const _rv=revive;revive=function(...a){const r=_rv(...a);RT.pkGrace=gt+45;RT.gW=0;return r}}
-{const _em=enterMap;enterMap=function(i,x,y){_em(i,x,y);RT.pkT=gt+8;RT.gW=0;for(const k in MB)if(k.startsWith('pk_')&&!RT.mobs.some(m=>m.d.id===k))delete MB[k]}}
-{const _ub=updBots;updBots=function(dt,M){try{pkTick(dt)}catch(e){}_ub(dt,M)}}
-{const _a=act;act=function(a,v){
+{mw('enterMap',function(_em,i,x,y){_em(i,x,y);RT.pkT=gt+8;RT.gW=0;for(const k in MB)if(k.startsWith('pk_')&&!RT.mobs.some(m=>m.d.id===k))delete MB[k]})}
+{mw('updBots',function(_ub,dt,M){try{pkTick(dt)}catch(e){}_ub(dt,M)})}
+{mw('act',function(_a,a,v){
  if(a==='pkt'){if(P.pkOn){if(pkK()>=PK_RED)return msg('หัวแดงปิด PK ไม่ได้ ต้องให้ค่ากรรมต่ำกว่า '+PK_RED+' ก่อน (ฆ่ามอนลดทีละ 1)','#f99');if(gt-(RT.pkCT||-99)<20)return msg('ยังอยู่ในการต่อสู้ รออีก '+Math.ceil(20-(gt-RT.pkCT))+' วิ','#f99');P.pkOn=0;RT.mobs.forEach(m=>{if(m.pkk&&m.pkk!=='guard')m.gone=1});msg('ปิด PK แล้ว','#bfe8ff')}else{P.pkOn=1;RT.pkT=gt+6;ban('เปิด PK!');msg('ตายระหว่างเปิด PK ของอาจร่วงได้ · ในเมืองปลอดภัย','#ffb070')}save();refresh();return}
  if(a==='buy'&&pkK()>=PK_DARK)return msg('พ่อค้า: ข้าไม่ขายให้หัวแดงเข้มอย่างเจ้า!','#f99');
- return _a(a,v)}}
+ return _a(a,v)})}
 WIN.pk=()=>{const k=pkK(),st=P.pkStash||[];
  let h=`<div class="kv"><span>สถานะ PK</span><b style="color:${P.pkOn?'#ff8a6a':'#9fe08f'}">${P.pkOn?'เปิด':'ปิด'}</b></div><div class="kv"><span>ค่ากรรม</span><b style="color:${pkCol(k)}">${k} · ${pkTag(k)}</b></div>`;
  h+=`<button class="wide" data-a="pkt">${P.pkOn?'ปิด PK':'เปิด PK'}</button>`;

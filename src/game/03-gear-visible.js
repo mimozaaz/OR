@@ -25,7 +25,7 @@ function refB(d,r){const o={atk:0,matk:0,def:0,hp:0,mdef:0,crit:0};if(!r)return 
  if(w&&r>=7)o.crit+=3;if(w&&r>=10)o.crit+=5;return o}
 function refTxt(d,r){const o=refB(d,r),a=[];if(o.atk)a.push('ATK +'+o.atk);if(o.matk)a.push('MATK +'+o.matk);if(o.def)a.push('DEF +'+o.def);if(o.hp)a.push('HP +'+o.hp+'%');if(o.mdef)a.push('MDEF +'+o.mdef);if(o.crit)a.push('คริ +'+o.crit);return a.join(' · ')}
 function refDiff(d,r){const a=refB(d,r),b=refB(d,r+1),base={atk:d.s==='w'?d.atk:0,matk:d.matk||0,def:d.s==='w'?0:d.def||0},o=[];for(const[k,l]of[['atk','ATK'],['matk','MATK'],['def','DEF'],['hp','HP%'],['mdef','MDEF'],['crit','คริ']])if(b[k]>a[k]){const z=base[k]||0;o.push(l+' '+(z+a[k])+' → '+(z+b[k])+' (+'+(b[k]-a[k])+')')}return o.join(' · ')}
-function calc(){RT.gl=null;
+function calc_core(){RT.gl=null;
  const b={};const add=o=>{for(const k in o)b[k]=(b[k]||0)+o[k]};
  let watk=0,wmatk=0,wt=null,edef=0;
  for(const s in P.eq){const e=P.eq[s];if(!e)continue;const d=IT[e.id];if(!d)continue;

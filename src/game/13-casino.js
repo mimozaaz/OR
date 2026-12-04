@@ -97,7 +97,7 @@ function drawFun(){const c=RT.cb,y0=H*.3;cx.save();cx.textAlign='left';
  const tw=RT.tw;if(tw){const s=tw.st==='wait'?'หอคอย ชั้น '+tw.f+' · เริ่มใน '+Math.max(0,Math.ceil(tw.t-gt))+' วิ':'หอคอย ชั้น '+tw.f+' · เหลือ '+(tw.left??tw.n)+' ตัว';cx.globalAlpha=1;cx.font='700 14px Kanit,sans-serif';const w=cx.measureText(s).width+24,yy=y0+58;cx.fillStyle='rgba(40,16,60,.85)';cx.fillRect(12,yy,w,26);cx.strokeStyle='#b08aff';cx.lineWidth=1.5;cx.strokeRect(12,yy,w,26);cx.fillStyle='#ecdcff';cx.textAlign='left';cx.fillText(s,24,yy+18)}
  const r=RT.rush;if(r){cx.globalAlpha=1;cx.textAlign='center';const t=Math.max(0,Math.ceil(r.end-gt)),s='RUSH · เหลือ '+(r.left??r.n)+' ตัว · '+t+' วิ';cx.font='700 14px Kanit,sans-serif';const w=cx.measureText(s).width+24;const yy=y0+24;cx.fillStyle='rgba(60,10,10,.82)';cx.fillRect(12,yy,w,26);cx.strokeStyle=t<=10?'#ff6a4a':'#c9a24e';cx.lineWidth=1.5;cx.strokeRect(12,yy,w,26);cx.fillStyle=t<=10?'#ffb0a0':'#ffe6b0';cx.textAlign='left';cx.fillText(s,24,yy+18)}
  cx.restore()}
-function kill(m){const d=m.d;m.dead=true;ugAdd(d.boss||d.mini?20:5);if(!d.boss)cbAdd(m);if(m.tr){chest(m.x,m.y,m.lv,1);ban('จับตัวขนสมบัติได้!');P.trK=(P.trK||0)+1}else if(d.boss||d.mini||m.elite)RT.hs=.1;m.rt=R(6,11);m.dieT=gt;m.st={};if(RT.tg===m){RT.tg=null;RT.pend=null}
+function kill_core(m){const d=m.d;m.dead=true;ugAdd(d.boss||d.mini?20:5);if(!d.boss)cbAdd(m);if(m.tr){chest(m.x,m.y,m.lv,1);ban('จับตัวขนสมบัติได้!');P.trK=(P.trK||0)+1}else if(d.boss||d.mini||m.elite)RT.hs=.1;m.rt=R(6,11);m.dieT=gt;m.st={};if(RT.tg===m){RT.tg=null;RT.pend=null}
  const ex=Math.round(m.exp*(1+S.expb/100)*(d.boss?1:cbMul())*(RT.wev&&RT.wev.k==='dxp'?2:1)*(d.boss||d.mini?1:BAL.xk*Math.max(BAL.lowMin,1-BAL.lowE*Math.max(0,PL()-m.lv-10))));gain(ex,Math.round(ex*.75));petGain(ex,d);dailyHit('kill');dailyHit('killm',1,d.id);if(d.n2)dailyHit('night');if(d.n2)P.nk=(P.nk||0)+1;P.kc[d.id]=(P.kc[d.id]||0)+1;
  for(const[id,r]of d.drops)if(Math.random()*100<r*(1+S.drop/100))dropLoot(id,m.x,m.y);
  if(m.elite){P.elk=(P.elk||0)+1;dropLoot('zeny',m.x,m.y,Math.round(d.lv*R(40,70)));if(Math.random()<.35){const L=Object.keys(IT).filter(id=>{const t=IT[id];return t.t==='eq'&&!t.x&&(t.lv||1)<=d.lv+10});if(L.length)dropLoot(L[RI(0,L.length-1)],m.x,m.y)}if(Math.random()<.3)dropLoot('sc2',m.x,m.y);ban('ปราบมอนทองคำ!');m.elite=0;m.hp=m.mhp=m.mhp/4|0;m.exp=m.exp/5|0}
@@ -108,13 +108,13 @@ function kill(m){const d=m.d;m.dead=true;ugAdd(d.boss||d.mini?20:5);if(!d.boss)c
  P.q.forEach(q=>{if(q.m===d.id&&q.h<q.n){q.h++;if(q.h===q.n)msg('ภารกิจล่า '+d.n+' ครบแล้ว! เปิดเมนูภารกิจเพื่อรับรางวัล','#ffd36a')}});
  if(d.boss){if(Math.random()<.4)dropLoot('sc3',m.x,m.y);if(Math.random()<.06)dropLoot('sc4',m.x,m.y)}if(d.mini&&Math.random()<.08)dropLoot('sc3',m.x,m.y);
  if(d.boss){m.gone=1;RT.shk=10;if(!m.sum)P.mvp[P.map]=Date.now()+(5+P.map*2)*60000;const z=d.lv*500;P.z+=z;P.mvpk=(P.mvpk||0)+1;ban('MVP! ปราบ '+d.n+' สำเร็จ');msg('รางวัล MVP '+fmt(z)+' z','#ffd36a')}}
-function mobHit(m,mul,aoe){if(P.dead)return;m.atkT=gt;RT.lastHit=m.d.id+(aoe?'*':'');
+function mobHit_core(m,mul,aoe){if(P.dead)return;m.atkT=gt;RT.lastHit=m.d.id+(aoe?'*':'');
  if(!aoe&&Math.random()*100>cl(80+m.hit-S.flee,5,95))return txt(P.x,P.y-44,'MISS','#9cf');
  let d=Math.max(1,Math.round((m.atk*R(.85,1.15)*mul*(80/(80+S.def))-S.sdef)*(1-S.red/100)*(m.d.boss||m.d.mini?1:1+Math.min(BAL.gapMax,BAL.gap*Math.max(0,m.lv-PL())))));
  if(RT.shield>0){const a=Math.min(RT.shield,d);RT.shield-=a;d-=a;if(RT.shield<=0){for(const k in RT.bf)if(SK[k].bf(1).shield)delete RT.bf[k];calc()}}
  if(!Number.isFinite(d))d=1;P.hp-=d;RT.hitT=gt;if(d>0){ugAdd(2.5);txt(P.x,P.y-44,d,'#ff6a5a');RT.shk=Math.max(RT.shk,aoe?9:2.5)}if(P.hp<=0)return die();
  const inf=m.d.inf;if(inf&&Math.random()*100<inf[1]*(1-Math.min(.7,S.vit/150))){const k=inf[0];if(!(RT.pst[k]>gt))msg('ติดสถานะ'+STN[k]+'!',STC[k]);RT.pst[k]=gt+STDUR[k];if(k==='stun'||k==='freeze')RT.pend=null}}
-function die(){P.hp=0;P.dead=true;P.deaths=(P.deaths||0)+1;RT.tg=RT.mv=RT.npc=RT.pend=null;openWin('dead')}
+function die_core(){P.hp=0;P.dead=true;P.deaths=(P.deaths||0)+1;RT.tg=RT.mv=RT.npc=RT.pend=null;openWin('dead')}
 function revive(){const M=MAPS[P.map];if(!M.town)P.bx=Math.max(0,P.bx-Math.floor(expNext(P.blv)*.01));P.dead=false;RT.pst={};enterMap(0,500,620);P.hp=Math.round(S.maxhp*.5);P.sp=Math.round(S.maxsp*.5);hideWin(true)}
 function cast(id){if(!id||P.dead||!canAct())return;const s=SK[id],l=P.sk[id];if(!l)return;
  if((RT.cd[id]||0)>gt)return;if(P.sp<s.sp(l))return msg('SP ไม่พอ','#f99');

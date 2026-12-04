@@ -218,6 +218,21 @@ const shade=(h,f)=>{const n=parseInt(h.slice(1),16),k=v=>cl(Math.round(f<0?v*(1+
 const hash=(x,y)=>{const s=Math.sin(x*12.9898+y*78.233)*43758.5453;return s-Math.floor(s)};
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
+// ---- middleware: features extend core functions by registering layers (mw) instead of re-wrapping them.
+// Layers run newest-first, exactly like the old nested wrappers; each layer gets `next` as its first argument.
+const MW={};
+function mw(name,fn){(MW[name]||(MW[name]=[])).push(fn)}
+function mwRun(name,core,args){const L=MW[name]||[];const call=(k,a)=>k<0?core(...a):L[k]((...b)=>call(k-1,b),...a);return call(L.length-1,args)}
+function act(...a){return mwRun('act',act_core,a)}
+function kill(...a){return mwRun('kill',kill_core,a)}
+function die(...a){return mwRun('die',die_core,a)}
+function updBots(...a){return mwRun('updBots',updBots_core,a)}
+function enterMap(...a){return mwRun('enterMap',enterMap_core,a)}
+function hurt(...a){return mwRun('hurt',hurt_core,a)}
+function newMob(...a){return mwRun('newMob',newMob_core,a)}
+function calc(...a){return mwRun('calc',calc_core,a)}
+function mobHit(...a){return mwRun('mobHit',mobHit_core,a)}
+function eqInfo(...a){return mwRun('eqInfo',eqInfo_core,a)}
 // ================= DATA =================
 const STATS=['str','agi','vit','int','dex','luk'];
 const SN={str:'STR',agi:'AGI',vit:'VIT',int:'INT',dex:'DEX',luk:'LUK'};
@@ -707,7 +722,7 @@ function refB(d,r){const o={atk:0,matk:0,def:0,hp:0,mdef:0,crit:0};if(!r)return 
  if(w&&r>=7)o.crit+=3;if(w&&r>=10)o.crit+=5;return o}
 function refTxt(d,r){const o=refB(d,r),a=[];if(o.atk)a.push('ATK +'+o.atk);if(o.matk)a.push('MATK +'+o.matk);if(o.def)a.push('DEF +'+o.def);if(o.hp)a.push('HP +'+o.hp+'%');if(o.mdef)a.push('MDEF +'+o.mdef);if(o.crit)a.push('คริ +'+o.crit);return a.join(' · ')}
 function refDiff(d,r){const a=refB(d,r),b=refB(d,r+1),base={atk:d.s==='w'?d.atk:0,matk:d.matk||0,def:d.s==='w'?0:d.def||0},o=[];for(const[k,l]of[['atk','ATK'],['matk','MATK'],['def','DEF'],['hp','HP%'],['mdef','MDEF'],['crit','คริ']])if(b[k]>a[k]){const z=base[k]||0;o.push(l+' '+(z+a[k])+' → '+(z+b[k])+' (+'+(b[k]-a[k])+')')}return o.join(' · ')}
-function calc(){RT.gl=null;
+function calc_core(){RT.gl=null;
  const b={};const add=o=>{for(const k in o)b[k]=(b[k]||0)+o[k]};
  let watk=0,wmatk=0,wt=null,edef=0;
  for(const s in P.eq){const e=P.eq[s];if(!e)continue;const d=IT[e.id];if(!d)continue;
@@ -766,7 +781,7 @@ function usePot(t,auto){if(gt<RT.potT||P.dead)return;const id=t==='hp'?bestPot()
 function refLine(e){const d=IT[e.id];return e&&e.r&&d&&d.t==='eq'?refTxt(d,e.r):''}
 function itemName(e){const d=IT[e.id];return(e.r?'+'+e.r+' ':'')+(e.q&&d.t==='eq'&&QN[e.q]?QN[e.q]+' ':'')+d.n+(d.sl?` [${(e.c||[]).length}/${d.sl}]`:'')}
 const bonusTxt=b=>b?Object.entries(b).map(([k,v])=>`${BL[k]||k} +${v}`).join(', '):'';
-function eqInfo(d){const a=[];if(d.wt)a.push(WT[d.wt]);if(d.atk)a.push('ATK '+d.atk);if(d.matk)a.push('MATK '+d.matk);if(d.def)a.push('DEF '+d.def);if(d.b)a.push(bonusTxt(d.b));if(d.lv>1)a.push('Lv '+d.lv);return a.join(' · ')}
+function eqInfo_core(d){const a=[];if(d.wt)a.push(WT[d.wt]);if(d.atk)a.push('ATK '+d.atk);if(d.matk)a.push('MATK '+d.matk);if(d.def)a.push('DEF '+d.def);if(d.b)a.push(bonusTxt(d.b));if(d.lv>1)a.push('Lv '+d.lv);return a.join(' · ')}
 const cardsTxt=e=>e.c&&e.c.length?'การ์ด: '+e.c.map(c=>IT[c].n.replace('การ์ด','')).join(', ')+' · ':'';
 const useTxt=d=>d.fish>=0?'ปลา · ทำอาหารที่ชาวประมงเฒ่า หรือขาย':d.fish===-2?'เหยื่อตกปลา':d.mat?'วัตถุดิบ · ใช้ที่นักปรุงยาและช่างหลอม':d.t==='etc'?'ใช้ตีบวกที่ช่าง':d.hp?'ฟื้น HP '+d.hp+(d.hpP?' + '+d.hpP+'% ของ MaxHP':''):d.spr?'ฟื้น SP '+d.spr:d.cure?'แก้สถานะผิดปกติทั้งหมด':d.endow?'อาวุธเป็นธาตุ'+ELN[d.endow]+' 5 นาที':d.fx==='town'?'กลับเมืองทันที':'สุ่มตำแหน่งในแมพ';
 function allEq(){return[...Object.entries(P.eq).filter(([s,e])=>e).map(([s,e])=>['e'+s,e]),...P.inv.map((e,i)=>['i'+i,e]).filter(([r,e])=>IT[e.id].t==='eq')]}
@@ -781,7 +796,7 @@ function equip(i){const e=P.inv[i];if(!e)return;const d=IT[e.id];if(!canEq(d))re
 // GDD balance (F1/F2): normal mobs hit softer early, HP growth eases after Lv 45 where shop weapons stop
 const BAL={xk:.3,cbStep:.005,cbMax:40,ak0:.48,ak1:.22,akL:50,hg:.0055,gap:.04,gapMax:.6,lowE:.05,lowMin:.2};
 const mobAK=lv=>BAL.ak0+BAL.ak1*Math.min(1,lv/BAL.akL),mobHG=lv=>1-BAL.hg*Math.max(0,lv-45);
-function newMob(id){const d=MB[id],lv=d.lv,bm=d.boss||d.mini,hp=Math.round((20+2*lv**1.75)*d.hpM*(bm?1:.75*mobHG(lv)));
+function newMob_core(id){const d=MB[id],lv=d.lv,bm=d.boss||d.mini,hp=Math.round((20+2*lv**1.75)*d.hpM*(bm?1:.75*mobHG(lv)));
  const m={d,lv,hp:d.boss?hp*1.6|0:hp,mhp:d.boss?hp*1.6|0:hp,atk:Math.round((5+lv*2+lv**1.6*.25)*d.atkM*(bm?1:mobAK(lv))),def:Math.round(lv*.5*d.defM),mdef:Math.round(lv*.4*(d.ghost?2:1)),flee:Math.round(lv*1.1+(d.flee||0)),hit:Math.round(lv*1.5+15),
   exp:Math.round((1.2*lv**1.9+2)*(d.boss?d.hpM*1.2:Math.max(1,d.hpM))),r:13*d.sz,ph:Math.random()*6,cd:1,sk:5,wt:R(0,3),fx:1,agg:0,hf:0};
  if(!d.boss&&!d.mini&&!d.n2&&Math.random()<.012){m.elite=1;m.hp=m.mhp=m.mhp*4;m.exp*=5}placeMob(m);return m}
@@ -809,7 +824,7 @@ function genDeco(i){const M=MAPS[i],r=rng(i*99+7),a=[];RT.solid=[];
  const G=RT.gnd,TA=(x,y)=>G?G.T[cl(y/PX|0,0,G.N-1)*G.N+cl(x/PX|0,0,G.N-1)]:0;
  for(let k=0;k<110;k++){const x=r()*M.sz,y=r()*M.sz;if(M.portals.some(p=>Math.hypot(x-p.x,y-p.y)<90))continue;const kd=M.dk[(r()*M.dk.length)|0],t=TA(x,y);if(t>=2||(t===1&&kd!=='tuft'&&kd!=='bone'))continue;a.push({x,y,k:kd,s:.8+r()*.4,v:k%3,c:kd==='flower'?['#8a3a4a','#9a8a4a','#a8a090'][k%3]:M.tc})}
  return a}
-function enterMap(i,x,y){RT.rush=null;if(RT.wev&&RT.wev.k==='boss')RT.wev=null;if(RT.loot.length){RT.loot.forEach(l=>addItem(l.id,l.amt||1));msg('เก็บของที่ตกอยู่ให้แล้ว '+RT.loot.length+' ชิ้น','#d8f0ff');RT.loot=[]}
+function enterMap_core(i,x,y){RT.rush=null;if(RT.wev&&RT.wev.k==='boss')RT.wev=null;if(RT.loot.length){RT.loot.forEach(l=>addItem(l.id,l.amt||1));msg('เก็บของที่ตกอยู่ให้แล้ว '+RT.loot.length+' ชิ้น','#d8f0ff');RT.loot=[]}
  P.map=i;P.x=x;P.y=y;RT.gen++;RT.path=null;RT.pet=null;loadMon(pSpr());{const q=pet();if(q)loadMon(MB[q.id].spr||q.id)}RT.tg=RT.mv=RT.npc=RT.pend=null;RT.q=[];RT.fx=[];RT.tx=[];RT.portT=gt+1;
  const first=!P.vis.includes(i);if(first)P.vis.push(i);const M=MAPS[i];if(first&&LORE[i]){ban(M.n);msg(LORE[i],'#e8d8ff')}RT.gnd=GND(i);RT.deco=genDeco(i);bakeFlat();for(let t=0;t<300&&blocked(P.x,P.y);t++){P.x=cl(P.x+R(-40,40),20,M.sz-20);P.y=cl(P.y+R(-40,40),20,M.sz-20)}RT.bots=genBots(i);RT.bots.forEach(b=>{for(let t=0;t<40&&b.mode!=='vend'&&blocked(b.x,b.y);t++){b.x=R(100,M.sz-100);b.y=R(M.town?430:100,M.sz-100)}});initAmb();
  if(M.mvp&&P.mvp[i]==null)P.mvp[i]=Date.now()+120000;
@@ -1119,7 +1134,7 @@ function nearest(o,max,nb){let b=null,bd=max;for(const m of RT.mobs){if(m.dead||
 const fx=(x,y,r,c,d=.5)=>RT.fx.push({x,y,r,c,t:0,d});
 const txt=(x,y,s,c,b)=>RT.tx.push({x,y,s:String(s),c,b,t:0});
 const JDM={knight:2,duelist:1.1,reaver:1.6,wizard:.75,sage:1.1,warlock:1.15,hunter:.95,ranger:1.4,bard:1.25,priest:2.2,monk:.62,exorcist:.8,assassin:.9,rogue:1.15,ninja:.8,smith:1.15,alch:1.2,merc:2};
-function hurt(m,d,c,big,nk){if(m.dead)return;if(m.wb&&RT.wev&&RT.wev.k==='boss')RT.wev.pd+=d;if(!nk)d=Math.max(1,Math.round(d*(JDM[P.job]||1)));if(m.d.boss||m.d.mini){const gp=m.lv-PL(),w=P.eq.w&&IT[P.eq.w.id];let f=gp>0?Math.max(.15,1-gp*.06):1;if(!w||(w.lv||1)<m.lv-30)f*=.6;d=Math.max(1,Math.round(d*f))}m.hp-=d;if(m.tr){m.agg=0;if((m.trd=(m.trd||0)+1)<=14)dropLoot('zeny',m.x,m.y,Math.max(2,Math.round(m.lv*R(1.5,3))))}else m.agg=1;m.hf=gt+.1;txt(m.x+R(-6,6),m.y-28*m.d.sz-6,d,c,big);if(!nk&&!m.d.boss&&m.d.spd){const a=Math.atan2(m.y-P.y,m.x-P.x),k=big?110:0;if(k)m.vx=(m.vx||0)+Math.cos(a)*k;m.vy=(m.vy||0)+Math.sin(a)*k}if(big)RT.shk=Math.max(RT.shk,3);if(m.hp<=0)kill(m)}
+function hurt_core(m,d,c,big,nk){if(m.dead)return;if(m.wb&&RT.wev&&RT.wev.k==='boss')RT.wev.pd+=d;if(!nk)d=Math.max(1,Math.round(d*(JDM[P.job]||1)));if(m.d.boss||m.d.mini){const gp=m.lv-PL(),w=P.eq.w&&IT[P.eq.w.id];let f=gp>0?Math.max(.15,1-gp*.06):1;if(!w||(w.lv||1)<m.lv-30)f*=.6;d=Math.max(1,Math.round(d*f))}m.hp-=d;if(m.tr){m.agg=0;if((m.trd=(m.trd||0)+1)<=14)dropLoot('zeny',m.x,m.y,Math.max(2,Math.round(m.lv*R(1.5,3))))}else m.agg=1;m.hf=gt+.1;txt(m.x+R(-6,6),m.y-28*m.d.sz-6,d,c,big);if(!nk&&!m.d.boss&&m.d.spd){const a=Math.atan2(m.y-P.y,m.x-P.x),k=big?110:0;if(k)m.vx=(m.vx||0)+Math.cos(a)*k;m.vy=(m.vy||0)+Math.sin(a)*k}if(big)RT.shk=Math.max(RT.shk,3);if(m.hp<=0)kill(m)}
 function inflictM(m,k){if(m.dead||m.d.boss)return;(m.st=m.st||{})[k]=gt+STDUR[k]*1.5;txt(m.x,m.y-28*m.d.sz-22,STN[k],STC[k])}
 function phys(m,mul=1,flat=0,fc=false,el){if(m.dead)return;const cr=fc||Math.random()*100<S.crit;
  if(!cr&&Math.random()*100>cl(80+S.hit-m.flee,5,95))return txt(m.x,m.y-28*m.d.sz-6,'MISS','#ddd');
@@ -1285,7 +1300,7 @@ function drawFun(){const c=RT.cb,y0=H*.3;cx.save();cx.textAlign='left';
  const tw=RT.tw;if(tw){const s=tw.st==='wait'?'หอคอย ชั้น '+tw.f+' · เริ่มใน '+Math.max(0,Math.ceil(tw.t-gt))+' วิ':'หอคอย ชั้น '+tw.f+' · เหลือ '+(tw.left??tw.n)+' ตัว';cx.globalAlpha=1;cx.font='700 14px Kanit,sans-serif';const w=cx.measureText(s).width+24,yy=y0+58;cx.fillStyle='rgba(40,16,60,.85)';cx.fillRect(12,yy,w,26);cx.strokeStyle='#b08aff';cx.lineWidth=1.5;cx.strokeRect(12,yy,w,26);cx.fillStyle='#ecdcff';cx.textAlign='left';cx.fillText(s,24,yy+18)}
  const r=RT.rush;if(r){cx.globalAlpha=1;cx.textAlign='center';const t=Math.max(0,Math.ceil(r.end-gt)),s='RUSH · เหลือ '+(r.left??r.n)+' ตัว · '+t+' วิ';cx.font='700 14px Kanit,sans-serif';const w=cx.measureText(s).width+24;const yy=y0+24;cx.fillStyle='rgba(60,10,10,.82)';cx.fillRect(12,yy,w,26);cx.strokeStyle=t<=10?'#ff6a4a':'#c9a24e';cx.lineWidth=1.5;cx.strokeRect(12,yy,w,26);cx.fillStyle=t<=10?'#ffb0a0':'#ffe6b0';cx.textAlign='left';cx.fillText(s,24,yy+18)}
  cx.restore()}
-function kill(m){const d=m.d;m.dead=true;ugAdd(d.boss||d.mini?20:5);if(!d.boss)cbAdd(m);if(m.tr){chest(m.x,m.y,m.lv,1);ban('จับตัวขนสมบัติได้!');P.trK=(P.trK||0)+1}else if(d.boss||d.mini||m.elite)RT.hs=.1;m.rt=R(6,11);m.dieT=gt;m.st={};if(RT.tg===m){RT.tg=null;RT.pend=null}
+function kill_core(m){const d=m.d;m.dead=true;ugAdd(d.boss||d.mini?20:5);if(!d.boss)cbAdd(m);if(m.tr){chest(m.x,m.y,m.lv,1);ban('จับตัวขนสมบัติได้!');P.trK=(P.trK||0)+1}else if(d.boss||d.mini||m.elite)RT.hs=.1;m.rt=R(6,11);m.dieT=gt;m.st={};if(RT.tg===m){RT.tg=null;RT.pend=null}
  const ex=Math.round(m.exp*(1+S.expb/100)*(d.boss?1:cbMul())*(RT.wev&&RT.wev.k==='dxp'?2:1)*(d.boss||d.mini?1:BAL.xk*Math.max(BAL.lowMin,1-BAL.lowE*Math.max(0,PL()-m.lv-10))));gain(ex,Math.round(ex*.75));petGain(ex,d);dailyHit('kill');dailyHit('killm',1,d.id);if(d.n2)dailyHit('night');if(d.n2)P.nk=(P.nk||0)+1;P.kc[d.id]=(P.kc[d.id]||0)+1;
  for(const[id,r]of d.drops)if(Math.random()*100<r*(1+S.drop/100))dropLoot(id,m.x,m.y);
  if(m.elite){P.elk=(P.elk||0)+1;dropLoot('zeny',m.x,m.y,Math.round(d.lv*R(40,70)));if(Math.random()<.35){const L=Object.keys(IT).filter(id=>{const t=IT[id];return t.t==='eq'&&!t.x&&(t.lv||1)<=d.lv+10});if(L.length)dropLoot(L[RI(0,L.length-1)],m.x,m.y)}if(Math.random()<.3)dropLoot('sc2',m.x,m.y);ban('ปราบมอนทองคำ!');m.elite=0;m.hp=m.mhp=m.mhp/4|0;m.exp=m.exp/5|0}
@@ -1296,13 +1311,13 @@ function kill(m){const d=m.d;m.dead=true;ugAdd(d.boss||d.mini?20:5);if(!d.boss)c
  P.q.forEach(q=>{if(q.m===d.id&&q.h<q.n){q.h++;if(q.h===q.n)msg('ภารกิจล่า '+d.n+' ครบแล้ว! เปิดเมนูภารกิจเพื่อรับรางวัล','#ffd36a')}});
  if(d.boss){if(Math.random()<.4)dropLoot('sc3',m.x,m.y);if(Math.random()<.06)dropLoot('sc4',m.x,m.y)}if(d.mini&&Math.random()<.08)dropLoot('sc3',m.x,m.y);
  if(d.boss){m.gone=1;RT.shk=10;if(!m.sum)P.mvp[P.map]=Date.now()+(5+P.map*2)*60000;const z=d.lv*500;P.z+=z;P.mvpk=(P.mvpk||0)+1;ban('MVP! ปราบ '+d.n+' สำเร็จ');msg('รางวัล MVP '+fmt(z)+' z','#ffd36a')}}
-function mobHit(m,mul,aoe){if(P.dead)return;m.atkT=gt;RT.lastHit=m.d.id+(aoe?'*':'');
+function mobHit_core(m,mul,aoe){if(P.dead)return;m.atkT=gt;RT.lastHit=m.d.id+(aoe?'*':'');
  if(!aoe&&Math.random()*100>cl(80+m.hit-S.flee,5,95))return txt(P.x,P.y-44,'MISS','#9cf');
  let d=Math.max(1,Math.round((m.atk*R(.85,1.15)*mul*(80/(80+S.def))-S.sdef)*(1-S.red/100)*(m.d.boss||m.d.mini?1:1+Math.min(BAL.gapMax,BAL.gap*Math.max(0,m.lv-PL())))));
  if(RT.shield>0){const a=Math.min(RT.shield,d);RT.shield-=a;d-=a;if(RT.shield<=0){for(const k in RT.bf)if(SK[k].bf(1).shield)delete RT.bf[k];calc()}}
  if(!Number.isFinite(d))d=1;P.hp-=d;RT.hitT=gt;if(d>0){ugAdd(2.5);txt(P.x,P.y-44,d,'#ff6a5a');RT.shk=Math.max(RT.shk,aoe?9:2.5)}if(P.hp<=0)return die();
  const inf=m.d.inf;if(inf&&Math.random()*100<inf[1]*(1-Math.min(.7,S.vit/150))){const k=inf[0];if(!(RT.pst[k]>gt))msg('ติดสถานะ'+STN[k]+'!',STC[k]);RT.pst[k]=gt+STDUR[k];if(k==='stun'||k==='freeze')RT.pend=null}}
-function die(){P.hp=0;P.dead=true;P.deaths=(P.deaths||0)+1;RT.tg=RT.mv=RT.npc=RT.pend=null;openWin('dead')}
+function die_core(){P.hp=0;P.dead=true;P.deaths=(P.deaths||0)+1;RT.tg=RT.mv=RT.npc=RT.pend=null;openWin('dead')}
 function revive(){const M=MAPS[P.map];if(!M.town)P.bx=Math.max(0,P.bx-Math.floor(expNext(P.blv)*.01));P.dead=false;RT.pst={};enterMap(0,500,620);P.hp=Math.round(S.maxhp*.5);P.sp=Math.round(S.maxsp*.5);hideWin(true)}
 function cast(id){if(!id||P.dead||!canAct())return;const s=SK[id],l=P.sk[id];if(!l)return;
  if((RT.cd[id]||0)>gt)return;if(P.sp<s.sp(l))return msg('SP ไม่พอ','#f99');
@@ -1499,7 +1514,7 @@ const rate=e=>{const b=(IT[e.id].s==='w'?RATE_W:RATE_A)[e.r];return b>=100?100:M
 const refZ=e=>(IT[e.id].s==='w'?400:600)*(e.r+1);
 function openNpc(n){if(n.a==='story')P.met=1;if(n.vend){RT.vend=n.vend;return openWin('vend')}if(n.a==='heal'){P.hp=S.maxhp;P.sp=S.maxsp;RT.bf.bless={l:5,t:gt+240};RT.bf.agiup={l:5,t:gt+240};calc();fx(P.x,P.y,60,'#fff2b0',.8);msg('แม่ชี: ขอพรแห่งแสงคุ้มครองเจ้า (ฟื้นเต็ม + บัฟ)','#fff2b0');return}openWin(n.a==='board'?'q':n.a)}
 
-function act(a,v){
+function act_core(a,v){
  switch(a){
  case'win':RT.win===v?hideWin():openWin(v);break;
  case'close':hideWin();break;
@@ -1681,7 +1696,7 @@ function genBots(i){const M=MAPS[i],B=[],nm=[...BOTN].sort(()=>Math.random()-.5)
 function botPow(b){return(b.lv*4+b.lv**1.5*.6)*({god:3.2,vet:2.2,newbie:.45}[b.tier]||1)}
 function mkEvBot(x,y){const nm=BOTN[RI(0,BOTN.length-1)],J=Object.keys(JOBS).filter(k=>JOBS[k].t===2),bodies=SKINS.filter(s=>s.k==='body'),hats=SKINS.filter(s=>s.k==='hat'),auras=SKINS.filter(s=>s.k==='aura');
  return{n:nm,j:J[RI(0,J.length-1)],tier:Math.random()<.35?'god':'vet',lv:RI(78,99),h:HAIR[RI(0,5)],x,y,mode:'fight',cd:R(0,1),wt:R(0,3),fx:1,emT:R(4,20),hc:0,ev:1,skin:{body:bodies[RI(0,bodies.length-1)].c,hat:hats[RI(0,hats.length-1)],aura:auras[RI(0,auras.length-1)].c,cape:'#16161e'}}}
-function updBots(dt,M){for(const b of RT.bots){b.emT-=dt;if(b.emT<=0){b.emT=R(8,25);const E=b.tier==='newbie'?['?','!','…']:b.mode==='idle'?['zZ','…']:['!','♪','…','♥','?'];b.emo=E[RI(0,E.length-1)];b.emE=gt+2.2}
+function updBots_core(dt,M){for(const b of RT.bots){b.emT-=dt;if(b.emT<=0){b.emT=R(8,25);const E=b.tier==='newbie'?['?','!','…']:b.mode==='idle'?['zZ','…']:['!','♪','…','♥','?'];b.emo=E[RI(0,E.length-1)];b.emE=gt+2.2}
  b.mv=false;if(b.pm){updParty(b,dt,M);continue}if(b.mode==='vend'||b.mode==='idle')continue;
  if(b.down){if(gt<b.down)continue;b.down=0;b.x=R(100,M.sz-100);b.y=R(100,M.sz-100);b.tg=null}
  if(b.mode==='fight'){const g=b.tier==='god'||b.tier==='vet',nb=b.tier==='newbie';
@@ -2523,15 +2538,15 @@ function ptTick(dt,M){if(!P||!P.party||!P.party.length||M.town||P.dead)return;
  for(const pm of P.party.slice()){pm.left-=dt;if(pm.left<=60&&!pm.warn){pm.warn=1;msg('สัญญาของ '+pm.n+' เหลือไม่ถึง 1 นาที (ต่อได้ที่สมาคมทหารรับจ้าง)','#ffd36a')}
   if(pm.left<=0){P.party.splice(P.party.indexOf(pm),1);RT.bots=RT.bots.filter(b=>b.pm!==pm);msg(pm.n+': หมดสัญญาแล้ว ไว้จ้างข้าใหม่นะ','#ffd36a');ban(pm.n+' หมดสัญญา')}}}
 // hooks
-{const _mh=mobHit;mobHit=function(m,mul,aoe){const tk=ptAct('tank');if(tk&&D(tk,P)<260&&!P.dead){const sh=ptBond(tk.n)>=5?.4:.3;_mh(m,mul*(1-sh),aoe);const a=Math.max(1,Math.round(m.atk*mul*sh*.55));tk.hp-=a;txt(tk.x,tk.y-50,a,'#ff9a9a');if(tk.hp<=0){tk.down=gt+18;tk.hp=0;msg(tk.n+' ล้มลง! (ลุกใน 18 วิ)','#f99');RT.shk=4}}else _mh(m,mul,aoe)}}
-{const _die=die;die=function(){const h=ptAct('heal');if(h&&gt>(RT.resT||0)){RT.resT=gt+(ptBond(h.n)>=5?180:300);P.dead=false;calc();P.hp=Math.round(S.maxhp*.45);RT.pst={};fx(P.x,P.y,80,'#fff2a0',1);ban(h.n+' ชุบชีวิตคุณ!');msg(h.n+': ยังไม่ถึงเวลาตายหรอกนะ','#fff2a0');RT.hitT=gt;return}_die()}}
-{const _k=kill;kill=function(m){_k(m);const L=ptBots().filter(b=>!(b.down>gt));if(!L.length)return;P.pbond=P.pbond||{};for(const b of L){const o=ptBond(b.n);P.pbond[b.n]=(P.pbond[b.n]||0)+(m.d.boss?20:m.d.mini?8:1);const n=ptBond(b.n);if(n>o){ban('สนิทกับ '+b.n+' Lv '+n+'!');msg(b.n+' สนิทกับคุณมากขึ้น (พลัง +6%)'+(n===5?' · ปลดล็อกความสามารถพิเศษ!':''),'#bfe8c0')}}}}
-{const _em=enterMap;enterMap=function(i,x,y){_em(i,x,y);spawnParty()}}
+{mw('mobHit',function(_mh,m,mul,aoe){const tk=ptAct('tank');if(tk&&D(tk,P)<260&&!P.dead){const sh=ptBond(tk.n)>=5?.4:.3;_mh(m,mul*(1-sh),aoe);const a=Math.max(1,Math.round(m.atk*mul*sh*.55));tk.hp-=a;txt(tk.x,tk.y-50,a,'#ff9a9a');if(tk.hp<=0){tk.down=gt+18;tk.hp=0;msg(tk.n+' ล้มลง! (ลุกใน 18 วิ)','#f99');RT.shk=4}}else _mh(m,mul,aoe)})}
+{mw('die',function(_die){const h=ptAct('heal');if(h&&gt>(RT.resT||0)){RT.resT=gt+(ptBond(h.n)>=5?180:300);P.dead=false;calc();P.hp=Math.round(S.maxhp*.45);RT.pst={};fx(P.x,P.y,80,'#fff2a0',1);ban(h.n+' ชุบชีวิตคุณ!');msg(h.n+': ยังไม่ถึงเวลาตายหรอกนะ','#fff2a0');RT.hitT=gt;return}_die()})}
+{mw('kill',function(_k,m){_k(m);const L=ptBots().filter(b=>!(b.down>gt));if(!L.length)return;P.pbond=P.pbond||{};for(const b of L){const o=ptBond(b.n);P.pbond[b.n]=(P.pbond[b.n]||0)+(m.d.boss?20:m.d.mini?8:1);const n=ptBond(b.n);if(n>o){ban('สนิทกับ '+b.n+' Lv '+n+'!');msg(b.n+' สนิทกับคุณมากขึ้น (พลัง +6%)'+(n===5?' · ปลดล็อกความสามารถพิเศษ!':''),'#bfe8c0')}}})}
+{mw('enterMap',function(_em,i,x,y){_em(i,x,y);spawnParty()})}
 {function botKill(b,m){const d=m.d;m.hp=0;m.dead=true;m.gone=1;m.dieT=gt;m.st={};m.bot=null;if(RT.tg===m){RT.tg=null;RT.pend=null}RT.shk=8;fx(m.x,m.y,120,(b.skin&&b.skin.aura)||'#ff6a4a',.9);
  if(d.boss){if(!m.sum)P.mvp[P.map]=Date.now()+10*60000;ban(b.n+' แย่ง MVP '+d.n+' ไปได้!');msg(b.n+' (Lv'+b.lv+') ลาสต์ฮิต '+d.n+' · บอสเกิดใหม่ใน 10 นาที','#ff9a7a')}
  else{if(!m.sum){P.minit=P.minit||{};P.minit[P.map]=Date.now()+180000}ban(b.n+' ปราบมินิบอส '+d.n+' ไปก่อน!')}
  b.emo='♪';b.emE=gt+3;txt(b.x,b.y-64,'ปราบได้!','#ffd36a',1);for(const o of RT.bots)if(o._as===m){o.mode=o._m||'fight';o._as=null}}
-const _ub=updBots;updBots=function(dt,M){ptTick(dt,M);stlTick(dt);_ub(dt,M)}}
+mw('updBots',function(_ub,dt,M){ptTick(dt,M);stlTick(dt);_ub(dt,M)})}
 
 // ---- player stall ----
 const STL_T=[{n:'ขายถูก',m:.9,p:.3},{n:'ราคาตลาด',m:1.4,p:.12},{n:'โก่งราคา',m:2.2,p:.04}];
@@ -2559,13 +2574,13 @@ WIN.stall=()=>{const tb=RT.tab==='add'?'add':'shop',L=P.stall||[];let h=tabs([['
   if((P.stLog||[]).length)h+='<h4>ขายล่าสุด</h4>'+P.stLog.map(l=>`<p class="sub">${l.b} ซื้อ ${l.n} · +${fmt(l.z)} z</p>`).join('')}
  else{const I=P.inv.map((e,i)=>[e,i]).filter(([e])=>IT[e.id]&&IT[e.id].p>0);h+=L.length>=stlMax()?'<p class="empty">แผงเต็มแล้ว</p>':I.length?I.map(([e,i])=>{const v=stlVal(e),q=IT[e.id].t==='eq'?1:(e.q||1);return row(icI(e.id)+(IT[e.id].t==='eq'?itemName(e):IT[e.id].n)+(q>1?' ×'+q:''),'ขายร้าน NPC '+fmt(sellP(IT[e.id]))+' z',STL_T.map((t,k)=>`<button data-a="stladd" data-v="${i},${k}">${t.n}<br>${fmt(Math.round(v*t.m*(line(P.job).includes('merch')?1.1:1)))}</button>`).join(''))}).join(''):'<p class="empty">ไม่มีของในกระเป๋า</p>'}
  return['แผงขายของของฉัน',h]};
-{const _a=act;act=function(a,v){
+{mw('act',function(_a,a,v){
  if(a==='ptyh'){const r=ROSTER[+v],w=ptWage();P.party=P.party||[];if(!r||P.party.length>=PT_MAX||P.z<w||P.party.some(p=>p.n===r.n))return;P.z-=w;const pm={n:r.n,role:r.role,left:PT_DUR};P.party.push(pm);const b=ptMk(pm);RT.bots.push(b);fx(b.x,b.y,40,PROLE[r.role].c,.6);msg(r.n+': '+r.say[0],'#bfe8c0');ban('จ้าง '+r.n+' เข้าทีม!');save();refresh();return}
  if(a==='ptyx'){const pm=(P.party||[])[+v],w=ptWage();if(!pm||P.z<w)return;P.z-=w;pm.left+=PT_DUR;pm.warn=0;msg('ต่อสัญญา '+pm.n+' อีก 30 นาที','#bfe8c0');save();refresh();return}
  if(a==='ptyf'){const pm=(P.party||[])[+v];if(!pm)return;P.party.splice(+v,1);RT.bots=RT.bots.filter(b=>b.pm!==pm);msg(pm.n+' ออกจากทีมแล้ว','#aaa');save();refresh();return}
  if(a==='stladd'){const[i,k]=v.split(',').map(Number),e=P.inv[i];P.stall=P.stall||[];if(!e||P.stall.length>=stlMax())return;if(P.eq&&Object.values(P.eq).includes(e))return;P.inv.splice(i,1);RT.dirty=1;P.stall.push({e,t:k});if(!P.stT)P.stT=Date.now();msg('วางขาย '+(IT[e.id].t==='eq'?itemName(e):IT[e.id].n)+' ('+STL_T[k].n+')','#ffd36a');save();refresh();return}
  if(a==='stlrm'){const s=(P.stall||[])[+v];if(!s)return;P.stall.splice(+v,1);if(IT[s.e.id].t==='eq')P.inv.push(s.e);else addItem(s.e.id,s.e.q||1);RT.dirty=1;save();refresh();return}
- return _a(a,v)}}
+ return _a(a,v)})}
 NPC.push({n:'สมาคมทหารรับจ้าง',a:'party',x:170,y:730,c:'#3a4a6a',h:'#c8c8d8'},{n:'แผงขายของของฉัน',a:'stall',x:500,y:880,c:'#8a6a2a',h:'#3a2a1a'});
 NJ.party='knight';NJ.stall='merch';
 
@@ -2644,7 +2659,7 @@ function drawMount(){const o=P.mnt&&MOUNTS[P.mnt];if(!o||P.dead)return;loadMon(o
 // food use
 {const _u=useItem;useItem=function(i){const e=P.inv[i],d=e&&IT[e.id];if(d&&d.food&&!P.dead){RT.food={id:e.id,b:d.food.b,t:gt+d.food.dur};calc();dec(i);fx(P.x,P.y,50,d.mc,.6);msg('กิน'+d.n+': '+bonusTxt(d.food.b)+' '+Math.round(d.food.dur/60)+' นาที','#ffd36a');refresh();return}return _u(i)}}
 {const _ig=itGlyph;itGlyph=function(id){const d=IT[id];if(d&&d.fish!=null)return d.fish===-2?['drop',d.mc]:['fish',d.mc];if(d&&d.food)return['heart',d.mc];return _ig(id)}}
-{const _ub=updBots;updBots=function(dt,M){fishTick(dt);_ub(dt,M)}}
+{mw('updBots',function(_ub,dt,M){fishTick(dt);_ub(dt,M)})}
 // windows
 WIN.fish=()=>{const tb=['shop','cook','book'].includes(RT.tab)?RT.tab:'shop',rod=P.rod||0;let h=tabs([['shop','เบ็ด/เหยื่อ'],['cook','ทำอาหาร'],['book','สมุดปลา']],tb);
  if(tb==='shop'){h+=`<p class="sub">จุดตกปลา 🎣 มี 3 จุดในทุกแมพ แตะแล้วเดินไปตกได้เลย · ทักษะตกปลา Lv ${flv()} · ตกได้แล้ว ${P.fcnt||0} ตัว · ปลาแต่ละแมพไม่เหมือนกัน และทุกแมพมี <b style="color:#ffd36a">ปลาในตำนาน</b> 1 ชนิด</p><h4>คันเบ็ด (ตอนนี้: ${RODS[rod].n})</h4>`;
@@ -2661,7 +2676,7 @@ WIN.mount=()=>{const own=P.mounts||[];let h=`<p class="sub">ขี่แล้�
  h+=Object.entries(MOUNTS).map(([k,o])=>{const has=own.includes(k),kc=(P.kc||{})[o.m]||0,req=o.fish?cnt(o.fish)>=1:kc>=o.kc,rq=o.fish?`ต้องมี ${IT[o.fish].n} 1 ตัว (${cnt(o.fish)}/1)`:`ล่า ${MB[o.m]?MB[o.m].n:o.m} ${Math.min(kc,o.kc)}/${o.kc} ตัว`;
   return row(o.n+` <span class="lv">ความเร็ว +${o.s}%</span>`,has?(P.mnt===k?'<b style="color:#7af08a">กำลังขี่</b>':'ฝึกแล้ว'):rq+` · ค่าฝึก ${fmt(o.z)} z`,has?(P.mnt===k?'':`<button data-a="mride" data-v="${k}">ขี่</button>`):`<button data-a="mbuy" data-v="${k}" ${req&&P.z>=o.z?'':'disabled'}>ฝึก</button>`)}).join('');
  return['คอกพาหนะ · '+fmt(P.z)+' z',h]};
-{const _a=act;act=function(a,v){
+{mw('act',function(_a,a,v){
  if(a==='frod'){const i=+v,r=RODS[i];if(!r||i!==(P.rod||0)+1||P.z<r.p||(r.leg&&fLegCnt()<r.leg))return;P.z-=r.p;P.rod=i;ban('ได้ '+r.n+'!');save();refresh();return}
  if(a==='fbait'){const q=+v,z=q*60;if(P.z<z)return msg('Zeny ไม่พอ','#f99');P.z-=z;addItem('f_bait',q);msg('ซื้อเหยื่อ '+q+' ชิ้น');refresh();return}
  if(a==='fbt'){P.fbait=P.fbait===false;refresh();return}
@@ -2669,7 +2684,7 @@ WIN.mount=()=>{const own=P.mounts||[];let h=`<p class="sub">ขี่แล้�
   for(const[k,q]of ing){if(k==='LEG'){const L=Object.values(FLEG).map(x=>x[0]).filter(x=>cnt(x)>0).sort((a,b)=>IT[a].p-IT[b].p);decId(L[0],1)}else decId(k,q)}addItem(id,1);msg('ทำ '+n+' สำเร็จ!','#ffd36a');save();refresh();return}
  if(a==='mbuy'){const o=MOUNTS[v];if(!o||(P.mounts||[]).includes(v))return;const kc=(P.kc||{})[o.m]||0;if(o.fish?cnt(o.fish)<1:kc<o.kc)return;if(P.z<o.z)return msg('Zeny ไม่พอ','#f99');P.z-=o.z;if(o.fish)decId(o.fish,1);(P.mounts=P.mounts||[]).push(v);P.mnt=v;loadMon(o.m);calc();ban('ได้พาหนะ '+o.n+'!');fx(P.x,P.y,70,'#ffd36a',.8);save();refresh();return}
  if(a==='mride'){P.mnt=v||null;if(v)loadMon(MOUNTS[v].m);calc();msg(v?'ขี่'+MOUNTS[v].n:'ลงจากพาหนะแล้ว','#bfe8ff');save();refresh();return}
- return _a(a,v)}}
+ return _a(a,v)})}
 NPC.push({n:'ชาวประมงเฒ่า',a:'fish',x:860,y:850,c:'#2a4a6a',h:'#d8d8d8'},{n:'คอกพาหนะ',a:'mount',x:120,y:880,c:'#6a4a2a',h:'#3a2a1a'});
 NJ.fish='hunter';NJ.mount='knight';
 if(P&&P.mnt)loadMon((MOUNTS[P.mnt]||{}).m);
@@ -2739,10 +2754,10 @@ function arEnd(win,why){const a=RT.ar;if(!a)return;RT.ar=null;if(a.m&&!a.m.dead)
  if(win){const hc=5+r*2;P.hc=(P.hc||0)+hc;P.arS=(P.arS||0)+1;P.arWin=(P.arWin||0)+1;let up='';if(P.arS>=3&&r<AR_RANK.length-1){P.arR=r+1;P.arS=0;up=' · เลื่อนเป็นแรงก์'+AR_RANK[r+1]+'!'}
   dropLoot('zeny',P.x,P.y+20,Math.round(PL()*R(80,120)*(1+r*.2)));ban('ชนะ!'+(up?up.replace(' · ',' '):''));msg('ชนะในอารีน่า! +'+hc+' เหรียญวีรชน'+up+' · ออกทางประตูด้านล่าง','#ffd36a')}
  else{P.arS=Math.max(0,(P.arS||0)-1);ban('แพ้');msg('แพ้ในอารีน่า ('+why+') · ดาวลด 1 · ไม่เสีย EXP','#f99')}save()}
-{const _k=kill;kill=function(m){_k(m);if(m.ar&&RT.ar)arEnd(true)}}
-{const _die=die;die=function(){if(P.map===ARI&&RT.ar){arEnd(false,'ล้ม');P.dead=false;P.hp=Math.round(S.maxhp*.5);RT.pst={};RT.tg=null;enterMap(0,500,620);return}_die();if(P.dead&&P.map===DGI&&RT.dg){RT.dg=null;msg('ดันเจี้ยนล้มเหลว...','#f99')}}}
-{const _em=enterMap;enterMap=function(i,x,y){_em(i,x,y);wxRoll(MAPS[i],true)}}
-{const _ub=updBots;updBots=function(dt,M){wxTick(dt,M);dgTick(dt);arTick();_ub(dt,M)}}
+{mw('kill',function(_k,m){_k(m);if(m.ar&&RT.ar)arEnd(true)})}
+{mw('die',function(_die){if(P.map===ARI&&RT.ar){arEnd(false,'ล้ม');P.dead=false;P.hp=Math.round(S.maxhp*.5);RT.pst={};RT.tg=null;enterMap(0,500,620);return}_die();if(P.dead&&P.map===DGI&&RT.dg){RT.dg=null;msg('ดันเจี้ยนล้มเหลว...','#f99')}})}
+{mw('enterMap',function(_em,i,x,y){_em(i,x,y);wxRoll(MAPS[i],true)})}
+{mw('updBots',function(_ub,dt,M){wxTick(dt,M);dgTick(dt);arTick();_ub(dt,M)})}
 // windows
 WIN.dungeon=()=>{const u=dayUse('dgDay');let h=`<p class="sub">5 ห้อง: ฝูงมอน → ผู้คุม → ห้องกับดัก → มินิบอส → บอส · เวลา 10 นาที · วันละ ${DG_DAY} รอบ (เหลือ ${Math.max(0,DG_DAY-u)}) · ผ่านแต่ละห้องฟื้น 30% · จบได้หีบใหญ่ + เหรียญวีรชน (เคลียร์ครั้งแรก +20)</p>`;
  h+=DGS.map((g,i)=>row(`<span style="color:${g.c}">${g.n}</span> <span class="lv">มอน Lv ~${g.lv}</span>`,`ต้องการ Base Lv ${g.min}+`+((P.dgClr||{})[i]?` · เคลียร์แล้ว ${P.dgClr[i]} ครั้ง`:' · ยังไม่เคยเคลียร์'),`<button data-a="dgs" data-v="${i}" ${PL()>=g.min&&u<DG_DAY?'':'disabled'}>เข้า</button>`)).join('');
@@ -2751,11 +2766,11 @@ WIN.arena=()=>{const r=P.arR||0,u=dayUse('arDay');let h=`<p class="sub">ดว�
  h+=row(`แรงก์: <b style="color:#ffd36a">${AR_RANK[r]}</b>`,`ดาว ${'★'.repeat(P.arS||0)}${'☆'.repeat(3-(P.arS||0))} · ชนะทั้งหมด ${P.arWin||0} ครั้ง · รางวัลต่อครั้ง ${5+r*2} เหรียญ`,`<button data-a="ars" ${u<AR_DAY&&PL()>=10?'':'disabled'}>ท้าดวล</button>`);
  h+='<h4>ลำดับแรงก์</h4><p class="sub">'+AR_RANK.map((n,i)=>i===r?`<b style="color:#ffd36a">${n}</b>`:n).join(' → ')+'</p>';
  return['อารีน่าวีรชน',h+hcShop()]};
-{const _a=act;act=function(a,v){
+{mw('act',function(_a,a,v){
  if(a==='dgs'){dgStart(+v);return}
  if(a==='ars'){arStart();return}
  if(a==='hcb'){const[id,q,c,n]=HCS[+v];if((P.hc||0)<c)return;P.hc-=c;if(id==='CHEST'){hideWin(true);chest(P.x,P.y+40,PL(),2)}else{addItem(id,q);refresh()}msg('แลก '+n+' แล้ว','#ffd36a');save();return}
- return _a(a,v)}}
+ return _a(a,v)})}
 NPC.push({n:'ประตูดันเจี้ยน',a:'dungeon',x:850,y:400,c:'#4a2a2a',h:'#2a1a1a'},{n:'อารีน่าวีรชน',a:'arena',x:150,y:330,c:'#6a5a2a',h:'#c8a050'});NJ.dungeon='assassin';NJ.arena='sword';
 TITLES.push({id:'t_dg',n:'ผู้พิชิตดันเจี้ยน',d:'เคลียร์ดันเจี้ยนครบทั้ง 4 แห่ง',c:()=>DGS.every((g,i)=>(P.dgClr||{})[i]),b:{str:3,int:3,hpPct:6}},{id:'t_ar',n:'เทพสงครามแห่งอารีน่า',d:'ขึ้นแรงก์ตำนานในอารีน่า',c:()=>(P.arR||0)>=8,b:{atkPct:5,matkPct:5,crit:3}});
 
@@ -2830,8 +2845,8 @@ function drawEmp(x,y,f){const b=Math.sin(gt*2)*3;cx.globalAlpha=.3;el(x,y,30,10,
  cx.globalAlpha=.25+Math.sin(gt*3)*.1;cx.fillStyle='#ffe08a';cx.beginPath();cx.arc(x,y-42+b,30,0,7);cx.fill();cx.globalAlpha=1;if(f<1){cx.fillStyle='#000';cx.fillRect(x-24,y+8,48,5);cx.fillStyle='#ffd36a';cx.fillRect(x-23,y+9,46*Math.max(0,f),3)}}
 {const _dn=drawNode;drawNode=function(n){if(n.k!=='EMP')return _dn(n);const s=RT.cs;drawEmp(n.x,n.y,s?s.hp/s.mhp:1);if(s)ptxt(n.x,n.y+26,'เอ็มพีเรียมของคุณ '+Math.ceil(s.hp)+'%','#ffd36a','600 11px Kanit,sans-serif')}}
 {const _gt=gatherTick;gatherTick=function(dt,M){if(RT.gn&&RT.gn.k==='EMP')RT.gn=null;return _gt.apply(this,arguments)}}
-{const _ub=updBots;updBots=function(dt,M){hsTick();csTick(dt);_ub(dt,M)}}
-{const _die=die;die=function(){_die();if(P.dead&&RT.cs){const s=RT.cs;RT.cs=null;RT.mobs.forEach(m=>{if(m.csm&&!m.dead){m.dead=true;m.gone=1}});if(s.mode==='def'){const st=(P.cs||{})[s.k];if(st){st.own=false;st.threat=false;calc()}msg('คุณล้ม ปราสาทถูกยึดคืน','#f99')}else msg('บุกปราสาทล้มเหลว','#f99')}}}
+{mw('updBots',function(_ub,dt,M){hsTick();csTick(dt);_ub(dt,M)})}
+{mw('die',function(_die){_die();if(P.dead&&RT.cs){const s=RT.cs;RT.cs=null;RT.mobs.forEach(m=>{if(m.csm&&!m.dead){m.dead=true;m.gone=1}});if(s.mode==='def'){const st=(P.cs||{})[s.k];if(st){st.own=false;st.threat=false;calc()}msg('คุณล้ม ปราสาทถูกยึดคืน','#f99')}else msg('บุกปราสาทล้มเหลว','#f99')}})}
 // windows
 WIN.house=()=>{const H=P.house;if(!H)return['นายหน้าบ้าน',`<p class="sub">ซื้อบ้านของตัวเอง แต่งด้วยเฟอร์นิเจอร์ที่ให้สเตตัสถาวร · นอนพักรับบัฟ EXP · ปลูกสมุนไพรไว้ทำยาเอง (โตแม้ปิดเกม)</p>`+row(HLV[0].n,`วางเฟอร์นิเจอร์ได้ ${HLV[0].f} ชิ้น · แปลงผัก ${HLV[0].g} แปลง`,`<button data-a="hsbuy" ${P.z>=HLV[0].p?'':'disabled'}>ซื้อ<br>${fmt(HLV[0].p)} z</button>`)];
  const L=HLV[H.lv],tb=['room','craft','garden'].includes(RT.tab)?RT.tab:'room';let h=tabs([['room','ห้อง ('+H.f.length+'/'+L.f+')'],['craft','ช่างไม้'],['garden','แปลงสมุนไพร']],tb);
@@ -2854,7 +2869,7 @@ WIN.siege=()=>{csDaily();const u=dayUse('csDay2');let h=`<p class="sub">บุ�
   if(own&&s.threat)btn=`<button data-a="csdef" data-v="${k}">ป้องกัน!</button>`;else if(own)btn=`<button data-a="cscol" data-v="${k}" ${s.col===dToday()?'disabled':''}>${s.col===dToday()?'เก็บแล้ว':'เก็บรายได้'}</button>`;else btn=`<button data-a="csatk" data-v="${k}" ${PL()>=c.lv-15&&u<CS_DAY?'':'disabled'}>บุก</button>`;
   return row(`<span style="color:${c.c}">${c.n}</span> <span class="lv">Lv ${c.lv}</span>`,(own?(s.threat?'<b style="color:#ff9a6a">⚔ กำลังถูกท้าทาย! ป้องกันภายในวันนี้</b>':'<b style="color:#7af08a">คุณคือลอร์ด</b> · รายได้ '+fmt(c.lv*500)+' z/วัน'):'ครอบครองโดย '+c.g)+` · แนะนำ Lv ${c.lv}+ (เข้าได้ที่ ${c.lv-15})`,btn)}).join('');
  return['กองบัญชาการสงคราม',h]};
-{const _a=act;act=function(a,v){
+{mw('act',function(_a,a,v){
  if(a==='hsbuy'){if(P.house||P.z<HLV[0].p)return;P.z-=HLV[0].p;P.house={lv:0,f:[],g:[]};P.furn=[];ban('ได้บ้านหลังแรก!');save();refresh();return}
  if(a==='hsup'){const n=HLV[P.house.lv+1];if(!n||P.z<n.p)return;P.z-=n.p;P.house.lv++;ban('ขยายเป็น '+n.n+'!');save();refresh();return}
  if(a==='hscr'){const[id,n,mat,z]=FURN[+v];if(P.house.f.includes(id)||(P.furn||[]).includes(id))return;if(!Object.entries(mat).every(([k,q])=>k==='HC'?(P.hc||0)>=q:k==='CASTLE'?csAny():cnt(k)>=q)||P.z<z)return;
@@ -2867,7 +2882,7 @@ WIN.siege=()=>{csDaily();const u=dayUse('csDay2');let h=`<p class="sub">บุ�
  if(a==='csatk'){csStart(+v,'atk');return}
  if(a==='csdef'){csStart(+v,'def');return}
  if(a==='cscol'){csCollect(+v);return}
- return _a(a,v)}}
+ return _a(a,v)})}
 NPC.push({n:'นายหน้าบ้าน',a:'house',x:700,y:900,c:'#5a4a3a',h:'#8a6a4a'},{n:'กองบัญชาการสงคราม',a:'siege',x:600,y:300,c:'#6a2a2a',h:'#c8c8c8'});NJ.house='merch';NJ.siege='knight';
 TITLES.push({id:'t_lord',n:'ลอร์ดแห่งปราสาท',d:'ครอบครองปราสาทได้ 1 แห่ง',c:()=>csAny(),b:{hpPct:4,def:5}},{id:'t_home',n:'นักแต่งบ้าน',d:'ความสบายในบ้านถึง 80',c:()=>hComfort()>=80,b:{vit:3,spPct:5}});
 
@@ -2897,10 +2912,10 @@ it('evost',{n:'ศิลาวิวัฒน์',t:'etc',p:40000,mc:'#ffd36a'})
   {t:'ผู้พิทักษ์ผลึก',d:'รอยแยกปิดลงแล้ว ชื่อของเจ้าถูกจารึกไว้ในหอวีรชน แต่ผลึกยังคงเรียกหาผู้พิทักษ์ จงฝึกฝนต่อไป ล่าบอสโลก ครองปราสาท และไต่หอคอยให้สูงที่สุด'})}
 {const _r=sReady;sReady=function(){const c=STORY[P.story];if(c&&c.g){const g=c.g;if(g.k==='dg')return Object.values(P.dgClr||{}).reduce((a,b)=>a+b,0)>=g.n;if(g.k==='ar')return(P.arR||0)>=g.n;if(g.k==='wb')return(P.wbk||0)>=g.n;if(g.k==='cs')return csAny()}return _r()}}
 {const _g=sgoal;sgoal=function(c){const g=c.g;if(g.k==='dg')return'เคลียร์ดันเจี้ยนใดก็ได้ 1 ครั้ง';if(g.k==='ar')return'ขึ้นแรงก์ '+AR_RANK[g.n]+' ในอารีน่า (ตอนนี้ '+AR_RANK[P.arR||0]+')';if(g.k==='wb')return'ร่วมล้มบอสโลก 1 ตัว (อีเวนต์โลก)';if(g.k==='cs')return'ยึดปราสาท 1 แห่ง';return _g(c)}}
-{const _a=act;act=function(a,v){
+{mw('act',function(_a,a,v){
  if(a==='pevo'){const q=pet();if(!q||q.ev||q.lv<50||!q.aw||cnt('evost')<1||P.z<100000)return;decId('evost',1);P.z-=100000;q.ev=1;calc();RT.pet=null;fx(P.x,P.y,120,'#ffd36a',1.2);ban(MB[q.id].n+' วิวัฒนาการ!');save();refresh();return}
  if(a==='ptsw'){if(P.sworn||P.z<200000||ptBond(v)<10)return;P.z-=200000;P.sworn=v;fx(P.x,P.y,100,'#ffb0d0',1);ban('สาบานเป็นคู่หูกับ '+v+'!');msg(v+': ต่อจากนี้ ข้าจะอยู่ข้างเจ้าเสมอ','#ffc8e0');if(!(P.party||[]).some(p=>p.n===v)&&(P.party||[]).length<PT_MAX){const r=ROSTER.find(x=>x.n===v);const pm={n:v,role:r.role,left:PT_DUR};(P.party=P.party||[]).push(pm);RT.bots.push(ptMk(pm))}save();refresh();return}
- return _a(a,v)}}
+ return _a(a,v)})}
 TITLES.push({id:'t_wb',n:'ผู้ล้มภัยพิบัติ',d:'ล้มบอสโลกได้ 5 ตัว',c:()=>(P.wbk||0)>=5,b:{atkPct:3,matkPct:3,hpPct:3}},{id:'t_guard',n:'ผู้พิทักษ์ผลึก',d:'จบเนื้อเรื่องภาค 2',c:()=>P.story>=STORY.length-1,b:{str:3,agi:3,vit:3,int:3,dex:3,luk:3}});
 
 // ===== ทวีปสนธยา: items + monsters (must exist before save load) =====
@@ -3027,7 +3042,7 @@ const jIdx=()=>Math.min(P.jr||0,JR.length),jCur=()=>JR[jIdx()];
 const rnNeed=()=>Math.floor((10+8*98**2.4)*2*(1+(P.rn||0)*.1));
 {const _gaL=gaLookP;gaLookP=function(){const o=_gaL();if(P.wear&&P.wear.cape!==undefined)o.g=P.wear.cape&&GA_GAR[P.wear.cape]?P.wear.cape:null;return o}}
 {const _gn=gain;gain=function(ex,jx){if(P.blv>=MAXLV&&ex>0){P.rnx=(P.rnx||0)+ex;let up=0;while(P.rnx>=rnNeed()){P.rnx-=rnNeed();P.rn=(P.rn||0)+1;up=1;P.stp+=STPL;addItem(['sc2','sc3','ore','ore2','bbranch','wpot'][RI(0,5)],P.rn%5?1:3);if(P.rn%5===0)P.z+=P.rn*2000}if(up){lvup('RENOWN ★ '+P.rn+' · พลังทั้งหมด +'+Math.min(50,P.rn)+'%');calc()}}return _gn(ex,jx)}}
-{const _c=calc;calc=function(){_c();const r=Math.min(50,P.rn||0);if(r&&S){const f=1+r/100;S.atk=Math.floor(S.atk*f);S.matk=Math.floor(S.matk*f);S.maxhp=Math.floor(S.maxhp*f)}}}
+{mw('calc',function(_c){_c();const r=Math.min(50,P.rn||0);if(r&&S){const f=1+r/100;S.atk=Math.floor(S.atk*f);S.matk=Math.floor(S.matk*f);S.maxhp=Math.floor(S.maxhp*f)}})}
 {const _ng=nextGoal;nextGoal=function(){const r=_ng(),j=jCur();if(!j)return r;const pri=r&&['st','sk','npc:job'].includes(r[2]);if(j.c()&&!pri)return['★ เส้นทางนักผจญภัย: รับรางวัล "'+j.t+'"','win','journey'];if(!r||!r[0]||r[2]==='daily'||r[0].startsWith('ออกล่ามอนทองคำ')){const p=j.p();return['เส้นทาง '+(jIdx()+1)+'/'+JR.length+': '+j.d+' ('+fmt(p[0])+'/'+fmt(p[1])+')','win','journey']}return r}}
 const jRw=r=>[r.z?fmt(r.z)+' z':'',...(r.it||[]).map(([id,q])=>IT[id].n+' ×'+q),r.cape?'<b style="color:#ffd36a">'+JCAPE[r.cape]+'</b>':''].filter(Boolean).join(' · ');
 WIN.journey=()=>{const i=jIdx(),done=i>=JR.length;let h=`<p class="sub">เป้าใหญ่ตลอดทางถึง Lv 99 · ทุก 5 ขั้นได้ผ้าคลุมพิเศษ · หลังจบมี Renown ไม่สิ้นสุด</p><div style="height:8px;background:#2a2420;border-radius:4px;margin:6px 0 10px"><div style="height:8px;width:${Math.round(i/JR.length*100)}%;background:#ffd36a;border-radius:4px"></div></div>`;
@@ -3036,8 +3051,8 @@ WIN.journey=()=>{const i=jIdx(),done=i>=JR.length;let h=`<p class="sub">เป�
  else h+=`<div class="item" style="border:1px solid #ffd36a"><div><b>เดินครบเส้นทางแล้ว · RENOWN ★ ${P.rn||0}</b><small>หลัง Lv 150 EXP จะสะสมเป็นเลเวล Renown ไม่มีรีเซ็ต · ทุกเลเวลพลังโจมตี/เวท/HP +1% (สูงสุด +50%) และได้ของหายาก ทุก 5 เลเวลได้เงินก้อน</small><small>ความคืบหน้า ${fmt(P.rnx||0)}/${fmt(rnNeed())} EXP</small></div></div>`;
  const cs=(P.capes||[]);h+='<h4>ตู้ผ้าคลุม</h4>'+row('ตามชุดที่สวม','ใช้ผ้าคลุมจากช่องผ้าคลุมจริง',`<button data-a="jcape" data-v="">${P.wear&&P.wear.cape!==undefined?'เลือก':'ใช้อยู่'}</button>`)+row('ไม่ใส่ผ้าคลุม','ซ่อนผ้าคลุม',`<button data-a="jcape" data-v="none">${P.wear&&P.wear.cape===null?'ใช้อยู่':'เลือก'}</button>`)+cs.map(c=>row(JCAPE[c],'รางวัลเส้นทางนักผจญภัย',`<button data-a="jcape" data-v="${c}">${P.wear&&P.wear.cape===c?'ใช้อยู่':'สวม'}</button>`)).join('');
  return['เส้นทางนักผจญภัย',h]};
-{const _a=act;act=function(a,v){if(a==='jclaim'){const j=jCur();if(!j||!j.c())return;const r=j.r;P.z+=r.z||0;(r.it||[]).forEach(([id,q])=>addItem(id,q));if(r.cape){P.capes=P.capes||[];if(!P.capes.includes(r.cape))P.capes.push(r.cape);P.wear=P.wear||{};P.wear.cape=r.cape}P.jr=jIdx()+1;RT.gl=null;ban('เส้นทาง ขั้น '+P.jr+': '+j.t);msg('ได้รับ '+jRw(r).replace(/<[^>]+>/g,''),'#ffd36a');if(typeof save==='function')save();refresh();return}
- if(a==='jcape'){P.wear=P.wear||{};if(v==='')delete P.wear.cape;else P.wear.cape=v==='none'?null:v;RT.gl=null;refresh();return}return _a(a,v)}}
+{mw('act',function(_a,a,v){if(a==='jclaim'){const j=jCur();if(!j||!j.c())return;const r=j.r;P.z+=r.z||0;(r.it||[]).forEach(([id,q])=>addItem(id,q));if(r.cape){P.capes=P.capes||[];if(!P.capes.includes(r.cape))P.capes.push(r.cape);P.wear=P.wear||{};P.wear.cape=r.cape}P.jr=jIdx()+1;RT.gl=null;ban('เส้นทาง ขั้น '+P.jr+': '+j.t);msg('ได้รับ '+jRw(r).replace(/<[^>]+>/g,''),'#ffd36a');if(typeof save==='function')save();refresh();return}
+ if(a==='jcape'){P.wear=P.wear||{};if(v==='')delete P.wear.cape;else P.wear.cape=v==='none'?null:v;RT.gl=null;refresh();return}return _a(a,v)})}
 
 // ===== equipment screen: hero preview + slots around + stat grid + icon bag =====
 (function(){const st=document.createElement('style');st.textContent=`
@@ -3106,7 +3121,7 @@ function eqPreview(){const c=document.getElementById('eqpv');if(!c||RT.win!=='in
  h+=L.length?`<div class="igr">${L.map(([e,i,n])=>{const d=IT[e.id],on=RT.isel&&RT.isel.i===i;return`<button class="itl ${on?'on':''} ${d.t==='eq'&&!canEq(d)?'no':''}" data-a="isel" data-v="${i}" style="border:2px solid ${on?'#ffd36a':rar(e)+'88'};background:radial-gradient(circle at 50% 38%,${rar(e)}33,#0e0d12 72%)"><img src="${icIsrc(e.id)}">${d.t==='eq'?(e.q?`<span class="q" style="color:${QC[e.q]}">${'★'.repeat(e.q)}</span>`:''):(e.q>1?`<span class="q">${e.q}</span>`:'')}${e.r?`<span class="rf">+${e.r}</span>`:''}${d.t==='eq'&&eqBetter(e)?'<span class="up">▲</span>':''}${n>1?`<span class="nst">×${n}</span>`:''}</button>`}).join('')}</div>`:'<p class="empty">ว่าง</p>';
  setTimeout(()=>{if(!RT._pvRun){RT._pvRun=1;requestAnimationFrame(eqPreview)}},0);
  return['คลังอุปกรณ์',h]}}
-{const _a=act;act=function(a,v){if(a==='isel'){RT.isel=v==='x'?null:(RT.isel&&RT.isel.i===+v?null:{i:+v});refresh();return}if(a==='eslot'){RT.isel=RT.isel&&RT.isel.s===v?null:{s:v};refresh();return}if(a==='ocape'){openWin('journey');return}if(a==='tab')RT.isel=null;const r=_a(a,v);if(a==='eq'||a==='uneq'||a==='use'||a==='card'){RT.isel=null;if(RT.win==='inv')refresh()}return r}}
+{mw('act',function(_a,a,v){if(a==='isel'){RT.isel=v==='x'?null:(RT.isel&&RT.isel.i===+v?null:{i:+v});refresh();return}if(a==='eslot'){RT.isel=RT.isel&&RT.isel.s===v?null:{s:v};refresh();return}if(a==='ocape'){openWin('journey');return}if(a==='tab')RT.isel=null;const r=_a(a,v);if(a==='eq'||a==='uneq'||a==='use'||a==='card'){RT.isel=null;if(RT.win==='inv')refresh()}return r})}
 
 setTimeout(()=>{const ids=Object.keys(IT).filter(k=>IC3[k]===undefined),inv=new Set((P.inv||[]).map(e=>e.id).concat(Object.values(P.eq||{}).filter(Boolean).map(e=>e.id)));ids.sort((a,b)=>(inv.has(b)?1:0)-(inv.has(a)?1:0));let i=0;(function step(){if(i>=ids.length)return;const t=performance.now();while(i<ids.length&&performance.now()-t<8)artIcon3(ids[i++]);setTimeout(step,60)})()},1500);
 // ===== VFX 2: particles + bigger element impacts, crescent slashes, elegant holy, lightning, ice shards, explosions =====
@@ -3243,19 +3258,19 @@ function lookGA(){const w=P.wear||{};if(w.showGear)return gaLookP();const c=w.ca
  let x=`<h4>ผ้าคลุม</h4><p class="sub">ได้จากเส้นทางนักผจญภัย · ใส่ได้กับทุกร่าง</p>`+row('ไม่ใส่ผ้าคลุม','',`<button class="${!w.cape?'on':''}" data-a="jcape" data-v="none">${!w.cape?'ใช้อยู่':'เลือก'}</button>`)+(cs.length?cs.map(c=>row(`<img class="ic" src="${icIsrc('mant')}">`+JCAPE[c],'',`<button class="${w.cape===c?'on':''}" data-a="jcape" data-v="${c}">${w.cape===c?'ใช้อยู่':'ใส่'}</button>`)).join(''):'<p class="empty">ยังไม่มี · ทำเส้นทางนักผจญภัยครบทุก 5 ขั้นได้ 1 ผืน</p>');
  x+=`<h4>การแสดงผล</h4>`+row('โชว์อุปกรณ์บนตัว','อาวุธสะพายหลัง เกราะไหล่ และลุคจากของบอส (ปิด = หน้าตาตามสกินอย่างเดียว)',`<button class="${w.showGear?'on':''}" data-a="showgear">${w.showGear?'เปิดอยู่':'ปิดอยู่'}</button>`);
  return['ตู้เสื้อผ้า · สกิน',h+x]}}
-{const _a=act;act=function(a,v){if(a==='showgear'){P.wear=P.wear||{};P.wear.showGear=!P.wear.showGear;RT.gl=null;refresh();return}if(a==='jcape'&&v==='none'){P.wear=P.wear||{};P.wear.cape=null;RT.gl=null;refresh();return}if(a==='ocape'){openWin('skin');return}return _a(a,v)}}
+{mw('act',function(_a,a,v){if(a==='showgear'){P.wear=P.wear||{};P.wear.showGear=!P.wear.showGear;RT.gl=null;refresh();return}if(a==='jcape'&&v==='none'){P.wear=P.wear||{};P.wear.cape=null;RT.gl=null;refresh();return}if(a==='ocape'){openWin('skin');return}return _a(a,v)})}
 // ===== adaptive difficulty: normal monsters tune to the player's real power (early never harder than base, late keeps up with gear stacking) =====
 function dzT(){const L=PL();return{ttk:L<15?2.2:L<30?3:L<60?3.8:4.5,dmg:L<15?.04:L<30?.06:.08}}
 function dzGet(){return P.dz||(P.dz={hp:1,atk:1,ttk:0,dmg:0})}
-{const _n=newMob;newMob=function(id){const m=_n(id);const d=m.d;if(!d.boss&&!d.mini&&!m.tw){const z=dzGet();m.hp=m.mhp=Math.max(1,Math.round(m.mhp*z.hp));m.atk=Math.max(1,Math.round(m.atk*z.atk));m.exp=Math.round(m.exp*Math.min(1.8,Math.max(1,Math.sqrt(z.hp*z.atk))))}return m}}
-{const _h=hurt;hurt=function(m,...a){const h0=m&&!m.dead?m.hp:0;const r=_h(m,...a);if(m&&!m.d.boss&&!m.d.mini){const dd=Math.max(0,h0-Math.max(0,m.hp));if(dd>0){RT.dOut=(RT.dOut||0)+dd;RT.lastHit=gt}}return r}}
+{mw('newMob',function(_n,id){const m=_n(id);const d=m.d;if(!d.boss&&!d.mini&&!m.tw){const z=dzGet();m.hp=m.mhp=Math.max(1,Math.round(m.mhp*z.hp));m.atk=Math.max(1,Math.round(m.atk*z.atk));m.exp=Math.round(m.exp*Math.min(1.8,Math.max(1,Math.sqrt(z.hp*z.atk))))}return m})}
+{mw('hurt',function(_h,m,...a){const h0=m&&!m.dead?m.hp:0;const r=_h(m,...a);if(m&&!m.d.boss&&!m.d.mini){const dd=Math.max(0,h0-Math.max(0,m.hp));if(dd>0){RT.dOut=(RT.dOut||0)+dd;RT.lastHit=gt}}return r})}
 {const _u=update;update=function(dt){const h0=P.hp,mh=S&&S.maxhp;const r=_u(dt);if(!P.dead&&mh){if(P.hp<h0){RT.dIn=(RT.dIn||0)+(h0-P.hp)/mh;RT.lastHurt=gt}if(gt-(RT.lastHit||-9)<1.2||gt-(RT.lastHurt||-9)<1.2)RT.cT=(RT.cT||0)+dt}return r}}
-{const _k=kill;kill=function(m){const r=_k(m);try{const d=m.d;if(!d.boss&&!d.mini&&!m.tw&&!M_town()){const z=dzGet(),T=dzT(),ct=RT.cT||0;RT.kc2=(RT.kc2||0)+1;
+{mw('kill',function(_k,m){const r=_k(m);try{const d=m.d;if(!d.boss&&!d.mini&&!m.tw&&!M_town()){const z=dzGet(),T=dzT(),ct=RT.cT||0;RT.kc2=(RT.kc2||0)+1;
  if(ct>=4&&RT.kc2>=3){const dps=(RT.dOut||0)/ct,lv=PL(),base=(20+2*lv**1.75)*.75*mobHG(lv)*z.hp,ttk=base/Math.max(1,dps),dmg=(RT.dIn||0)/RT.kc2;RT.dOut=RT.dIn=RT.cT=0;RT.kc2=0;
   z.ttk=z.ttk?z.ttk*.7+ttk*.3:ttk;z.dmg=z.dmg?z.dmg*.7+dmg*.3:dmg;z.n=(z.n||0)+1;
   const st=x=>Math.max(.92,Math.min(1.08,x));z.hp*=st(Math.pow(T.ttk/z.ttk,.35));z.atk*=st(Math.pow(T.dmg/Math.max(.004,z.dmg),.3));
-  const early=PL()<15,mid=PL()<30;z.hp=Math.max(.5,Math.min(early?1:mid?1.6:5,z.hp));z.atk=Math.max(.45,Math.min(early?1:mid?1.4:3.5,z.atk))}}}catch(e){}return r}}
-{const _d=die;die=function(...a){const z=dzGet();z.atk=Math.max(.45,z.atk*.85);z.hp=Math.max(.5,z.hp*.93);RT.dOut=RT.dIn=RT.cT=0;RT.kc2=0;return _d(...a)}}
+  const early=PL()<15,mid=PL()<30;z.hp=Math.max(.5,Math.min(early?1:mid?1.6:5,z.hp));z.atk=Math.max(.45,Math.min(early?1:mid?1.4:3.5,z.atk))}}}catch(e){}return r})}
+{mw('die',function(_d,...a){const z=dzGet();z.atk=Math.max(.45,z.atk*.85);z.hp=Math.max(.5,z.hp*.93);RT.dOut=RT.dIn=RT.cT=0;RT.kc2=0;return _d(...a)})}
 function M_town(){const M=MAPS[P.map];return !M||M.town}
 function dzLabel(){const z=dzGet(),v=Math.sqrt(z.hp*z.atk);return v<.75?'ผ่อนให้':v<1.15?'ปกติ':v<1.8?'ท้าทาย':v<2.6?'โหด':'นรก'}
 if(!P.stv4&&P.name){const T=(JOBS[P.job]||{}).t||0,L=Math.max(1,P.blv),t=(T===0?1+L:T===1?10+L:54+L)+(P.rn||0);for(const k in P.st)P.st[k]=1;P.stp=t;P.stv4=1;P.stv3=1;setTimeout(()=>{msg('ระบบแต้มใหม่: เลเวลละ 1 แต้ม · เปลี่ยนอาชีพแล้ว Base Lv กลับเป็น 1 (พลังคงเดิม) · คืนแต้มให้ลงใหม่ '+t+' แต้ม','#ffd36a');try{calc()}catch(e){}},1500)}
@@ -3283,10 +3298,10 @@ function genItem(il,rar,fam,boss){fam=fam||gFam();il=Math.max(1,Math.min(99,il|0
  d.base=gBase(s,wt,il);d.p=Math.round((40+il*il*1.5)*(1+rar*.9));d.id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  (P.gdef||(P.gdef={}))[d.id]=d;IT[d.id]=d;P.gfound=(P.gfound||0)+1;return d.id}
 function gRoll(src){const t=src==='boss'?[0,0,5,45,40,10]:src==='mini'?[0,10,40,35,13,2]:src==='elite'?[10,40,35,12,2.6,.4]:[55,32,10,2.6,.37,.03];let r=Math.random()*t.reduce((a,b)=>a+b,0);for(let i=0;i<t.length;i++){r-=t[i];if(r<=0)return i}return 0}
-{const _k=kill;kill=function(m){const r=_k(m);try{const d=m.d,src=d.boss?'boss':d.mini?'mini':m.elite?'elite':'norm',ch={boss:1,mini:.6,elite:.1,norm:.004}[src];const n=src==='boss'?2:1;for(let i=0;i<n;i++)if(Math.random()<ch){const fam=Math.random()<.85?gFam():['sword','mage','archer','acol','thief','merch'][RI(0,5)],rar=gRoll(src),id=genItem(m.lv+RI(-2,3),rar,fam,src==='boss'||src==='mini'?d.n:null);dropLoot(id,m.x+R(-20,20),m.y+R(-10,10),1);if(rar>=3)fx(m.x,m.y,50,GRC[rar],.8)}}catch(e){}return r}}
+{mw('kill',function(_k,m){const r=_k(m);try{const d=m.d,src=d.boss?'boss':d.mini?'mini':m.elite?'elite':'norm',ch={boss:1,mini:.6,elite:.1,norm:.004}[src];const n=src==='boss'?2:1;for(let i=0;i<n;i++)if(Math.random()<ch){const fam=Math.random()<.85?gFam():['sword','mage','archer','acol','thief','merch'][RI(0,5)],rar=gRoll(src),id=genItem(m.lv+RI(-2,3),rar,fam,src==='boss'||src==='mini'?d.n:null);dropLoot(id,m.x+R(-20,20),m.y+R(-10,10),1);if(rar>=3)fx(m.x,m.y,50,GRC[rar],.8)}}catch(e){}return r})}
 {const _rb=rollBx;rollBx=function(e,b){const d=IT[e.id];if(d&&d.gen)return e;return _rb(e,b)}}
 {const _sv=save;save=function(){try{if(P&&P.gdef&&Object.keys(P.gdef).length>60){const ref=JSON.stringify(Object.assign({},P,{gdef:null}));for(const k in P.gdef)if(!ref.includes(k))delete P.gdef[k]}}catch(e){}return _sv()}}
-{const _ei=eqInfo;eqInfo=function(d){const s=_ei(d);return d&&d.gen?`<b style="color:${GRC[d.gr]}">${GRN[d.gr]}${d.x?' · ของบอส':''}</b> · iLv ${d.il} · ${d.u?`★ ไอเทมเฉพาะ · สะสม ${(P.ufound||[]).length}/100 · ดรอปยากจากมินิบอส Lv ~${d.il}`:`ค้นพบแล้ว ${P.gfound||0} ชิ้น`}<br>`+s:s}}
+{mw('eqInfo',function(_ei,d){const s=_ei(d);return d&&d.gen?`<b style="color:${GRC[d.gr]}">${GRN[d.gr]}${d.x?' · ของบอส':''}</b> · iLv ${d.il} · ${d.u?`★ ไอเทมเฉพาะ · สะสม ${(P.ufound||[]).length}/100 · ดรอปยากจากมินิบอส Lv ~${d.il}`:`ค้นพบแล้ว ${P.gfound||0} ชิ้น`}<br>`+s:s})}
 // ===== 100 unique items: fixed names/stats (seeded), drop rarely from mini-bosses =====
 const UEP=['อัสนีบาต','จันทราเลือด','ราตรีกาล','ทิวาสุริยะ','พญานาค','ครุฑเหิน','หิมพานต์','กาฬปักษ์','ไฟบรรลัยกัลป์','ธารน้ำแข็ง','วายุภักษ์','ปฐพีธร','เงาอสูร','ดาวหาง','สุริยคราส','มัจฉานุ','ราหูอมจันทร์','ทศกัณฐ์','หนุมาน','สิงห์ทอง','กินรี','อสุรกาย','ม่านหมอก','วิญญาณบรรพชน','ดวงตาที่สาม','เทพพิทักษ์','พฤกษาโบราณ','ศิลาฤกษ์','ลมหายใจมังกร','ปีกอัคคี','เพลิงนิรันดร์','ใต้บาดาล','มหาสมุทร','ผีเสื้อสมุทร','นกการเวก','คชสาร','พยัคฆ์ขาว','เขี้ยวหมาป่า','กรงเล็บนิล','อัญมณีน้ำค้าง','มงกุฎร่วง','ขุนพลไร้นาม','นักบวชลืมชื่อ','จอมโจรเงา','พรานพเนจร','ปราชญ์ตาบอด','พ่อค้าทองคำ','ดาบในตำนาน','ผู้ล่าดวงดาว','สายฟ้าฟาด','คลื่นยักษ์','รากแห่งโลก','ฝันร้าย','รุ่งอรุณ','ประตูนรก','สวรรค์ชั้นเจ็ด','สะพานรุ้ง','กระจกเงา','นาฬิกาทราย','ใบไม้ร่วง'];
 const UFX={sword:['dbl','ls','red','boss'],mage:['matkPct','spr','over','disc'],archer:['falc','crit','boss','hit'],acol:['red','hpr','spPct','mdef'],thief:['dbl','pois','crit','drop'],merch:['over','drop','boss','hpPct'],novice:['expb','drop','spd','hpr']};
@@ -3309,7 +3324,7 @@ function uTint(c,hue,gr){const g=c.getContext('2d'),im=g.getImageData(0,0,c.widt
  g.putImageData(im,0,0);const c2=document.createElement('canvas');c2.width=c.width;c2.height=c.height;const g2=c2.getContext('2d');g2.shadowColor=GRC[gr];g2.shadowBlur=c.width*.1;g2.drawImage(c,0,0);g2.shadowBlur=0;g2.drawImage(c,0,0);return c2.toDataURL()}
 function uIcon(id){if(UIC[id])return UIC[id];const d=IT[id],src=artIcon3(d.base);if(!src)return null;if(UIC[id]===undefined){UIC[id]=0;const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);UIC[id]=uTint(c,d.hue,d.gr)}catch(e){UIC[id]=src}};im.src=src}return src}
 setTimeout(()=>{let i=0;const st=()=>{for(let n=0;n<4&&i<UNIQ.length;n++)uIcon(UNIQ[i++]);if(i<UNIQ.length)setTimeout(st,60)};st()},2500);
-{const _k=kill;kill=function(m){const r=_k(m);try{const d=m.d;if(d.mini||d.boss){const ch=d.boss?.08:.03;if(Math.random()<ch){const L=m.lv,pool=UNIQ.filter(u=>Math.abs(IT[u].il-L)<=10);const pl=pool.length?pool:UNIQ.slice().sort((a,b)=>Math.abs(IT[a].il-L)-Math.abs(IT[b].il-L)).slice(0,4);const own=pl.filter(u=>IT[u].fam===gFam()||IT[u].fam==='novice'),id=(own.length&&Math.random()<.7?own:pl)[RI(0,(own.length&&Math.random()<.7?own:pl).length-1)];dropLoot(id,m.x,m.y,1);fx(m.x,m.y,90,GRC[IT[id].gr],1);ban('★ ไอเทมเฉพาะ: '+IT[id].n+'!');P.ufound=P.ufound||[];if(!P.ufound.includes(id))P.ufound.push(id)}}}catch(e){}return r}}
+{mw('kill',function(_k,m){const r=_k(m);try{const d=m.d;if(d.mini||d.boss){const ch=d.boss?.08:.03;if(Math.random()<ch){const L=m.lv,pool=UNIQ.filter(u=>Math.abs(IT[u].il-L)<=10);const pl=pool.length?pool:UNIQ.slice().sort((a,b)=>Math.abs(IT[a].il-L)-Math.abs(IT[b].il-L)).slice(0,4);const own=pl.filter(u=>IT[u].fam===gFam()||IT[u].fam==='novice'),id=(own.length&&Math.random()<.7?own:pl)[RI(0,(own.length&&Math.random()<.7?own:pl).length-1)];dropLoot(id,m.x,m.y,1);fx(m.x,m.y,90,GRC[IT[id].gr],1);ban('★ ไอเทมเฉพาะ: '+IT[id].n+'!');P.ufound=P.ufound||[];if(!P.ufound.includes(id))P.ufound.push(id)}}}catch(e){}return r})}
 // ===== PK: open-world PK vs adventurer bots — karma (white/orange/red names), no EXP, item drops on death, stolen-goods revenge, town guards, bounties =====
 const PK_RED=100,PK_DARK=300;
 const pkK=()=>P.karma||0;
@@ -3378,20 +3393,20 @@ function pkLose(by){const k=pkK(),red=k>=PK_RED,lost=[];
  save()}
 // hooks
 {const _n=nearest;nearest=function(o,max,nb){const s=[];for(const m of RT.mobs)if(m.pkk==='duel'&&!m.fh&&!m.dead){s.push(m);m.dead=true}try{return _n(o,max,nb)}finally{for(const m of s)m.dead=false}}}
-{const _h=hurt;hurt=function(m,...a){if(m&&m.pkk&&!m.dead){if(m.pkk==='duel'&&!m.fh){if(RT.tg!==m)return;m.fh='p';msg('คุณลงมือก่อนกับ'+m.d.n+' (หัวขาว) · ถ้าฆ่าจะได้ค่ากรรม +40','#ffb070')}RT.pkCT=gt}return _h(m,...a)}}
-{const _mh=mobHit;mobHit=function(m,...a){if(m&&m.pkk){if(!m.fh)m.fh='m';RT.pkBy=m;RT.pkCT=gt}return _mh(m,...a)}}
-{const _k=kill;kill=function(m){if(m&&m.pkk)return pkKill(m);const r=_k(m);if(P.karma>0)P.karma--;return r}}
-{const _d=die;die=function(...a){const M=MAPS[P.map],by=RT.pkBy&&gt-(RT.pkCT||-99)<8?RT.pkBy:null,town=M&&M.town;const r=_d(...a);
+{mw('hurt',function(_h,m,...a){if(m&&m.pkk&&!m.dead){if(m.pkk==='duel'&&!m.fh){if(RT.tg!==m)return;m.fh='p';msg('คุณลงมือก่อนกับ'+m.d.n+' (หัวขาว) · ถ้าฆ่าจะได้ค่ากรรม +40','#ffb070')}RT.pkCT=gt}return _h(m,...a)})}
+{mw('mobHit',function(_mh,m,...a){if(m&&m.pkk){if(!m.fh)m.fh='m';RT.pkBy=m;RT.pkCT=gt}return _mh(m,...a)})}
+{mw('kill',function(_k,m){if(m&&m.pkk)return pkKill(m);const r=_k(m);if(P.karma>0)P.karma--;return r})}
+{mw('die',function(_d,...a){const M=MAPS[P.map],by=RT.pkBy&&gt-(RT.pkCT||-99)<8?RT.pkBy:null,town=M&&M.town;const r=_d(...a);
  if(P.dead&&by){if(town&&by.pkk==='guard'){const f=Math.min(P.z,Math.round(P.z*.08+pkK()*50));P.z-=f;P.karma=Math.max(0,pkK()-60);RT.mobs.forEach(m=>{if(m.pkk==='guard')m.gone=1});setTimeout(()=>msg('ถูกทหารจับ · เสียค่าปรับ '+fmt(f)+' z · ค่ากรรม -60 (เหลือ '+pkK()+')','#ff8a6a'),300);save()}
   else if(P.pkOn&&pkField())pkLose(by)}
- RT.pkBy=null;return r}}
+ RT.pkBy=null;return r})}
 {const _rv=revive;revive=function(...a){const r=_rv(...a);RT.pkGrace=gt+45;RT.gW=0;return r}}
-{const _em=enterMap;enterMap=function(i,x,y){_em(i,x,y);RT.pkT=gt+8;RT.gW=0;for(const k in MB)if(k.startsWith('pk_')&&!RT.mobs.some(m=>m.d.id===k))delete MB[k]}}
-{const _ub=updBots;updBots=function(dt,M){try{pkTick(dt)}catch(e){}_ub(dt,M)}}
-{const _a=act;act=function(a,v){
+{mw('enterMap',function(_em,i,x,y){_em(i,x,y);RT.pkT=gt+8;RT.gW=0;for(const k in MB)if(k.startsWith('pk_')&&!RT.mobs.some(m=>m.d.id===k))delete MB[k]})}
+{mw('updBots',function(_ub,dt,M){try{pkTick(dt)}catch(e){}_ub(dt,M)})}
+{mw('act',function(_a,a,v){
  if(a==='pkt'){if(P.pkOn){if(pkK()>=PK_RED)return msg('หัวแดงปิด PK ไม่ได้ ต้องให้ค่ากรรมต่ำกว่า '+PK_RED+' ก่อน (ฆ่ามอนลดทีละ 1)','#f99');if(gt-(RT.pkCT||-99)<20)return msg('ยังอยู่ในการต่อสู้ รออีก '+Math.ceil(20-(gt-RT.pkCT))+' วิ','#f99');P.pkOn=0;RT.mobs.forEach(m=>{if(m.pkk&&m.pkk!=='guard')m.gone=1});msg('ปิด PK แล้ว','#bfe8ff')}else{P.pkOn=1;RT.pkT=gt+6;ban('เปิด PK!');msg('ตายระหว่างเปิด PK ของอาจร่วงได้ · ในเมืองปลอดภัย','#ffb070')}save();refresh();return}
  if(a==='buy'&&pkK()>=PK_DARK)return msg('พ่อค้า: ข้าไม่ขายให้หัวแดงเข้มอย่างเจ้า!','#f99');
- return _a(a,v)}}
+ return _a(a,v)})}
 WIN.pk=()=>{const k=pkK(),st=P.pkStash||[];
  let h=`<div class="kv"><span>สถานะ PK</span><b style="color:${P.pkOn?'#ff8a6a':'#9fe08f'}">${P.pkOn?'เปิด':'ปิด'}</b></div><div class="kv"><span>ค่ากรรม</span><b style="color:${pkCol(k)}">${k} · ${pkTag(k)}</b></div>`;
  h+=`<button class="wide" data-a="pkt">${P.pkOn?'ปิด PK':'เปิด PK'}</button>`;
@@ -3464,16 +3479,16 @@ function catPick(il,rar,fam){const A=(CIDX[fam]||CIDX.sword)[Math.min(5,rar)];if
 {const _g=genItem;genItem=function(il,rar,fam,boss){if(!boss&&Math.random()<.7){const id=catPick(il,rar,fam||gFam());if(id)return id}return _g(il,rar,fam,boss)}}
 function secDrop(src,lv,x,y){let L=SEC.filter(id=>CATD[id].src===src&&Math.abs(CATD[id].il-lv)<=12);if(!L.length)L=SEC.filter(id=>CATD[id].src===src).sort((a,b)=>Math.abs(CATD[a].il-lv)-Math.abs(CATD[b].il-lv)).slice(0,3);if(!L.length)return;const own=L.filter(id=>CATD[id].fam===gFam()),P2=own.length&&Math.random()<.6?own:L,id=P2[RI(0,P2.length-1)];catUse(id);dropLoot(id,x,y,1);fx(x,y,100,GRC[6],1.1);msg('✦ มีแสงประหลาดพุ่งออกมา...','#ff9af0')}
 function bsDrop(m){const L=BSET[m.d.id];if(!L)return;const own=L.filter(id=>{const d=CATD[id];return d.s!=='w'||d.fam===gFam()}),P2=Math.random()<.7?own:L,id=P2[RI(0,P2.length-1)];catUse(id);dropLoot(id,m.x,m.y,1);fx(m.x,m.y,90,GRC[CATD[id].gr],1);ban('ของบอส: '+CATD[id].n+'!')}
-{const _k=kill;kill=function(m){const r=_k(m);try{if(!m||m.pkk)return r;const d=m.d,inst=P.map===TWI||P.map===DGI;
+{mw('kill',function(_k,m){const r=_k(m);try{if(!m||m.pkk)return r;const d=m.d,inst=P.map===TWI||P.map===DGI;
  if(d.boss){if(Math.random()<.10)bsDrop(m);if(Math.random()<.015)secDrop(1,m.lv,m.x,m.y)}
  else if(d.mini){if(Math.random()<.03)bsDrop(m);if(Math.random()<.005)secDrop(2,m.lv,m.x,m.y)}
- else if(Math.random()<(inst?.001:.0002))secDrop(inst?5:0,m.lv,m.x,m.y)}catch(e){}return r}}
+ else if(Math.random()<(inst?.001:.0002))secDrop(inst?5:0,m.lv,m.x,m.y)}catch(e){}return r})}
 {const _pk=pkKill;pkKill=function(m){const r=_pk(m);try{if(m.fh&&m.tier==='god'&&Math.random()<.03)secDrop(3,m.lv,m.x,m.y)}catch(e){}return r}}
 {const _c=chest;chest=function(x,y,lv,tier,...a){const r=_c(x,y,lv,tier,...a);try{if(Math.random()<.015*(tier||1))secDrop(P.map===TWI||P.map===DGI?5:4,lv,x,y)}catch(e){}return r}}
-{const _ei=eqInfo;eqInfo=function(d){let s=_ei(d);try{if(d&&(d.cat||d.bs||d.sec)){const fd=P.fd||{};
+{mw('eqInfo',function(_ei,d){let s=_ei(d);try{if(d&&(d.cat||d.bs||d.sec)){const fd=P.fd||{};
  if(d.sec)s=s.replace(' · ของบอส','').replace(/ค้นพบแล้ว [\d,]+ ชิ้น/,`✦ ตำนานลับ · ที่มา: ${SECS[d.src]} · ค้นพบ ${SEC.filter(i=>fd[i]).length}/${SEC.length}`);
  else if(d.bs){const L=BSET[d.bs]||[];s=s.replace(/ค้นพบแล้ว [\d,]+ ชิ้น/,`ชุด${MB[d.bs].n} · เก็บได้ ${L.filter(i=>fd[i]).length}/${L.length} ชิ้น · ดรอปยากจาก${MB[d.bs].boss?'MVP':'มินิบอส'}`)}
- else{const f=d.fam,n=CFAM.includes(f)?CIDX[f].flat().filter(i=>fd[i]).length:0;s=s.replace(/ค้นพบแล้ว [\d,]+ ชิ้น/,`สมุดไอเทม${CFN[f]||''} ${n}/1,050`)}}}catch(e){}return s}}
+ else{const f=d.fam,n=CFAM.includes(f)?CIDX[f].flat().filter(i=>fd[i]).length:0;s=s.replace(/ค้นพบแล้ว [\d,]+ ชิ้น/,`สมุดไอเทม${CFN[f]||''} ${n}/1,050`)}}}catch(e){}return s})}
 // item book
 WIN.ibook=()=>{const fd=P.fd||{},T=['line','boss','sec'].includes(RT.tab)?RT.tab:'line';let h=tabs([['line','สายอาชีพ'],['boss','ของบอส'],['sec','ตำนานลับ']],T);
  const tc=(id)=>{const d=CATD[id];return`<span style="color:${GRC[d.gr]}">${esc(d.n)}</span>`};
@@ -3684,8 +3699,8 @@ function eqWhy(d){if(!d||d.t!=='eq')return'';if((d.lv||1)>PL())return'ต้อ�
 function famRelabel(){const WF={bow:'archer',staff:'mage',katar:'thief',mace:'acol',axe:'merch',spear:'sword',sword:'sword',dagger:'thief'};let n=0;try{for(const k in IT){const d=IT[k];if(!d||d.t!=='eq'||d.s!=='w'||!d.fam||d.fam==='novice'||!d.wt)continue;const c=CATD[k];if(c&&c!==d&&c.fam&&c.wt===d.wt&&c.fam!==d.fam){d.fam=c.fam;n++;continue}if(!famW(d.fam).includes(d.wt)&&!(d.wt==='dagger')){const f=WF[d.wt];if(f&&f!==d.fam){d.fam=f;n++}}}}catch(e){}if(n){try{save();RT.dirty=1}catch(e){}}}
 famRelabel();setTimeout(()=>{try{famRelabel()}catch(e){}},1200);
 function famFix(){let n=0;for(const s in P.eq){const e=P.eq[s];if(e&&IT[e.id]&&!famOk(IT[e.id])){P.inv.push(e);P.eq[s]=null;n++}}if(n){RT.gl=null;RT.dirty=1;calc();msg('ถอดของที่ไม่ใช่สาย'+(CFN[myFam()]||'').replace('สาย','')+' ออก '+n+' ชิ้น (อยู่ในกระเป๋า)','#ffb070');save()}}
-{const _a=act;act=function(a,v){const j0=P.job,r=_a(a,v);if(P.job!==j0)setTimeout(famFix,50);return r}}
-{const _ei=eqInfo;eqInfo=function(d){const s=_ei(d);try{if(d&&d.fam&&d.fam!=='novice'){const ok=famOk(d);return`<b style="color:${ok?'#9fe08f':'#ff7a6a'}">เฉพาะ${CFN[d.fam]||d.fam}</b>${ok?'':' (ไม่ใช่สายของคุณ)'} · `+s}}catch(e){}return s}}
+{mw('act',function(_a,a,v){const j0=P.job,r=_a(a,v);if(P.job!==j0)setTimeout(famFix,50);return r})}
+{mw('eqInfo',function(_ei,d){const s=_ei(d);try{if(d&&d.fam&&d.fam!=='novice'){const ok=famOk(d);return`<b style="color:${ok?'#9fe08f':'#ff7a6a'}">เฉพาะ${CFN[d.fam]||d.fam}</b>${ok?'':' (ไม่ใช่สายของคุณ)'} · `+s}}catch(e){}return s})}
 setTimeout(()=>{try{if(P&&P.name)famFix()}catch(e){}},1500);
 // ===== refine rules: +0~3 safe, +4~7 drop 1 on fail, +8~9 break 50% / drop 1; anti-break stone from crafting (craft Lv 15+) =====
 it('abst',{n:'หินกันแตก',t:'etc',p:150000});
@@ -3698,10 +3713,10 @@ function refFail(e,v){const r0=e.r,nm=itemName(e);
  if(Math.random()<.5){e.r--;ban('บวกลด! '+itemName(e));msg('ตีบวกล้มเหลว รอดจากการแตก แต่ลดเหลือ +'+e.r,'#ffb070');return}
  P.rfail=(P.rfail||0)+1;delRef(v);ban('แตก! '+nm);msg(nm+' แตกหายไป...','#ff6a5a')}
 // the stone is used up on every +8/+9 attempt while switched on
-{const _a=act;act=function(a,v){if(a==='ref'){const e=getRef(v);if(e&&e.r>=8&&!P.abOff&&cnt('abst')>0){const d=IT[e.id],ore=d.s==='w'?'ore':'ore2';if(cnt(ore)&&P.z>=refZ(e)){const r=_a(a,v);decId('abst');RT.dirty=1;refresh();return r}}}
+{mw('act',function(_a,a,v){if(a==='ref'){const e=getRef(v);if(e&&e.r>=8&&!P.abOff&&cnt('abst')>0){const d=IT[e.id],ore=d.s==='w'?'ore':'ore2';if(cnt(ore)&&P.z>=refZ(e)){const r=_a(a,v);decId('abst');RT.dirty=1;refresh();return r}}}
  if(a==='abtog'){P.abOff=!P.abOff;refresh();return}
  if(a==='abcraft'){if(crlv()<15)return msg('ต้องทักษะช่าง Lv 15 ขึ้นไป','#f99');const need=[['rmith',12],['gemr',3],['ore2',5]];if(!need.every(([id,q])=>cnt(id)>=q)||P.z<80000)return msg('วัตถุดิบหรือเงินไม่พอ','#f99');need.forEach(([id,q])=>decId(id,q));P.z-=80000;P.crafted=(P.crafted||0)+5;addItem('abst',1);ban('ได้หินกันแตก!');save();refresh();return}
- return _a(a,v)}}
+ return _a(a,v)})}
 {const _f=WIN.craft;WIN.craft=()=>{const r=_f();let h=r[1].replace(/ทักษะเก็บ Lv (\d+)/,`ทักษะเก็บ Lv $1 · <b style="color:#ffd36a">ทักษะช่าง Lv ${crlv()}/20</b>${crNext()?` (อีก ${fmt(crNext())} แต้ม · ปรุง/หลอม 1 = 1 แต้ม · ตีของ 1 = 5 แต้ม)`:''}`);
  if(RT.tab==='smelt'){const need=[['rmith',12],['gemr',3],['ore2',5]],ok=crlv()>=15&&need.every(([id,q])=>cnt(id)>=q)&&P.z>=80000;h+=`<h4>ของช่างระดับสูง</h4>`+row(icI('abst')+'หินกันแตก <span class="lv">(มี '+cnt('abst')+')</span>',(crlv()>=15?'':'<b class="no">ต้องทักษะช่าง Lv 15</b> · ')+need.map(([id,q])=>`<span style="color:${cnt(id)>=q?'#bfe8a0':'#f99'}">${IT[id].n} ${cnt(id)}/${q}</span>`).join(' + ')+' + 80,000 z · กันแตกตอนตี +8~+9',`<button data-a="abcraft" ${ok?'':'disabled'}>ทำ</button>`)}
  return[r[0],h]}}
@@ -3714,7 +3729,7 @@ WIN.side=()=>{const go=(a,n)=>`<button data-a="go" data-v="npc:${a}">ไปห�
  h+=row('⚒️ ตีบวก','ในเมือง ที่ <span style="color:#ffd36a">ช่างตีบวก</span> · +0~3 ปลอดภัย · +4~7 พลาดลด 1 · +8~9 พลาดแตก/ลด',go('ref','ช่างตีบวก'));
  return['อาชีพเสริม',h]};
 {const _m=WIN.menu;WIN.menu=()=>{const r=_m();return[r[0],r[1].replace('</div>',`<button class="tile" data-a="win" data-v="side"><img src="${GI('gem','#9fe08f')}" alt="">อาชีพเสริม</button></div>`)]}}
-{const _c=calc;calc=function(){try{return _c.apply(this,arguments)}catch(e){const st=(e.stack||'').split('\n').slice(0,3).join(' | ');try{window.__rep('calc: '+e.message+' | '+st)}catch(_){}}}}
+{mw('calc',function(_c){try{return _c()}catch(e){const st=(e.stack||'').split('\n').slice(0,3).join(' | ');try{window.__rep('calc: '+e.message+' | '+st)}catch(_){}}})}
 try{const reg=e=>{if(e&&typeof CATD!=='undefined'&&CATD[e.id]&&!IT[e.id])catUse(e.id)};(P.inv||[]).forEach(reg);Object.values(P.eq||{}).forEach(reg);(P.stash||[]).forEach&&(P.stash||[]).forEach(reg);calc()}catch(e){console.error('reg',e)}
 dailyInit();buildMinis();renderHot();hud();
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
@@ -4251,7 +4266,7 @@ const st=document.createElement('style');st.textContent=`.nxf .sub{margin:0 0 6p
 .nxc.on{border-color:#f0d060;box-shadow:0 0 0 2px #f0d060,0 0 14px rgba(240,208,96,.6)}.nxc i{position:absolute;right:4px;top:4px;background:#f0c040;color:#1a1208;font-size:10px;padding:1px 5px;border-radius:4px;font-style:normal}`;
 document.head.appendChild(st);
 WIN.skin=()=>['ชุดแฟชั่น',fashHTML()];
-const _act=act;act=function(a,v){if(a==='nxf'){fashAct(v);if(typeof refresh==='function')refresh();return}return _act(a,v)};
+
 // ---- town ground restyle (cobble plaza + dirt + lush grass) ----
 const _gg=genGround;
 genGround=function(i){const G=_gg(i);try{const M=MAPS[i];if(!M.town)return G;const N=G.N,g=G.c.getContext('2d'),im=g.getImageData(0,0,N,N),d=im.data,T=G.T;
@@ -4421,11 +4436,9 @@ if(typeof buildMinis==='function')try{buildMinis()}catch(e){}
 try{if(P&&P.limbo&&P.limbo.length){const left=[];for(const q of P.limbo){if(!IT[q.e.id]){try{catUse(q.e.id)}catch(_){}}if(IT[q.e.id]){if(q.slot==='stall'){(P.stall=P.stall||[]).push({e:q.e,t:q.t||1})}else if(q.slot&&!P.eq[q.slot])P.eq[q.slot]=q.e;else P.inv.push(q.e)}else left.push(q)}const lost=left.filter(q=>/^g[a-z0-9]{8,}$/.test(q.e.id)),keep=left.filter(q=>!lost.includes(q));if(lost.length){const z=lost.length*80000;P.z+=z;setTimeout(()=>{try{msg('ไอเทมสุ่ม '+lost.length+' ชิ้นที่ข้อมูลเสียหาย ถูกแปลงเป็นเงินชดเชย +'+fmt(z)+' z','#ffd36a')}catch(e){}},3500)}left.length=0;left.push(...keep);P.limbo=left;if(typeof calc==='function')calc();if(left.length)setTimeout(()=>{try{msg('ไอเทมที่ระบบไม่รู้จัก (เก็บไว้ไม่ลบ): '+left.map(q=>q.e.id).join(', '),'#ff9a7a');window.__rep&&window.__rep('ไอเทมที่ระบบไม่รู้จัก (เก็บไว้ ไม่ลบ): '+left.map(q=>(q.slot||'กระเป๋า')+'='+q.e.id).join(', '))}catch(e){}},3000)}}catch(e){console.error(e)}
 try{if(P&&P._pm){const[pm,px,py]=P._pm;delete P._pm;if(MAPS[pm])setTimeout(()=>{try{enterMap(pm,px,py)}catch(e){console.error(e)}},0)}}catch(e){}
 return{first,base}}catch(e){console.error('continent',e);return null}})();
-const _em=enterMap;
-enterMap=function(i,x,y){const M=MAPS[i];if(M&&M.minLv&&PL()<M.minLv){msg('ต้องเป็น Lv '+M.minLv+' ขึ้นไปถึงจะเข้า '+M.n+' ได้','#ff8a7a');if(RT.portT!=null)RT.portT=gt+2;P.y=Math.max(P.y,90);P.y=Math.min(P.y,1300);return}
- _em.apply(this,arguments);if(M&&M.nx){[...(M.mobs||[]).map(q=>q[0]),M.mvp,M.night].forEach(k=>k&&MB[k]&&loadMon(MB[k].spr));for(const mm of RT.mobs)if(mm.d&&mm.d.mini&&mm.d.spr)loadMon(mm.d.spr)}};
-const _nm=newMob;
-newMob=function(id){const m=_nm(id);if(m&&m.d&&m.d.nx){m.exp=Math.round(m.exp*1.6)}return m};
+mw('enterMap',function(_em,i,x,y){const M=MAPS[i];if(M&&M.minLv&&PL()<M.minLv){msg('ต้องเป็น Lv '+M.minLv+' ขึ้นไปถึงจะเข้า '+M.n+' ได้','#ff8a7a');if(RT.portT!=null)RT.portT=gt+2;P.y=Math.max(P.y,90);P.y=Math.min(P.y,1300);return}
+ _em(i,x,y);if(M&&M.nx){[...(M.mobs||[]).map(q=>q[0]),M.mvp,M.night].forEach(k=>k&&MB[k]&&loadMon(MB[k].spr));for(const mm of RT.mobs)if(mm.d&&mm.d.mini&&mm.d.spr)loadMon(mm.d.spr)}});
+mw('newMob',function(_nm,id){const m=_nm(id);if(m&&m.d&&m.d.nx){m.exp=Math.round(m.exp*1.6)}return m});
 
 
 // ===== ตลาดรวม + แผงง่ายขึ้น + บอทเก่งขึ้น =====
@@ -4444,7 +4457,7 @@ WIN.mkt=()=>{const L=mktList(),left=Math.max(0,15-Math.floor((Date.now()-RT.mkt.
  let h=`<p class="sub">ของจากแผงบอททุกเจ้า ${RT.mkt.S.length} แผง · ของใหม่ทุก ${15} นาที (อีก ${left} นาที) · มี ${fmt(P.z)} z</p>`;
  h+=chips('mkf',mf,Object.entries(CATN))+chips('mks',ms,[['cheap','ถูกสุดก่อน'],['exp','แพงสุดก่อน'],['lv','เลเวลสูงก่อน']]);
  h+=`<div class="nxr"><button data-a="win" data-v="stall" style="border-color:#e8c060">ไปตั้งแผงของฉัน →</button></div>`;
- h+=L.length?L.slice(0,80).map(({s,si,ii,o,d})=>row(icI(o.id)+`<span style="color:${rar({id:o.id,r:o.r||0})}">${(o.r?'+'+o.r+' ':'')+d.n}</span>`+(o.q?' ×'+o.q:''),fmt(o.p)+' z'+(o.q?'/ชิ้น':'')+' · '+s.n+' · '+(d.t==='eq'?SL[d.s]+(d.lv?' Lv'+d.lv:''):d.t==='card'?SL[d.s]+' · '+bonusTxt(d.b):CATN[catOf(d)]),`<button data-a="mbuy" data-v="${si},${ii}" ${P.z<o.p?'disabled':''}>ซื้อ</button>`)).join(''):'<p class="empty">ไม่มีของหมวดนี้ตอนนี้</p>';
+ h+=L.length?L.slice(0,80).map(({s,si,ii,o,d})=>row(icI(o.id)+`<span style="color:${rar({id:o.id,r:o.r||0})}">${(o.r?'+'+o.r+' ':'')+d.n}</span>`+(o.q?' ×'+o.q:''),fmt(o.p)+' z'+(o.q?'/ชิ้น':'')+' · '+s.n+' · '+(d.t==='eq'?SL[d.s]+(d.lv?' Lv'+d.lv:''):d.t==='card'?SL[d.s]+' · '+bonusTxt(d.b):CATN[catOf(d)]),`<button data-a="mkbuy" data-v="${si},${ii}" ${P.z<o.p?'disabled':''}>ซื้อ</button>`)).join(''):'<p class="empty">ไม่มีของหมวดนี้ตอนนี้</p>';
  return['ตลาดรวม',h]};
 // --- แผงของฉัน: กรอง + ราคาแนะนำ + ลงอัตโนมัติ ---
 const eqd=e=>P.eq&&Object.values(P.eq).includes(e);
@@ -4459,27 +4472,27 @@ WIN.stall=()=>{const tb=RT.tab==='add'?'add':'shop',L=P.stall||[];let h=tabs([['
   h+=L.length>=stlMax()?'<p class="empty">แผงเต็มแล้ว</p>':I.length?I.map(([e,i])=>{const v=stlVal(e),q=IT[e.id].t==='eq'?1:(e.q||1);return row(icI(e.id)+(IT[e.id].t==='eq'?itemName(e):IT[e.id].n)+(q>1?' ×'+q:''),'ร้าน NPC '+fmt(sellP(IT[e.id]))+' z · แนะนำ '+fmt(Math.round(v*STL_T[1].m*merch()))+' z',
    `<button data-a="stladd" data-v="${i},1" style="border-color:#e8c060;color:#ffd36a">ขาย<br>${fmt(Math.round(v*STL_T[1].m*merch()))}</button><button data-a="stladd" data-v="${i},0" style="font-size:11px">ขายไว<br>${fmt(Math.round(v*STL_T[0].m*merch()))}</button>`)}).join(''):'<p class="empty">ไม่มีของหมวดนี้</p>'}
  return['แผงขายของของฉัน',h]};
-const _a=act;act=function(a,v){
+mw('act',function(_a,a,v){
  if(a==='mkf'){mf=v;refresh();return}if(a==='mks'){ms=v;refresh();return}if(a==='stlf'){sf=v;refresh();return}
- if(a==='mbuy'){const[si,ii]=v.split(',').map(Number),s=RT.mkt&&RT.mkt.S[si],o=s&&s.L[ii];if(!o)return;if(P.z<o.p)return msg('Zeny ไม่พอ','#f99');P.z-=o.p;
+ if(a==='mkbuy'){const[si,ii]=v.split(',').map(Number),s=RT.mkt&&RT.mkt.S[si],o=s&&s.L[ii];if(!o)return;if(P.z<o.p)return msg('Zeny ไม่พอ','#f99');P.z-=o.p;
   if(IT[o.id].t==='eq'){P.inv.push({id:o.id,r:o.r||0,c:[]});RT.dirty=1}else{addItem(o.id,1);if(IT[o.id].t==='card')P.ce[o.id]=1}msg('ซื้อ '+(o.r?'+'+o.r+' ':'')+IT[o.id].n+' จาก '+s.n,'#bfe8c0');if(!(o.q&&--o.q>0))s.L.splice(ii,1);save();refresh();return}
  if(a==='stlauto'){P.stall=P.stall||[];const free=stlMax()-P.stall.length;if(free<=0)return msg('แผงเต็มแล้ว','#f99');
   const C=P.inv.map((e,i)=>[e,i]).filter(([e])=>{const d=IT[e.id];return d&&d.p>0&&!eqd(e)&&d.t!=='use'&&!e.lk}).sort((x,y)=>stlVal(y[0])*(y[0].q||1)-stlVal(x[0])*(x[0].q||1)).slice(0,free).map(x=>x[1]).sort((x,y)=>y-x);
   if(!C.length)return msg('ไม่มีของที่ลงขายได้ (ไม่รวมยาและของที่ใส่อยู่)','#f99');for(const i of C)_a('stladd',i+',1');msg('ลงขาย '+C.length+' ชิ้น ราคาแนะนำ','#ffd36a');RT.tab='shop';save();refresh();return}
  if(a==='stlall'){const n=(P.stall||[]).length;for(let i=n-1;i>=0;i--)_a('stlrm',String(i));msg('เก็บคืน '+n+' ชิ้น','#bfe8c0');refresh();return}
- return _a(a,v)};
+ return _a(a,v)});
 {const _m=WIN.menu;WIN.menu=()=>{const r=_m();return[r[0],r[1].replace('</div>',`<button class="tile" data-a="win" data-v="mkt"><img src="${GI('gem','#ffd36a')}" alt="">ตลาดรวม</button><button class="tile" data-a="win" data-v="stall"><img src="${GI('bag','#ffd36a')}" alt="">แผงของฉัน</button></div>`)]}}
 // --- บอทในแมพเก่งขึ้น ---
 const _gb=genBots;genBots=function(i){const B=_gb(i);try{const M=MAPS[i],base=parseInt(M.lv)||0;if(!M.town&&base){for(const b of B){if(b.mode!=='fight')continue;const t=b.tier;b.lv=Math.min(150,Math.max(b.lv,t==='god'?base+RI(8,18):t==='vet'?base+RI(2,10):t==='newbie'?b.lv:base+RI(0,8)))}
  for(let k=0;k<2;k++){const e=mkEvBot(R(150,M.sz-150),R(150,M.sz-150));delete e.ev;if(k===0)e.tier='god';e.lv=Math.min(150,Math.max(e.lv,base+RI(5,15)));B.push(e)}}}catch(e){console.error(e)}return B};
-const _bp=botPow;botPow=function(b){let d=1;try{d=Math.max(1,dzGet().hp*.75)}catch(e){}const lvP=_bp(b)*d*({god:1.6,vet:1.4,newbie:1}[b.tier]||1.25);let pd=RT.pdA||0;try{if(!pd)pd=Math.max(S.atk||0,S.matk||0)*1.5}catch(e){}const f={god:R(1.1,1.45),vet:R(.7,.95),newbie:.12}[b.tier]||R(.4,.55);return Math.max(lvP,pd*f)};{const _h=hurt;hurt=function(m,d,...a){try{if(d>0&&isFinite(d)&&!(m.d&&(m.d.boss||m.d.mini)))RT.pdA=RT.pdA?RT.pdA*.95+d*.05:d}catch(e){}return _h(m,d,...a)}}
-const _ub=updBots;updBots=function(dt,M){const _r=_ub(dt,M);try{const PB=RT.tg&&!RT.tg.dead&&RT.tg.d&&(RT.tg.d.boss||RT.tg.d.mini)?RT.tg:null;let WB=null;for(const m of RT.mobs)if(!m.dead&&!m.gone&&(m.d.boss||m.d.mini)){WB=m;if(m.d.boss)break}
+const _bp=botPow;botPow=function(b){let d=1;try{d=Math.max(1,dzGet().hp*.75)}catch(e){}const lvP=_bp(b)*d*({god:1.6,vet:1.4,newbie:1}[b.tier]||1.25);let pd=RT.pdA||0;try{if(!pd)pd=Math.max(S.atk||0,S.matk||0)*1.5}catch(e){}const f={god:R(1.1,1.45),vet:R(.7,.95),newbie:.12}[b.tier]||R(.4,.55);return Math.max(lvP,pd*f)};{mw('hurt',function(_h,m,d,...a){try{if(d>0&&isFinite(d)&&!(m.d&&(m.d.boss||m.d.mini)))RT.pdA=RT.pdA?RT.pdA*.95+d*.05:d}catch(e){}return _h(m,d,...a)})}
+mw('updBots',function(_ub,dt,M){const _r=_ub(dt,M);try{const PB=RT.tg&&!RT.tg.dead&&RT.tg.d&&(RT.tg.d.boss||RT.tg.d.mini)?RT.tg:null;let WB=null;for(const m of RT.mobs)if(!m.dead&&!m.gone&&(m.d.boss||m.d.mini)){WB=m;if(m.d.boss)break}
  for(const b of RT.bots){if(b.pm||b.mode==='vend'||b.down>gt||!(b.tier==='god'||b.tier==='vet'||b.tier==='normal'))continue;const g=b.tier==='god'||b.tier==='vet',B=PB||(g?WB:null);
   if(b._as&&(!B||B!==b._as)){b.mode=b._m||'fight';b._as=null}
   if(B&&!b._as&&(b.mode==='fight')&&Math.hypot(B.x-b.x,B.y-b.y)<(PB?650:950)){b._m=b.mode;b.mode='idle';b._as=B;if(b.tg&&b.tg.bot===b)b.tg.bot=null;b.tg=null;txt(b.x,b.y-60,PB?['แย่งบอส!','ลาสต์ฮิตเป็นของข้า!','ลุยบอส!'][RI(0,2)]:['เจอบอส!','MVP มาแล้ว!','ของข้า!'][RI(0,2)],'#ffb0a0')}
   if(b._as){const m=b._as,d=Math.hypot(m.x-b.x,m.y-b.y);if(d>m.r+40){step(b,m.x,m.y,(b.tier==='god'?190:150)*dt);b.mv=true}else{b.fx=m.x<b.x?-1:1;b.cd-=dt;if(b.cd<=0){b.cd=b.tier==='god'?R(.4,.6):R(.6,.9);b.sw=gt;b.hc=(b.hc||0)+1;
    let dm=Math.max(1,Math.round(botPow(b)*R(.85,1.15)*.6-m.def*.5));if(b.hc%4===0){dm*=2.2;fx(m.x,m.y,80,(b.skin&&b.skin.aura)||'#9ad8ff',.5);txt(b.x,b.y-60,'สกิล!','#ffd36a')}
-   if(dm>0&&!m.dead){m.hp-=dm;m.hf=gt+.1;txt(m.x,m.y-28*m.d.sz-6,dm,b.tier==='god'?'#ffd36a':'#cfe0ff',b.tier==='god');if(m.hp<=0)botKill(b,m)}}}}}}catch(e){console.error(e)}return _r};
+   if(dm>0&&!m.dead){m.hp-=dm;m.hf=gt+.1;txt(m.x,m.y-28*m.d.sz-6,dm,b.tier==='god'?'#ffd36a':'#cfe0ff',b.tier==='god');if(m.hp<=0)botKill(b,m)}}}}}}catch(e){console.error(e)}return _r});
 
 // --- บอทใช้สกิล ---
 const BSK={novice:[['ฟาดสุดแรง','slash','neu',0,2.2]],
@@ -4502,14 +4515,14 @@ function botCast(b,m){const ln=LINE(b.j),L=BSK[ln]||BSK.novice,sk=L[RI(0,L.lengt
   x.hp-=dm;x.hf=gt+.1;txt(x.x,x.y-28*x.d.sz-6,dm,b.tier==='god'?'#ffd36a':'#ffe0a0',1);
   if(x.hp<=0){if(x.d.boss||x.d.mini)botKill(b,x);else{x.dead=true;x.rt=R(6,11);x.dieT=gt;x.bot=null;if(RT.tg===x)RT.tg=null}}}
   if(b.tg&&b.tg.dead)b.tg=null},k==='meteor'?450:200)}
-{const _u2=updBots;updBots=function(dt,M){const r=_u2(dt,M);try{for(const b of RT.bots){if(b.pm||b.tier==='newbie'||b.down>gt)continue;const m=b._as||(b.mode==='fight'?b.tg:null);if(!m||m.dead||m.gone)continue;
+{mw('updBots',function(_u2,dt,M){const r=_u2(dt,M);try{for(const b of RT.bots){if(b.pm||b.tier==='newbie'||b.down>gt)continue;const m=b._as||(b.mode==='fight'?b.tg:null);if(!m||m.dead||m.gone)continue;
   if(Math.hypot(m.x-b.x,m.y-b.y)>(PROJ[(BSK[LINE(b.j)]||[[0,'']])[0][1]]?300:m.r+60))continue;
-  if(b.skT==null)b.skT=R(1,3);b.skT-=dt;if(b.skT<=0){b.skT=b.tier==='god'?R(2.2,3.5):b.tier==='vet'?R(3.5,5.5):R(6,9);botCast(b,m)}}}catch(e){console.error(e)}return r}}
+  if(b.skT==null)b.skT=R(1,3);b.skT-=dt;if(b.skT<=0){b.skT=b.tier==='god'?R(2.2,3.5):b.tier==='vet'?R(3.5,5.5):R(6,9);botCast(b,m)}}}catch(e){console.error(e)}return r})}
 
 // --- PK: บอทในแมพหันมาตีผู้เล่นบ่อยขึ้น ---
 {const _pt=pkTick;pkTick=function(dt){_pt(dt);try{if(!P||!P.name||P.dead||!P.pkOn||!pkField())return;
  if(!RT.pkB2)RT.pkB2=gt+R(6,10);if(gt<RT.pkB2)return;RT.pkB2=gt+R(9,16);
- const act=RT.mobs.filter(m=>m.pkk&&!m.dead&&!m.gone&&m.agg).length;if(act>=3)return;
+ const nAct=RT.mobs.filter(m=>m.pkk&&!m.dead&&!m.gone&&m.agg).length;if(nAct>=3)return;
  const C=RT.bots.filter(b=>!b.pm&&b.mode==='fight'&&!b._as&&!(b.down>gt)&&Math.hypot(b.x-P.x,b.y-P.y)<700);if(!C.length)return;
  const b=C[RI(0,C.length-1)],tier=b.tier==='god'?'god':b.tier==='vet'?'strong':b.tier==='newbie'?'newbie':'normal',red=Math.random()<.45;
  const m=pkSpawn(red?'red':'duel',{n:b.n,job:JOBSPR[b.j]?b.j:undefined,lv:b.lv,tier});m.x=b.x;m.y=b.y;m.agg=1;if(!red){m.da=true;m.fh='m'}
@@ -4558,11 +4571,10 @@ setInterval(()=>{try{if(!P||!P.job)return;ensure();const now=Date.now(),dt=(now-
  if(new Date().getHours()===3&&MAPS[P.map]&&MAPS[P.map].town&&dt<10)P.fq.am=(P.fq.am||0)+dt;checkQuests()}catch(e){}},2000);
 function rollTier(){P.fpity++;if(P.fpity>=80){P.fpity=0;return 4}let r=Math.random()*100;for(const[t,w]of RATE){if((r-=w)<0){if(t===4)P.fpity=0;return t}}return 1}
 function pull(n){const out=[];for(let i=0;i<n;i++){const t=rollTier(),L=gachaPool().filter(s=>s.t===t),s=L[Math.random()*L.length|0];const nw=unlock(s.k);out.push([s.k,nw]);if(s.t>=4&&nw)bigWin(s,'กาชา')}return out}
-const _kill=kill;
-kill=function(m){const r=_kill.apply(this,arguments);try{ensure();const d=m.d;let tk=0;
+mw('kill',function(_kill,m){const r=_kill(m);try{ensure();const d=m.d;let tk=0;
  if(d.boss){tk=1+(Math.random()<.5?1:0)+(m.wb?2:0);const chance=m.wb?.0005:.0001;if(Math.random()<chance){const ln=LINE(P.job),L=SKINS.filter(s=>BOSSONLY(s)&&!own(s.k)&&(!s.j||s.j.includes(ln)));if(L.length){const s=L[Math.random()*L.length|0];unlock(s.k);bigWin(s,'บอสดรอป 0.01%');save()}}}
  else if(d.mini)tk=Math.random()<.25?1:0;else if(m.elite){P.fq.el=(P.fq.el||0)+1;tk=Math.random()<.08?1:0}else tk=Math.random()*100<.4*(1+((typeof S!=='undefined'&&S.drop)||0)/100)?1:0;
- if(tk){P.fgt+=tk;txt(m.x,m.y-60,'ตั๋วกาชาแฟชั่น +'+tk,'#ff9ae0');msg('ได้ตั๋วกาชาแฟชั่น ×'+tk,'#ff9ae0')}}catch(e){console.error(e)}return r};
+ if(tk){P.fgt+=tk;txt(m.x,m.y-60,'ตั๋วกาชาแฟชั่น +'+tk,'#ff9ae0');msg('ได้ตั๋วกาชาแฟชั่น ×'+tk,'#ff9ae0')}}catch(e){console.error(e)}return r});
 // ---- UI ----
 let fTab='ward',fOwn=false,fSel=null,fRes=null;
 const zCost=()=>5000+PL()*200;
@@ -4593,7 +4605,7 @@ function fashAct2(v){ensure();const F=P.fash||(P.fash={}),[c,arg]=v.split(':');
  if(c==='zpull'){const z=zCost();if(P.z<z)return msg('Zeny ไม่พอ','#f99');P.z-=z;fRes=pull(1);save();return}
  if(c==='w'){const s=SKMAP[arg];if(!s)return;if(!own(s.k)){if(s.t===5){msg('ชุดนี้ได้จาก'+SRC(s)+'เท่านั้น','#f99');return}if(fSel!==s.k){fSel=s.k;return}if(P.fsh<SHC[s.t]){fSel=null;return msg('เศษผ้าไม่พอ (ต้องใช้ '+SHC[s.t]+')','#f99')}P.fsh-=SHC[s.t];P.fu[s.k]=1;fSel=null;msg('แลกได้ '+s.n,TCOL[s.t])}else fSel=null}
  fashAct(v)}
-const _act2=act;act=function(a,v){if(a==='nxf'){fashAct2(v);if(typeof refresh==='function')refresh();return}return _act2(a,v)};
+mw('act',function(_act2,a,v){if(a==='nxf'){fashAct2(v);if(typeof refresh==='function')refresh();return}return _act2(a,v)});
 st.textContent+=`.nxt{position:sticky;top:-2px;z-index:2;background:#16141a;padding:4px 0}.nxw{margin-left:auto;font-size:12px}.nxw b{color:#ffd36a}
 .nxc.lk img{filter:brightness(.32) saturate(.4)}.nxc.lk b{opacity:.75}.nxc em{font-style:normal;font-size:10px;color:#e8c07a;margin-top:2px}.nxc.sel{border-color:#ffd36a}
 .nxgacha .mach{margin:2px auto 8px;width:max-content;padding:8px 18px;border-radius:10px;border:2px solid #f0c060;background:linear-gradient(#ff7ac8,#8a3aa8);color:#fff;font-weight:700;text-shadow:0 2px 0 #4a1a5a;box-shadow:0 0 18px rgba(255,120,200,.45)}

@@ -24,9 +24,9 @@ it('evost',{n:'ศิลาวิวัฒน์',t:'etc',p:40000,mc:'#ffd36a'})
   {t:'ผู้พิทักษ์ผลึก',d:'รอยแยกปิดลงแล้ว ชื่อของเจ้าถูกจารึกไว้ในหอวีรชน แต่ผลึกยังคงเรียกหาผู้พิทักษ์ จงฝึกฝนต่อไป ล่าบอสโลก ครองปราสาท และไต่หอคอยให้สูงที่สุด'})}
 {const _r=sReady;sReady=function(){const c=STORY[P.story];if(c&&c.g){const g=c.g;if(g.k==='dg')return Object.values(P.dgClr||{}).reduce((a,b)=>a+b,0)>=g.n;if(g.k==='ar')return(P.arR||0)>=g.n;if(g.k==='wb')return(P.wbk||0)>=g.n;if(g.k==='cs')return csAny()}return _r()}}
 {const _g=sgoal;sgoal=function(c){const g=c.g;if(g.k==='dg')return'เคลียร์ดันเจี้ยนใดก็ได้ 1 ครั้ง';if(g.k==='ar')return'ขึ้นแรงก์ '+AR_RANK[g.n]+' ในอารีน่า (ตอนนี้ '+AR_RANK[P.arR||0]+')';if(g.k==='wb')return'ร่วมล้มบอสโลก 1 ตัว (อีเวนต์โลก)';if(g.k==='cs')return'ยึดปราสาท 1 แห่ง';return _g(c)}}
-{const _a=act;act=function(a,v){
+{mw('act',function(_a,a,v){
  if(a==='pevo'){const q=pet();if(!q||q.ev||q.lv<50||!q.aw||cnt('evost')<1||P.z<100000)return;decId('evost',1);P.z-=100000;q.ev=1;calc();RT.pet=null;fx(P.x,P.y,120,'#ffd36a',1.2);ban(MB[q.id].n+' วิวัฒนาการ!');save();refresh();return}
  if(a==='ptsw'){if(P.sworn||P.z<200000||ptBond(v)<10)return;P.z-=200000;P.sworn=v;fx(P.x,P.y,100,'#ffb0d0',1);ban('สาบานเป็นคู่หูกับ '+v+'!');msg(v+': ต่อจากนี้ ข้าจะอยู่ข้างเจ้าเสมอ','#ffc8e0');if(!(P.party||[]).some(p=>p.n===v)&&(P.party||[]).length<PT_MAX){const r=ROSTER.find(x=>x.n===v);const pm={n:v,role:r.role,left:PT_DUR};(P.party=P.party||[]).push(pm);RT.bots.push(ptMk(pm))}save();refresh();return}
- return _a(a,v)}}
+ return _a(a,v)})}
 TITLES.push({id:'t_wb',n:'ผู้ล้มภัยพิบัติ',d:'ล้มบอสโลกได้ 5 ตัว',c:()=>(P.wbk||0)>=5,b:{atkPct:3,matkPct:3,hpPct:3}},{id:'t_guard',n:'ผู้พิทักษ์ผลึก',d:'จบเนื้อเรื่องภาค 2',c:()=>P.story>=STORY.length-1,b:{str:3,agi:3,vit:3,int:3,dex:3,luk:3}});
 

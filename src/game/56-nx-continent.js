@@ -14,10 +14,8 @@ if(typeof buildMinis==='function')try{buildMinis()}catch(e){}
 try{if(P&&P.limbo&&P.limbo.length){const left=[];for(const q of P.limbo){if(!IT[q.e.id]){try{catUse(q.e.id)}catch(_){}}if(IT[q.e.id]){if(q.slot==='stall'){(P.stall=P.stall||[]).push({e:q.e,t:q.t||1})}else if(q.slot&&!P.eq[q.slot])P.eq[q.slot]=q.e;else P.inv.push(q.e)}else left.push(q)}const lost=left.filter(q=>/^g[a-z0-9]{8,}$/.test(q.e.id)),keep=left.filter(q=>!lost.includes(q));if(lost.length){const z=lost.length*80000;P.z+=z;setTimeout(()=>{try{msg('ไอเทมสุ่ม '+lost.length+' ชิ้นที่ข้อมูลเสียหาย ถูกแปลงเป็นเงินชดเชย +'+fmt(z)+' z','#ffd36a')}catch(e){}},3500)}left.length=0;left.push(...keep);P.limbo=left;if(typeof calc==='function')calc();if(left.length)setTimeout(()=>{try{msg('ไอเทมที่ระบบไม่รู้จัก (เก็บไว้ไม่ลบ): '+left.map(q=>q.e.id).join(', '),'#ff9a7a');window.__rep&&window.__rep('ไอเทมที่ระบบไม่รู้จัก (เก็บไว้ ไม่ลบ): '+left.map(q=>(q.slot||'กระเป๋า')+'='+q.e.id).join(', '))}catch(e){}},3000)}}catch(e){console.error(e)}
 try{if(P&&P._pm){const[pm,px,py]=P._pm;delete P._pm;if(MAPS[pm])setTimeout(()=>{try{enterMap(pm,px,py)}catch(e){console.error(e)}},0)}}catch(e){}
 return{first,base}}catch(e){console.error('continent',e);return null}})();
-const _em=enterMap;
-enterMap=function(i,x,y){const M=MAPS[i];if(M&&M.minLv&&PL()<M.minLv){msg('ต้องเป็น Lv '+M.minLv+' ขึ้นไปถึงจะเข้า '+M.n+' ได้','#ff8a7a');if(RT.portT!=null)RT.portT=gt+2;P.y=Math.max(P.y,90);P.y=Math.min(P.y,1300);return}
- _em.apply(this,arguments);if(M&&M.nx){[...(M.mobs||[]).map(q=>q[0]),M.mvp,M.night].forEach(k=>k&&MB[k]&&loadMon(MB[k].spr));for(const mm of RT.mobs)if(mm.d&&mm.d.mini&&mm.d.spr)loadMon(mm.d.spr)}};
-const _nm=newMob;
-newMob=function(id){const m=_nm(id);if(m&&m.d&&m.d.nx){m.exp=Math.round(m.exp*1.6)}return m};
+mw('enterMap',function(_em,i,x,y){const M=MAPS[i];if(M&&M.minLv&&PL()<M.minLv){msg('ต้องเป็น Lv '+M.minLv+' ขึ้นไปถึงจะเข้า '+M.n+' ได้','#ff8a7a');if(RT.portT!=null)RT.portT=gt+2;P.y=Math.max(P.y,90);P.y=Math.min(P.y,1300);return}
+ _em(i,x,y);if(M&&M.nx){[...(M.mobs||[]).map(q=>q[0]),M.mvp,M.night].forEach(k=>k&&MB[k]&&loadMon(MB[k].spr));for(const mm of RT.mobs)if(mm.d&&mm.d.mini&&mm.d.spr)loadMon(mm.d.spr)}});
+mw('newMob',function(_nm,id){const m=_nm(id);if(m&&m.d&&m.d.nx){m.exp=Math.round(m.exp*1.6)}return m});
 
 

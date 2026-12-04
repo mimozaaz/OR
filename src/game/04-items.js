@@ -33,7 +33,7 @@ function usePot(t,auto){if(gt<RT.potT||P.dead)return;const id=t==='hp'?bestPot()
 function refLine(e){const d=IT[e.id];return e&&e.r&&d&&d.t==='eq'?refTxt(d,e.r):''}
 function itemName(e){const d=IT[e.id];return(e.r?'+'+e.r+' ':'')+(e.q&&d.t==='eq'&&QN[e.q]?QN[e.q]+' ':'')+d.n+(d.sl?` [${(e.c||[]).length}/${d.sl}]`:'')}
 const bonusTxt=b=>b?Object.entries(b).map(([k,v])=>`${BL[k]||k} +${v}`).join(', '):'';
-function eqInfo(d){const a=[];if(d.wt)a.push(WT[d.wt]);if(d.atk)a.push('ATK '+d.atk);if(d.matk)a.push('MATK '+d.matk);if(d.def)a.push('DEF '+d.def);if(d.b)a.push(bonusTxt(d.b));if(d.lv>1)a.push('Lv '+d.lv);return a.join(' · ')}
+function eqInfo_core(d){const a=[];if(d.wt)a.push(WT[d.wt]);if(d.atk)a.push('ATK '+d.atk);if(d.matk)a.push('MATK '+d.matk);if(d.def)a.push('DEF '+d.def);if(d.b)a.push(bonusTxt(d.b));if(d.lv>1)a.push('Lv '+d.lv);return a.join(' · ')}
 const cardsTxt=e=>e.c&&e.c.length?'การ์ด: '+e.c.map(c=>IT[c].n.replace('การ์ด','')).join(', ')+' · ':'';
 const useTxt=d=>d.fish>=0?'ปลา · ทำอาหารที่ชาวประมงเฒ่า หรือขาย':d.fish===-2?'เหยื่อตกปลา':d.mat?'วัตถุดิบ · ใช้ที่นักปรุงยาและช่างหลอม':d.t==='etc'?'ใช้ตีบวกที่ช่าง':d.hp?'ฟื้น HP '+d.hp+(d.hpP?' + '+d.hpP+'% ของ MaxHP':''):d.spr?'ฟื้น SP '+d.spr:d.cure?'แก้สถานะผิดปกติทั้งหมด':d.endow?'อาวุธเป็นธาตุ'+ELN[d.endow]+' 5 นาที':d.fx==='town'?'กลับเมืองทันที':'สุ่มตำแหน่งในแมพ';
 function allEq(){return[...Object.entries(P.eq).filter(([s,e])=>e).map(([s,e])=>['e'+s,e]),...P.inv.map((e,i)=>['i'+i,e]).filter(([r,e])=>IT[e.id].t==='eq')]}

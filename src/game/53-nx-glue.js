@@ -106,7 +106,7 @@ const st=document.createElement('style');st.textContent=`.nxf .sub{margin:0 0 6p
 .nxc.on{border-color:#f0d060;box-shadow:0 0 0 2px #f0d060,0 0 14px rgba(240,208,96,.6)}.nxc i{position:absolute;right:4px;top:4px;background:#f0c040;color:#1a1208;font-size:10px;padding:1px 5px;border-radius:4px;font-style:normal}`;
 document.head.appendChild(st);
 WIN.skin=()=>['ชุดแฟชั่น',fashHTML()];
-const _act=act;act=function(a,v){if(a==='nxf'){fashAct(v);if(typeof refresh==='function')refresh();return}return _act(a,v)};
+
 // ---- town ground restyle (cobble plaza + dirt + lush grass) ----
 const _gg=genGround;
 genGround=function(i){const G=_gg(i);try{const M=MAPS[i];if(!M.town)return G;const N=G.N,g=G.c.getContext('2d'),im=g.getImageData(0,0,N,N),d=im.data,T=G.T;

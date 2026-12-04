@@ -45,15 +45,15 @@ function ptTick(dt,M){if(!P||!P.party||!P.party.length||M.town||P.dead)return;
  for(const pm of P.party.slice()){pm.left-=dt;if(pm.left<=60&&!pm.warn){pm.warn=1;msg('สัญญาของ '+pm.n+' เหลือไม่ถึง 1 นาที (ต่อได้ที่สมาคมทหารรับจ้าง)','#ffd36a')}
   if(pm.left<=0){P.party.splice(P.party.indexOf(pm),1);RT.bots=RT.bots.filter(b=>b.pm!==pm);msg(pm.n+': หมดสัญญาแล้ว ไว้จ้างข้าใหม่นะ','#ffd36a');ban(pm.n+' หมดสัญญา')}}}
 // hooks
-{const _mh=mobHit;mobHit=function(m,mul,aoe){const tk=ptAct('tank');if(tk&&D(tk,P)<260&&!P.dead){const sh=ptBond(tk.n)>=5?.4:.3;_mh(m,mul*(1-sh),aoe);const a=Math.max(1,Math.round(m.atk*mul*sh*.55));tk.hp-=a;txt(tk.x,tk.y-50,a,'#ff9a9a');if(tk.hp<=0){tk.down=gt+18;tk.hp=0;msg(tk.n+' ล้มลง! (ลุกใน 18 วิ)','#f99');RT.shk=4}}else _mh(m,mul,aoe)}}
-{const _die=die;die=function(){const h=ptAct('heal');if(h&&gt>(RT.resT||0)){RT.resT=gt+(ptBond(h.n)>=5?180:300);P.dead=false;calc();P.hp=Math.round(S.maxhp*.45);RT.pst={};fx(P.x,P.y,80,'#fff2a0',1);ban(h.n+' ชุบชีวิตคุณ!');msg(h.n+': ยังไม่ถึงเวลาตายหรอกนะ','#fff2a0');RT.hitT=gt;return}_die()}}
-{const _k=kill;kill=function(m){_k(m);const L=ptBots().filter(b=>!(b.down>gt));if(!L.length)return;P.pbond=P.pbond||{};for(const b of L){const o=ptBond(b.n);P.pbond[b.n]=(P.pbond[b.n]||0)+(m.d.boss?20:m.d.mini?8:1);const n=ptBond(b.n);if(n>o){ban('สนิทกับ '+b.n+' Lv '+n+'!');msg(b.n+' สนิทกับคุณมากขึ้น (พลัง +6%)'+(n===5?' · ปลดล็อกความสามารถพิเศษ!':''),'#bfe8c0')}}}}
-{const _em=enterMap;enterMap=function(i,x,y){_em(i,x,y);spawnParty()}}
+{mw('mobHit',function(_mh,m,mul,aoe){const tk=ptAct('tank');if(tk&&D(tk,P)<260&&!P.dead){const sh=ptBond(tk.n)>=5?.4:.3;_mh(m,mul*(1-sh),aoe);const a=Math.max(1,Math.round(m.atk*mul*sh*.55));tk.hp-=a;txt(tk.x,tk.y-50,a,'#ff9a9a');if(tk.hp<=0){tk.down=gt+18;tk.hp=0;msg(tk.n+' ล้มลง! (ลุกใน 18 วิ)','#f99');RT.shk=4}}else _mh(m,mul,aoe)})}
+{mw('die',function(_die){const h=ptAct('heal');if(h&&gt>(RT.resT||0)){RT.resT=gt+(ptBond(h.n)>=5?180:300);P.dead=false;calc();P.hp=Math.round(S.maxhp*.45);RT.pst={};fx(P.x,P.y,80,'#fff2a0',1);ban(h.n+' ชุบชีวิตคุณ!');msg(h.n+': ยังไม่ถึงเวลาตายหรอกนะ','#fff2a0');RT.hitT=gt;return}_die()})}
+{mw('kill',function(_k,m){_k(m);const L=ptBots().filter(b=>!(b.down>gt));if(!L.length)return;P.pbond=P.pbond||{};for(const b of L){const o=ptBond(b.n);P.pbond[b.n]=(P.pbond[b.n]||0)+(m.d.boss?20:m.d.mini?8:1);const n=ptBond(b.n);if(n>o){ban('สนิทกับ '+b.n+' Lv '+n+'!');msg(b.n+' สนิทกับคุณมากขึ้น (พลัง +6%)'+(n===5?' · ปลดล็อกความสามารถพิเศษ!':''),'#bfe8c0')}}})}
+{mw('enterMap',function(_em,i,x,y){_em(i,x,y);spawnParty()})}
 {function botKill(b,m){const d=m.d;m.hp=0;m.dead=true;m.gone=1;m.dieT=gt;m.st={};m.bot=null;if(RT.tg===m){RT.tg=null;RT.pend=null}RT.shk=8;fx(m.x,m.y,120,(b.skin&&b.skin.aura)||'#ff6a4a',.9);
  if(d.boss){if(!m.sum)P.mvp[P.map]=Date.now()+10*60000;ban(b.n+' แย่ง MVP '+d.n+' ไปได้!');msg(b.n+' (Lv'+b.lv+') ลาสต์ฮิต '+d.n+' · บอสเกิดใหม่ใน 10 นาที','#ff9a7a')}
  else{if(!m.sum){P.minit=P.minit||{};P.minit[P.map]=Date.now()+180000}ban(b.n+' ปราบมินิบอส '+d.n+' ไปก่อน!')}
  b.emo='♪';b.emE=gt+3;txt(b.x,b.y-64,'ปราบได้!','#ffd36a',1);for(const o of RT.bots)if(o._as===m){o.mode=o._m||'fight';o._as=null}}
-const _ub=updBots;updBots=function(dt,M){ptTick(dt,M);stlTick(dt);_ub(dt,M)}}
+mw('updBots',function(_ub,dt,M){ptTick(dt,M);stlTick(dt);_ub(dt,M)})}
 
 // ---- player stall ----
 const STL_T=[{n:'ขายถูก',m:.9,p:.3},{n:'ราคาตลาด',m:1.4,p:.12},{n:'โก่งราคา',m:2.2,p:.04}];
@@ -81,13 +81,13 @@ WIN.stall=()=>{const tb=RT.tab==='add'?'add':'shop',L=P.stall||[];let h=tabs([['
   if((P.stLog||[]).length)h+='<h4>ขายล่าสุด</h4>'+P.stLog.map(l=>`<p class="sub">${l.b} ซื้อ ${l.n} · +${fmt(l.z)} z</p>`).join('')}
  else{const I=P.inv.map((e,i)=>[e,i]).filter(([e])=>IT[e.id]&&IT[e.id].p>0);h+=L.length>=stlMax()?'<p class="empty">แผงเต็มแล้ว</p>':I.length?I.map(([e,i])=>{const v=stlVal(e),q=IT[e.id].t==='eq'?1:(e.q||1);return row(icI(e.id)+(IT[e.id].t==='eq'?itemName(e):IT[e.id].n)+(q>1?' ×'+q:''),'ขายร้าน NPC '+fmt(sellP(IT[e.id]))+' z',STL_T.map((t,k)=>`<button data-a="stladd" data-v="${i},${k}">${t.n}<br>${fmt(Math.round(v*t.m*(line(P.job).includes('merch')?1.1:1)))}</button>`).join(''))}).join(''):'<p class="empty">ไม่มีของในกระเป๋า</p>'}
  return['แผงขายของของฉัน',h]};
-{const _a=act;act=function(a,v){
+{mw('act',function(_a,a,v){
  if(a==='ptyh'){const r=ROSTER[+v],w=ptWage();P.party=P.party||[];if(!r||P.party.length>=PT_MAX||P.z<w||P.party.some(p=>p.n===r.n))return;P.z-=w;const pm={n:r.n,role:r.role,left:PT_DUR};P.party.push(pm);const b=ptMk(pm);RT.bots.push(b);fx(b.x,b.y,40,PROLE[r.role].c,.6);msg(r.n+': '+r.say[0],'#bfe8c0');ban('จ้าง '+r.n+' เข้าทีม!');save();refresh();return}
  if(a==='ptyx'){const pm=(P.party||[])[+v],w=ptWage();if(!pm||P.z<w)return;P.z-=w;pm.left+=PT_DUR;pm.warn=0;msg('ต่อสัญญา '+pm.n+' อีก 30 นาที','#bfe8c0');save();refresh();return}
  if(a==='ptyf'){const pm=(P.party||[])[+v];if(!pm)return;P.party.splice(+v,1);RT.bots=RT.bots.filter(b=>b.pm!==pm);msg(pm.n+' ออกจากทีมแล้ว','#aaa');save();refresh();return}
  if(a==='stladd'){const[i,k]=v.split(',').map(Number),e=P.inv[i];P.stall=P.stall||[];if(!e||P.stall.length>=stlMax())return;if(P.eq&&Object.values(P.eq).includes(e))return;P.inv.splice(i,1);RT.dirty=1;P.stall.push({e,t:k});if(!P.stT)P.stT=Date.now();msg('วางขาย '+(IT[e.id].t==='eq'?itemName(e):IT[e.id].n)+' ('+STL_T[k].n+')','#ffd36a');save();refresh();return}
  if(a==='stlrm'){const s=(P.stall||[])[+v];if(!s)return;P.stall.splice(+v,1);if(IT[s.e.id].t==='eq')P.inv.push(s.e);else addItem(s.e.id,s.e.q||1);RT.dirty=1;save();refresh();return}
- return _a(a,v)}}
+ return _a(a,v)})}
 NPC.push({n:'สมาคมทหารรับจ้าง',a:'party',x:170,y:730,c:'#3a4a6a',h:'#c8c8d8'},{n:'แผงขายของของฉัน',a:'stall',x:500,y:880,c:'#8a6a2a',h:'#3a2a1a'});
 NJ.party='knight';NJ.stall='merch';
 

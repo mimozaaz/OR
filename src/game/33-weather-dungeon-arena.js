@@ -63,10 +63,10 @@ function arEnd(win,why){const a=RT.ar;if(!a)return;RT.ar=null;if(a.m&&!a.m.dead)
  if(win){const hc=5+r*2;P.hc=(P.hc||0)+hc;P.arS=(P.arS||0)+1;P.arWin=(P.arWin||0)+1;let up='';if(P.arS>=3&&r<AR_RANK.length-1){P.arR=r+1;P.arS=0;up=' · เลื่อนเป็นแรงก์'+AR_RANK[r+1]+'!'}
   dropLoot('zeny',P.x,P.y+20,Math.round(PL()*R(80,120)*(1+r*.2)));ban('ชนะ!'+(up?up.replace(' · ',' '):''));msg('ชนะในอารีน่า! +'+hc+' เหรียญวีรชน'+up+' · ออกทางประตูด้านล่าง','#ffd36a')}
  else{P.arS=Math.max(0,(P.arS||0)-1);ban('แพ้');msg('แพ้ในอารีน่า ('+why+') · ดาวลด 1 · ไม่เสีย EXP','#f99')}save()}
-{const _k=kill;kill=function(m){_k(m);if(m.ar&&RT.ar)arEnd(true)}}
-{const _die=die;die=function(){if(P.map===ARI&&RT.ar){arEnd(false,'ล้ม');P.dead=false;P.hp=Math.round(S.maxhp*.5);RT.pst={};RT.tg=null;enterMap(0,500,620);return}_die();if(P.dead&&P.map===DGI&&RT.dg){RT.dg=null;msg('ดันเจี้ยนล้มเหลว...','#f99')}}}
-{const _em=enterMap;enterMap=function(i,x,y){_em(i,x,y);wxRoll(MAPS[i],true)}}
-{const _ub=updBots;updBots=function(dt,M){wxTick(dt,M);dgTick(dt);arTick();_ub(dt,M)}}
+{mw('kill',function(_k,m){_k(m);if(m.ar&&RT.ar)arEnd(true)})}
+{mw('die',function(_die){if(P.map===ARI&&RT.ar){arEnd(false,'ล้ม');P.dead=false;P.hp=Math.round(S.maxhp*.5);RT.pst={};RT.tg=null;enterMap(0,500,620);return}_die();if(P.dead&&P.map===DGI&&RT.dg){RT.dg=null;msg('ดันเจี้ยนล้มเหลว...','#f99')}})}
+{mw('enterMap',function(_em,i,x,y){_em(i,x,y);wxRoll(MAPS[i],true)})}
+{mw('updBots',function(_ub,dt,M){wxTick(dt,M);dgTick(dt);arTick();_ub(dt,M)})}
 // windows
 WIN.dungeon=()=>{const u=dayUse('dgDay');let h=`<p class="sub">5 ห้อง: ฝูงมอน → ผู้คุม → ห้องกับดัก → มินิบอส → บอส · เวลา 10 นาที · วันละ ${DG_DAY} รอบ (เหลือ ${Math.max(0,DG_DAY-u)}) · ผ่านแต่ละห้องฟื้น 30% · จบได้หีบใหญ่ + เหรียญวีรชน (เคลียร์ครั้งแรก +20)</p>`;
  h+=DGS.map((g,i)=>row(`<span style="color:${g.c}">${g.n}</span> <span class="lv">มอน Lv ~${g.lv}</span>`,`ต้องการ Base Lv ${g.min}+`+((P.dgClr||{})[i]?` · เคลียร์แล้ว ${P.dgClr[i]} ครั้ง`:' · ยังไม่เคยเคลียร์'),`<button data-a="dgs" data-v="${i}" ${PL()>=g.min&&u<DG_DAY?'':'disabled'}>เข้า</button>`)).join('');
@@ -75,11 +75,11 @@ WIN.arena=()=>{const r=P.arR||0,u=dayUse('arDay');let h=`<p class="sub">ดว�
  h+=row(`แรงก์: <b style="color:#ffd36a">${AR_RANK[r]}</b>`,`ดาว ${'★'.repeat(P.arS||0)}${'☆'.repeat(3-(P.arS||0))} · ชนะทั้งหมด ${P.arWin||0} ครั้ง · รางวัลต่อครั้ง ${5+r*2} เหรียญ`,`<button data-a="ars" ${u<AR_DAY&&PL()>=10?'':'disabled'}>ท้าดวล</button>`);
  h+='<h4>ลำดับแรงก์</h4><p class="sub">'+AR_RANK.map((n,i)=>i===r?`<b style="color:#ffd36a">${n}</b>`:n).join(' → ')+'</p>';
  return['อารีน่าวีรชน',h+hcShop()]};
-{const _a=act;act=function(a,v){
+{mw('act',function(_a,a,v){
  if(a==='dgs'){dgStart(+v);return}
  if(a==='ars'){arStart();return}
  if(a==='hcb'){const[id,q,c,n]=HCS[+v];if((P.hc||0)<c)return;P.hc-=c;if(id==='CHEST'){hideWin(true);chest(P.x,P.y+40,PL(),2)}else{addItem(id,q);refresh()}msg('แลก '+n+' แล้ว','#ffd36a');save();return}
- return _a(a,v)}}
+ return _a(a,v)})}
 NPC.push({n:'ประตูดันเจี้ยน',a:'dungeon',x:850,y:400,c:'#4a2a2a',h:'#2a1a1a'},{n:'อารีน่าวีรชน',a:'arena',x:150,y:330,c:'#6a5a2a',h:'#c8a050'});NJ.dungeon='assassin';NJ.arena='sword';
 TITLES.push({id:'t_dg',n:'ผู้พิชิตดันเจี้ยน',d:'เคลียร์ดันเจี้ยนครบทั้ง 4 แห่ง',c:()=>DGS.every((g,i)=>(P.dgClr||{})[i]),b:{str:3,int:3,hpPct:6}},{id:'t_ar',n:'เทพสงครามแห่งอารีน่า',d:'ขึ้นแรงก์ตำนานในอารีน่า',c:()=>(P.arR||0)>=8,b:{atkPct:5,matkPct:5,crit:3}});
 

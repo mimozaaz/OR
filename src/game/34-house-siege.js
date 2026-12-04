@@ -69,8 +69,8 @@ function drawEmp(x,y,f){const b=Math.sin(gt*2)*3;cx.globalAlpha=.3;el(x,y,30,10,
  cx.globalAlpha=.25+Math.sin(gt*3)*.1;cx.fillStyle='#ffe08a';cx.beginPath();cx.arc(x,y-42+b,30,0,7);cx.fill();cx.globalAlpha=1;if(f<1){cx.fillStyle='#000';cx.fillRect(x-24,y+8,48,5);cx.fillStyle='#ffd36a';cx.fillRect(x-23,y+9,46*Math.max(0,f),3)}}
 {const _dn=drawNode;drawNode=function(n){if(n.k!=='EMP')return _dn(n);const s=RT.cs;drawEmp(n.x,n.y,s?s.hp/s.mhp:1);if(s)ptxt(n.x,n.y+26,'เอ็มพีเรียมของคุณ '+Math.ceil(s.hp)+'%','#ffd36a','600 11px Kanit,sans-serif')}}
 {const _gt=gatherTick;gatherTick=function(dt,M){if(RT.gn&&RT.gn.k==='EMP')RT.gn=null;return _gt.apply(this,arguments)}}
-{const _ub=updBots;updBots=function(dt,M){hsTick();csTick(dt);_ub(dt,M)}}
-{const _die=die;die=function(){_die();if(P.dead&&RT.cs){const s=RT.cs;RT.cs=null;RT.mobs.forEach(m=>{if(m.csm&&!m.dead){m.dead=true;m.gone=1}});if(s.mode==='def'){const st=(P.cs||{})[s.k];if(st){st.own=false;st.threat=false;calc()}msg('คุณล้ม ปราสาทถูกยึดคืน','#f99')}else msg('บุกปราสาทล้มเหลว','#f99')}}}
+{mw('updBots',function(_ub,dt,M){hsTick();csTick(dt);_ub(dt,M)})}
+{mw('die',function(_die){_die();if(P.dead&&RT.cs){const s=RT.cs;RT.cs=null;RT.mobs.forEach(m=>{if(m.csm&&!m.dead){m.dead=true;m.gone=1}});if(s.mode==='def'){const st=(P.cs||{})[s.k];if(st){st.own=false;st.threat=false;calc()}msg('คุณล้ม ปราสาทถูกยึดคืน','#f99')}else msg('บุกปราสาทล้มเหลว','#f99')}})}
 // windows
 WIN.house=()=>{const H=P.house;if(!H)return['นายหน้าบ้าน',`<p class="sub">ซื้อบ้านของตัวเอง แต่งด้วยเฟอร์นิเจอร์ที่ให้สเตตัสถาวร · นอนพักรับบัฟ EXP · ปลูกสมุนไพรไว้ทำยาเอง (โตแม้ปิดเกม)</p>`+row(HLV[0].n,`วางเฟอร์นิเจอร์ได้ ${HLV[0].f} ชิ้น · แปลงผัก ${HLV[0].g} แปลง`,`<button data-a="hsbuy" ${P.z>=HLV[0].p?'':'disabled'}>ซื้อ<br>${fmt(HLV[0].p)} z</button>`)];
  const L=HLV[H.lv],tb=['room','craft','garden'].includes(RT.tab)?RT.tab:'room';let h=tabs([['room','ห้อง ('+H.f.length+'/'+L.f+')'],['craft','ช่างไม้'],['garden','แปลงสมุนไพร']],tb);
@@ -93,7 +93,7 @@ WIN.siege=()=>{csDaily();const u=dayUse('csDay2');let h=`<p class="sub">บุ�
   if(own&&s.threat)btn=`<button data-a="csdef" data-v="${k}">ป้องกัน!</button>`;else if(own)btn=`<button data-a="cscol" data-v="${k}" ${s.col===dToday()?'disabled':''}>${s.col===dToday()?'เก็บแล้ว':'เก็บรายได้'}</button>`;else btn=`<button data-a="csatk" data-v="${k}" ${PL()>=c.lv-15&&u<CS_DAY?'':'disabled'}>บุก</button>`;
   return row(`<span style="color:${c.c}">${c.n}</span> <span class="lv">Lv ${c.lv}</span>`,(own?(s.threat?'<b style="color:#ff9a6a">⚔ กำลังถูกท้าทาย! ป้องกันภายในวันนี้</b>':'<b style="color:#7af08a">คุณคือลอร์ด</b> · รายได้ '+fmt(c.lv*500)+' z/วัน'):'ครอบครองโดย '+c.g)+` · แนะนำ Lv ${c.lv}+ (เข้าได้ที่ ${c.lv-15})`,btn)}).join('');
  return['กองบัญชาการสงคราม',h]};
-{const _a=act;act=function(a,v){
+{mw('act',function(_a,a,v){
  if(a==='hsbuy'){if(P.house||P.z<HLV[0].p)return;P.z-=HLV[0].p;P.house={lv:0,f:[],g:[]};P.furn=[];ban('ได้บ้านหลังแรก!');save();refresh();return}
  if(a==='hsup'){const n=HLV[P.house.lv+1];if(!n||P.z<n.p)return;P.z-=n.p;P.house.lv++;ban('ขยายเป็น '+n.n+'!');save();refresh();return}
  if(a==='hscr'){const[id,n,mat,z]=FURN[+v];if(P.house.f.includes(id)||(P.furn||[]).includes(id))return;if(!Object.entries(mat).every(([k,q])=>k==='HC'?(P.hc||0)>=q:k==='CASTLE'?csAny():cnt(k)>=q)||P.z<z)return;
@@ -106,7 +106,7 @@ WIN.siege=()=>{csDaily();const u=dayUse('csDay2');let h=`<p class="sub">บุ�
  if(a==='csatk'){csStart(+v,'atk');return}
  if(a==='csdef'){csStart(+v,'def');return}
  if(a==='cscol'){csCollect(+v);return}
- return _a(a,v)}}
+ return _a(a,v)})}
 NPC.push({n:'นายหน้าบ้าน',a:'house',x:700,y:900,c:'#5a4a3a',h:'#8a6a4a'},{n:'กองบัญชาการสงคราม',a:'siege',x:600,y:300,c:'#6a2a2a',h:'#c8c8c8'});NJ.house='merch';NJ.siege='knight';
 TITLES.push({id:'t_lord',n:'ลอร์ดแห่งปราสาท',d:'ครอบครองปราสาทได้ 1 แห่ง',c:()=>csAny(),b:{hpPct:4,def:5}},{id:'t_home',n:'นักแต่งบ้าน',d:'ความสบายในบ้านถึง 80',c:()=>hComfort()>=80,b:{vit:3,spPct:5}});
 

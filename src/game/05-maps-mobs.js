@@ -2,7 +2,7 @@
 // GDD balance (F1/F2): normal mobs hit softer early, HP growth eases after Lv 45 where shop weapons stop
 const BAL={xk:.3,cbStep:.005,cbMax:40,ak0:.48,ak1:.22,akL:50,hg:.0055,gap:.04,gapMax:.6,lowE:.05,lowMin:.2};
 const mobAK=lv=>BAL.ak0+BAL.ak1*Math.min(1,lv/BAL.akL),mobHG=lv=>1-BAL.hg*Math.max(0,lv-45);
-function newMob(id){const d=MB[id],lv=d.lv,bm=d.boss||d.mini,hp=Math.round((20+2*lv**1.75)*d.hpM*(bm?1:.75*mobHG(lv)));
+function newMob_core(id){const d=MB[id],lv=d.lv,bm=d.boss||d.mini,hp=Math.round((20+2*lv**1.75)*d.hpM*(bm?1:.75*mobHG(lv)));
  const m={d,lv,hp:d.boss?hp*1.6|0:hp,mhp:d.boss?hp*1.6|0:hp,atk:Math.round((5+lv*2+lv**1.6*.25)*d.atkM*(bm?1:mobAK(lv))),def:Math.round(lv*.5*d.defM),mdef:Math.round(lv*.4*(d.ghost?2:1)),flee:Math.round(lv*1.1+(d.flee||0)),hit:Math.round(lv*1.5+15),
   exp:Math.round((1.2*lv**1.9+2)*(d.boss?d.hpM*1.2:Math.max(1,d.hpM))),r:13*d.sz,ph:Math.random()*6,cd:1,sk:5,wt:R(0,3),fx:1,agg:0,hf:0};
  if(!d.boss&&!d.mini&&!d.n2&&Math.random()<.012){m.elite=1;m.hp=m.mhp=m.mhp*4;m.exp*=5}placeMob(m);return m}
@@ -30,7 +30,7 @@ function genDeco(i){const M=MAPS[i],r=rng(i*99+7),a=[];RT.solid=[];
  const G=RT.gnd,TA=(x,y)=>G?G.T[cl(y/PX|0,0,G.N-1)*G.N+cl(x/PX|0,0,G.N-1)]:0;
  for(let k=0;k<110;k++){const x=r()*M.sz,y=r()*M.sz;if(M.portals.some(p=>Math.hypot(x-p.x,y-p.y)<90))continue;const kd=M.dk[(r()*M.dk.length)|0],t=TA(x,y);if(t>=2||(t===1&&kd!=='tuft'&&kd!=='bone'))continue;a.push({x,y,k:kd,s:.8+r()*.4,v:k%3,c:kd==='flower'?['#8a3a4a','#9a8a4a','#a8a090'][k%3]:M.tc})}
  return a}
-function enterMap(i,x,y){RT.rush=null;if(RT.wev&&RT.wev.k==='boss')RT.wev=null;if(RT.loot.length){RT.loot.forEach(l=>addItem(l.id,l.amt||1));msg('เก็บของที่ตกอยู่ให้แล้ว '+RT.loot.length+' ชิ้น','#d8f0ff');RT.loot=[]}
+function enterMap_core(i,x,y){RT.rush=null;if(RT.wev&&RT.wev.k==='boss')RT.wev=null;if(RT.loot.length){RT.loot.forEach(l=>addItem(l.id,l.amt||1));msg('เก็บของที่ตกอยู่ให้แล้ว '+RT.loot.length+' ชิ้น','#d8f0ff');RT.loot=[]}
  P.map=i;P.x=x;P.y=y;RT.gen++;RT.path=null;RT.pet=null;loadMon(pSpr());{const q=pet();if(q)loadMon(MB[q.id].spr||q.id)}RT.tg=RT.mv=RT.npc=RT.pend=null;RT.q=[];RT.fx=[];RT.tx=[];RT.portT=gt+1;
  const first=!P.vis.includes(i);if(first)P.vis.push(i);const M=MAPS[i];if(first&&LORE[i]){ban(M.n);msg(LORE[i],'#e8d8ff')}RT.gnd=GND(i);RT.deco=genDeco(i);bakeFlat();for(let t=0;t<300&&blocked(P.x,P.y);t++){P.x=cl(P.x+R(-40,40),20,M.sz-20);P.y=cl(P.y+R(-40,40),20,M.sz-20)}RT.bots=genBots(i);RT.bots.forEach(b=>{for(let t=0;t<40&&b.mode!=='vend'&&blocked(b.x,b.y);t++){b.x=R(100,M.sz-100);b.y=R(M.town?430:100,M.sz-100)}});initAmb();
  if(M.mvp&&P.mvp[i]==null)P.mvp[i]=Date.now()+120000;

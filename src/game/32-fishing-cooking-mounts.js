@@ -73,7 +73,7 @@ function drawMount(){const o=P.mnt&&MOUNTS[P.mnt];if(!o||P.dead)return;loadMon(o
 // food use
 {const _u=useItem;useItem=function(i){const e=P.inv[i],d=e&&IT[e.id];if(d&&d.food&&!P.dead){RT.food={id:e.id,b:d.food.b,t:gt+d.food.dur};calc();dec(i);fx(P.x,P.y,50,d.mc,.6);msg('กิน'+d.n+': '+bonusTxt(d.food.b)+' '+Math.round(d.food.dur/60)+' นาที','#ffd36a');refresh();return}return _u(i)}}
 {const _ig=itGlyph;itGlyph=function(id){const d=IT[id];if(d&&d.fish!=null)return d.fish===-2?['drop',d.mc]:['fish',d.mc];if(d&&d.food)return['heart',d.mc];return _ig(id)}}
-{const _ub=updBots;updBots=function(dt,M){fishTick(dt);_ub(dt,M)}}
+{mw('updBots',function(_ub,dt,M){fishTick(dt);_ub(dt,M)})}
 // windows
 WIN.fish=()=>{const tb=['shop','cook','book'].includes(RT.tab)?RT.tab:'shop',rod=P.rod||0;let h=tabs([['shop','เบ็ด/เหยื่อ'],['cook','ทำอาหาร'],['book','สมุดปลา']],tb);
  if(tb==='shop'){h+=`<p class="sub">จุดตกปลา 🎣 มี 3 จุดในทุกแมพ แตะแล้วเดินไปตกได้เลย · ทักษะตกปลา Lv ${flv()} · ตกได้แล้ว ${P.fcnt||0} ตัว · ปลาแต่ละแมพไม่เหมือนกัน และทุกแมพมี <b style="color:#ffd36a">ปลาในตำนาน</b> 1 ชนิด</p><h4>คันเบ็ด (ตอนนี้: ${RODS[rod].n})</h4>`;
@@ -90,7 +90,7 @@ WIN.mount=()=>{const own=P.mounts||[];let h=`<p class="sub">ขี่แล้�
  h+=Object.entries(MOUNTS).map(([k,o])=>{const has=own.includes(k),kc=(P.kc||{})[o.m]||0,req=o.fish?cnt(o.fish)>=1:kc>=o.kc,rq=o.fish?`ต้องมี ${IT[o.fish].n} 1 ตัว (${cnt(o.fish)}/1)`:`ล่า ${MB[o.m]?MB[o.m].n:o.m} ${Math.min(kc,o.kc)}/${o.kc} ตัว`;
   return row(o.n+` <span class="lv">ความเร็ว +${o.s}%</span>`,has?(P.mnt===k?'<b style="color:#7af08a">กำลังขี่</b>':'ฝึกแล้ว'):rq+` · ค่าฝึก ${fmt(o.z)} z`,has?(P.mnt===k?'':`<button data-a="mride" data-v="${k}">ขี่</button>`):`<button data-a="mbuy" data-v="${k}" ${req&&P.z>=o.z?'':'disabled'}>ฝึก</button>`)}).join('');
  return['คอกพาหนะ · '+fmt(P.z)+' z',h]};
-{const _a=act;act=function(a,v){
+{mw('act',function(_a,a,v){
  if(a==='frod'){const i=+v,r=RODS[i];if(!r||i!==(P.rod||0)+1||P.z<r.p||(r.leg&&fLegCnt()<r.leg))return;P.z-=r.p;P.rod=i;ban('ได้ '+r.n+'!');save();refresh();return}
  if(a==='fbait'){const q=+v,z=q*60;if(P.z<z)return msg('Zeny ไม่พอ','#f99');P.z-=z;addItem('f_bait',q);msg('ซื้อเหยื่อ '+q+' ชิ้น');refresh();return}
  if(a==='fbt'){P.fbait=P.fbait===false;refresh();return}
@@ -98,7 +98,7 @@ WIN.mount=()=>{const own=P.mounts||[];let h=`<p class="sub">ขี่แล้�
   for(const[k,q]of ing){if(k==='LEG'){const L=Object.values(FLEG).map(x=>x[0]).filter(x=>cnt(x)>0).sort((a,b)=>IT[a].p-IT[b].p);decId(L[0],1)}else decId(k,q)}addItem(id,1);msg('ทำ '+n+' สำเร็จ!','#ffd36a');save();refresh();return}
  if(a==='mbuy'){const o=MOUNTS[v];if(!o||(P.mounts||[]).includes(v))return;const kc=(P.kc||{})[o.m]||0;if(o.fish?cnt(o.fish)<1:kc<o.kc)return;if(P.z<o.z)return msg('Zeny ไม่พอ','#f99');P.z-=o.z;if(o.fish)decId(o.fish,1);(P.mounts=P.mounts||[]).push(v);P.mnt=v;loadMon(o.m);calc();ban('ได้พาหนะ '+o.n+'!');fx(P.x,P.y,70,'#ffd36a',.8);save();refresh();return}
  if(a==='mride'){P.mnt=v||null;if(v)loadMon(MOUNTS[v].m);calc();msg(v?'ขี่'+MOUNTS[v].n:'ลงจากพาหนะแล้ว','#bfe8ff');save();refresh();return}
- return _a(a,v)}}
+ return _a(a,v)})}
 NPC.push({n:'ชาวประมงเฒ่า',a:'fish',x:860,y:850,c:'#2a4a6a',h:'#d8d8d8'},{n:'คอกพาหนะ',a:'mount',x:120,y:880,c:'#6a4a2a',h:'#3a2a1a'});
 NJ.fish='hunter';NJ.mount='knight';
 if(P&&P.mnt)loadMon((MOUNTS[P.mnt]||{}).m);

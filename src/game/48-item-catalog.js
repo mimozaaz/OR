@@ -45,16 +45,16 @@ function catPick(il,rar,fam){const A=(CIDX[fam]||CIDX.sword)[Math.min(5,rar)];if
 {const _g=genItem;genItem=function(il,rar,fam,boss){if(!boss&&Math.random()<.7){const id=catPick(il,rar,fam||gFam());if(id)return id}return _g(il,rar,fam,boss)}}
 function secDrop(src,lv,x,y){let L=SEC.filter(id=>CATD[id].src===src&&Math.abs(CATD[id].il-lv)<=12);if(!L.length)L=SEC.filter(id=>CATD[id].src===src).sort((a,b)=>Math.abs(CATD[a].il-lv)-Math.abs(CATD[b].il-lv)).slice(0,3);if(!L.length)return;const own=L.filter(id=>CATD[id].fam===gFam()),P2=own.length&&Math.random()<.6?own:L,id=P2[RI(0,P2.length-1)];catUse(id);dropLoot(id,x,y,1);fx(x,y,100,GRC[6],1.1);msg('✦ มีแสงประหลาดพุ่งออกมา...','#ff9af0')}
 function bsDrop(m){const L=BSET[m.d.id];if(!L)return;const own=L.filter(id=>{const d=CATD[id];return d.s!=='w'||d.fam===gFam()}),P2=Math.random()<.7?own:L,id=P2[RI(0,P2.length-1)];catUse(id);dropLoot(id,m.x,m.y,1);fx(m.x,m.y,90,GRC[CATD[id].gr],1);ban('ของบอส: '+CATD[id].n+'!')}
-{const _k=kill;kill=function(m){const r=_k(m);try{if(!m||m.pkk)return r;const d=m.d,inst=P.map===TWI||P.map===DGI;
+{mw('kill',function(_k,m){const r=_k(m);try{if(!m||m.pkk)return r;const d=m.d,inst=P.map===TWI||P.map===DGI;
  if(d.boss){if(Math.random()<.10)bsDrop(m);if(Math.random()<.015)secDrop(1,m.lv,m.x,m.y)}
  else if(d.mini){if(Math.random()<.03)bsDrop(m);if(Math.random()<.005)secDrop(2,m.lv,m.x,m.y)}
- else if(Math.random()<(inst?.001:.0002))secDrop(inst?5:0,m.lv,m.x,m.y)}catch(e){}return r}}
+ else if(Math.random()<(inst?.001:.0002))secDrop(inst?5:0,m.lv,m.x,m.y)}catch(e){}return r})}
 {const _pk=pkKill;pkKill=function(m){const r=_pk(m);try{if(m.fh&&m.tier==='god'&&Math.random()<.03)secDrop(3,m.lv,m.x,m.y)}catch(e){}return r}}
 {const _c=chest;chest=function(x,y,lv,tier,...a){const r=_c(x,y,lv,tier,...a);try{if(Math.random()<.015*(tier||1))secDrop(P.map===TWI||P.map===DGI?5:4,lv,x,y)}catch(e){}return r}}
-{const _ei=eqInfo;eqInfo=function(d){let s=_ei(d);try{if(d&&(d.cat||d.bs||d.sec)){const fd=P.fd||{};
+{mw('eqInfo',function(_ei,d){let s=_ei(d);try{if(d&&(d.cat||d.bs||d.sec)){const fd=P.fd||{};
  if(d.sec)s=s.replace(' · ของบอส','').replace(/ค้นพบแล้ว [\d,]+ ชิ้น/,`✦ ตำนานลับ · ที่มา: ${SECS[d.src]} · ค้นพบ ${SEC.filter(i=>fd[i]).length}/${SEC.length}`);
  else if(d.bs){const L=BSET[d.bs]||[];s=s.replace(/ค้นพบแล้ว [\d,]+ ชิ้น/,`ชุด${MB[d.bs].n} · เก็บได้ ${L.filter(i=>fd[i]).length}/${L.length} ชิ้น · ดรอปยากจาก${MB[d.bs].boss?'MVP':'มินิบอส'}`)}
- else{const f=d.fam,n=CFAM.includes(f)?CIDX[f].flat().filter(i=>fd[i]).length:0;s=s.replace(/ค้นพบแล้ว [\d,]+ ชิ้น/,`สมุดไอเทม${CFN[f]||''} ${n}/1,050`)}}}catch(e){}return s}}
+ else{const f=d.fam,n=CFAM.includes(f)?CIDX[f].flat().filter(i=>fd[i]).length:0;s=s.replace(/ค้นพบแล้ว [\d,]+ ชิ้น/,`สมุดไอเทม${CFN[f]||''} ${n}/1,050`)}}}catch(e){}return s})}
 // item book
 WIN.ibook=()=>{const fd=P.fd||{},T=['line','boss','sec'].includes(RT.tab)?RT.tab:'line';let h=tabs([['line','สายอาชีพ'],['boss','ของบอส'],['sec','ตำนานลับ']],T);
  const tc=(id)=>{const d=CATD[id];return`<span style="color:${GRC[d.gr]}">${esc(d.n)}</span>`};

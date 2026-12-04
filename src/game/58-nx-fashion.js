@@ -33,11 +33,10 @@ setInterval(()=>{try{if(!P||!P.job)return;ensure();const now=Date.now(),dt=(now-
  if(new Date().getHours()===3&&MAPS[P.map]&&MAPS[P.map].town&&dt<10)P.fq.am=(P.fq.am||0)+dt;checkQuests()}catch(e){}},2000);
 function rollTier(){P.fpity++;if(P.fpity>=80){P.fpity=0;return 4}let r=Math.random()*100;for(const[t,w]of RATE){if((r-=w)<0){if(t===4)P.fpity=0;return t}}return 1}
 function pull(n){const out=[];for(let i=0;i<n;i++){const t=rollTier(),L=gachaPool().filter(s=>s.t===t),s=L[Math.random()*L.length|0];const nw=unlock(s.k);out.push([s.k,nw]);if(s.t>=4&&nw)bigWin(s,'กาชา')}return out}
-const _kill=kill;
-kill=function(m){const r=_kill.apply(this,arguments);try{ensure();const d=m.d;let tk=0;
+mw('kill',function(_kill,m){const r=_kill(m);try{ensure();const d=m.d;let tk=0;
  if(d.boss){tk=1+(Math.random()<.5?1:0)+(m.wb?2:0);const chance=m.wb?.0005:.0001;if(Math.random()<chance){const ln=LINE(P.job),L=SKINS.filter(s=>BOSSONLY(s)&&!own(s.k)&&(!s.j||s.j.includes(ln)));if(L.length){const s=L[Math.random()*L.length|0];unlock(s.k);bigWin(s,'บอสดรอป 0.01%');save()}}}
  else if(d.mini)tk=Math.random()<.25?1:0;else if(m.elite){P.fq.el=(P.fq.el||0)+1;tk=Math.random()<.08?1:0}else tk=Math.random()*100<.4*(1+((typeof S!=='undefined'&&S.drop)||0)/100)?1:0;
- if(tk){P.fgt+=tk;txt(m.x,m.y-60,'ตั๋วกาชาแฟชั่น +'+tk,'#ff9ae0');msg('ได้ตั๋วกาชาแฟชั่น ×'+tk,'#ff9ae0')}}catch(e){console.error(e)}return r};
+ if(tk){P.fgt+=tk;txt(m.x,m.y-60,'ตั๋วกาชาแฟชั่น +'+tk,'#ff9ae0');msg('ได้ตั๋วกาชาแฟชั่น ×'+tk,'#ff9ae0')}}catch(e){console.error(e)}return r});
 // ---- UI ----
 let fTab='ward',fOwn=false,fSel=null,fRes=null;
 const zCost=()=>5000+PL()*200;
@@ -68,7 +67,7 @@ function fashAct2(v){ensure();const F=P.fash||(P.fash={}),[c,arg]=v.split(':');
  if(c==='zpull'){const z=zCost();if(P.z<z)return msg('Zeny ไม่พอ','#f99');P.z-=z;fRes=pull(1);save();return}
  if(c==='w'){const s=SKMAP[arg];if(!s)return;if(!own(s.k)){if(s.t===5){msg('ชุดนี้ได้จาก'+SRC(s)+'เท่านั้น','#f99');return}if(fSel!==s.k){fSel=s.k;return}if(P.fsh<SHC[s.t]){fSel=null;return msg('เศษผ้าไม่พอ (ต้องใช้ '+SHC[s.t]+')','#f99')}P.fsh-=SHC[s.t];P.fu[s.k]=1;fSel=null;msg('แลกได้ '+s.n,TCOL[s.t])}else fSel=null}
  fashAct(v)}
-const _act2=act;act=function(a,v){if(a==='nxf'){fashAct2(v);if(typeof refresh==='function')refresh();return}return _act2(a,v)};
+mw('act',function(_act2,a,v){if(a==='nxf'){fashAct2(v);if(typeof refresh==='function')refresh();return}return _act2(a,v)});
 st.textContent+=`.nxt{position:sticky;top:-2px;z-index:2;background:#16141a;padding:4px 0}.nxw{margin-left:auto;font-size:12px}.nxw b{color:#ffd36a}
 .nxc.lk img{filter:brightness(.32) saturate(.4)}.nxc.lk b{opacity:.75}.nxc em{font-style:normal;font-size:10px;color:#e8c07a;margin-top:2px}.nxc.sel{border-color:#ffd36a}
 .nxgacha .mach{margin:2px auto 8px;width:max-content;padding:8px 18px;border-radius:10px;border:2px solid #f0c060;background:linear-gradient(#ff7ac8,#8a3aa8);color:#fff;font-weight:700;text-shadow:0 2px 0 #4a1a5a;box-shadow:0 0 18px rgba(255,120,200,.45)}
