@@ -2444,7 +2444,7 @@ function drawDeco(o){cx.save();cx.translate(o.x,o.y);cx.scale(o.s,o.s);
 function drawPortal(p){const a=gt*2;cx.save();cx.translate(p.x,p.y);for(let i=0;i<3;i++){cx.globalAlpha=.5-i*.12;cx.strokeStyle=['#6fd0ff','#a8e8ff','#ffffff'][i];cx.lineWidth=3;cx.beginPath();cx.ellipse(0,0,22-i*6,9-i*2.5,0,a+i,a+i+4.5);cx.stroke()}cx.globalAlpha=.25;el(0,0,24,10,'#6fd0ff');cx.globalAlpha=1;cx.restore();label(p.x+(p.x<100?40:p.x>900?-40:0),p.y-22,(p.x<100?'◀ ':'')+MAPS[p.to].n+(p.x>900?' ▶':''),'#bfeaff')}
 function draw(){if(!P||!S)return;const M=MAPS[P.map],sz=M.sz;
  const cam=(p,v,ex)=>{const lo=-40,hi=sz-v+40+ex;return lo>hi?(sz-v+ex)/2:cl(p,lo,hi)};
- const Z=RT.z=(W<600?Math.max(1,Math.round(PX*1.1*DPR))/(PX*DPR):1)*(P.zm||(Math.min(W,H)<600?(W<H?1.6:1.3):1)),VW=W/Z,VH=H/Z;RT.cx=cam(P.x-VW/2,VW,0);RT.cy=cam(P.y-VH*.46,VH,90/Z);RT.cx=Math.round(RT.cx*Z)/Z;RT.cy=Math.round(RT.cy*Z)/Z;
+ const Z=RT.z=(W<600?Math.max(1,Math.round(PX*1.1*DPR))/(PX*DPR):1)*(P.zm||1),VW=W/Z,VH=H/Z;RT.cx=cam(P.x-VW/2,VW,0);RT.cy=cam(P.y-VH*.46,VH,90/Z);RT.cx=Math.round(RT.cx*Z)/Z;RT.cy=Math.round(RT.cy*Z)/Z;
  cx.fillStyle=M.town?'#15181a':shade(M.g,-.6);cx.fillRect(0,0,W,H);
  cx.save();cx.scale(Z,Z);cx.translate(-RT.cx+(Math.random()-.5)*RT.shk*2,-RT.cy+(Math.random()-.5)*RT.shk*2);
  cx.imageSmoothingEnabled=false;const G=RT.gnd;if(G){const sx=cl(Math.floor(RT.cx/PX)-1,0,G.N),sy=cl(Math.floor(RT.cy/PX)-1,0,G.N),sw=Math.min(G.N-sx,Math.ceil(VW/PX)+3),sh=Math.min(G.N-sy,Math.ceil(VH/PX)+3);if(sw>0&&sh>0)cx.drawImage(G.c,sx,sy,sw,sh,sx*PX,sy*PX,sw*PX,sh*PX)}
@@ -4239,7 +4239,7 @@ kill=function(m){const r=_kill.apply(this,arguments);try{ensure();const d=m.d;le
 // ---- UI ----
 let fTab='ward',fOwn=false,fSel=null,fRes=null;
 const zCost=()=>5000+PL()*200;
-function tabs(){return`<div class="nxr nxt">${[['ward','ตู้เสื้อผ้า'],['gacha','กาชา'],['quest','เควสลับ']].map(([k,n])=>`<button class="${fTab===k?'on':''}" data-a="nxf" data-v="tab:${k}">${n}</button>`).join('')}<button data-a="nxf" data-v="zm">กล้อง ${P.zm?('×'+P.zm):'อัตโนมัติ'}</button><span class="nxw">ตั๋ว <b>${P.fgt}</b> · เศษผ้า <b>${P.fsh}</b> · มีแล้ว <b>${Object.keys(P.fu).length}</b>/${SKINS.length}</span></div>`}
+function tabs(){return`<div class="nxr nxt">${[['ward','ตู้เสื้อผ้า'],['gacha','กาชา'],['quest','เควสลับ']].map(([k,n])=>`<button class="${fTab===k?'on':''}" data-a="nxf" data-v="tab:${k}">${n}</button>`).join('')}<button data-a="nxf" data-v="zm">กล้อง ×${P.zm||1}</button><span class="nxw">ตั๋ว <b>${P.fgt}</b> · เศษผ้า <b>${P.fsh}</b> · มีแล้ว <b>${Object.keys(P.fu).length}</b>/${SKINS.length}</span></div>`}
 function card(s,extra){return`<img src="${preview(s)}"><b style="color:${TCOL[s.t]}">${s.n}</b><small>${TIERN[s.t]} · ${SKC[s.cat]}</small>${extra||''}`}
 function gachaHTML(){const res=fRes?`<div class="nxres">${fRes.map(([k,nw])=>{const s=SKMAP[k];return`<div class="nxc t${s.t} pop">${nw?'<i>NEW!</i>':''}${card(s,nw?'':`<em>ซ้ำ → เศษผ้า +${SHV[s.t]}</em>`)}</div>`}).join('')}</div>`:'';
  return`<div class="nxgacha"><div class="mach">ตู้กาชาแฟชั่น</div>
@@ -4261,7 +4261,7 @@ function wardHTML(){const F=P.fash||(P.fash={}),ln=LINE(P.job),w=P.eq&&P.eq.w&&I
 WIN.skin=()=>{ensure();return['ชุดแฟชั่น',`<div class="nxf">${tabs()}${fTab==='gacha'?gachaHTML():fTab==='quest'?questHTML():wardHTML()}</div>`]};
 function fashAct2(v){ensure();const F=P.fash||(P.fash={}),[c,arg]=v.split(':');
  if(c==='tab'){fTab=arg;fRes=null;fSel=null;return}
- if(c==='own'){fOwn=!fOwn;fPage=0;return}if(c==='zm'){const Zs=[0,1,1.3,1.6,2];P.zm=Zs[(Zs.indexOf(P.zm||0)+1)%Zs.length]||0;save();return}
+ if(c==='own'){fOwn=!fOwn;fPage=0;return}if(c==='zm'){const Zs=[1,1.3,1.6,2];P.zm=Zs[(Zs.indexOf(P.zm||1)+1)%Zs.length];save();return}
  if(c==='pull'){const n=+arg;if(P.fgt<n)return msg('ตั๋วไม่พอ (มี '+P.fgt+')','#f99');P.fgt-=n;fRes=pull(n);save();return}
  if(c==='zpull'){const z=zCost();if(P.z<z)return msg('Zeny ไม่พอ','#f99');P.z-=z;fRes=pull(1);save();return}
  if(c==='w'){const s=SKMAP[arg];if(!s)return;if(!own(s.k)){if(s.t===5){msg('ชุดนี้ได้จาก'+SRC(s)+'เท่านั้น','#f99');return}if(fSel!==s.k){fSel=s.k;return}if(P.fsh<SHC[s.t]){fSel=null;return msg('เศษผ้าไม่พอ (ต้องใช้ '+SHC[s.t]+')','#f99')}P.fsh-=SHC[s.t];P.fu[s.k]=1;fSel=null;msg('แลกได้ '+s.n,TCOL[s.t])}else fSel=null}
