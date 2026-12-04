@@ -4216,7 +4216,7 @@ function drawChar(o,a,L,x,y,isP){const an=anim(o,x,y,a);if(isP&&o!==RT._pv&&!a._
 const _dh=drawHero;
 drawHero=function(o,spr,a){try{if(P&&P.fashOff)return _dh(o,spr,a);let x=a.x!=null?a.x:o.x,y=a.y!=null?a.y:o.y;
  if(a.aura||a.glow){const c=a.aura||a.glow,a0=cx.globalAlpha,q=.5+.5*Math.sin(gt*3);cx.globalAlpha=a0*(.18+.14*q);el(x,y,20,7,c);cx.globalAlpha=a0}
- let L,isP=false;if(o===RT||o===RT._pv){L=playerLook();isP=true}if(o===RT&&P.mnt&&!P.dead&&MOUNTS[P.mnt])a.ride=1;if(a.ride&&MSPEC[P.mnt]&&NXM.seat){x=NXM.seat.x;y=NXM.seat.y+NXM.b*SC;a.rdir=NXM.dir}else if(o.j&&JOBS[o.j])L=botLook(o);else if(o.a&&o.n)L=npcLook(o);else return _dh(o,spr,a);
+ let L,isP=false;if(o===RT||o===RT._pv){L=playerLook();isP=true;if(o===RT&&P.mnt&&!P.dead&&MOUNTS[P.mnt])a.ride=1;if(a.ride&&MSPEC[P.mnt]&&NXM.seat){x=NXM.seat.x;y=NXM.seat.y+NXM.b*SC;a.rdir=NXM.dir}}else if(o.j&&JOBS[o.j])L=botLook(o);else if(o.a&&o.n)L=npcLook(o);else return _dh(o,spr,a);
  const gr=a.gear||(isP&&P.eq?{ref:Math.max((P.eq.w&&P.eq.w.r)||0,(P.eq.a&&P.eq.a.r)||0),fx:[]}:null);if(gr&&typeof drawGearBack==='function')drawGearBack(x,y,gr);RFX=gr&&gr.ref>=7?gr.ref:0;drawChar(o,a,L,x,y,isP);RFX=0;if(gr&&gr.fx&&gr.fx.length&&typeof gearEmit==='function')gearEmit(x,y,gr,gt-(a.atkT||-9)<.15);if(a.fam&&typeof drawFam==='function')drawFam(x,y,a.fx||1,a.fam,o);return true}catch(e){console.error(e);return _dh(o,spr,a)}};
 // ---- fashion window ----
 let fCat='all',fPage=0;const PER=24;const PVC={};
