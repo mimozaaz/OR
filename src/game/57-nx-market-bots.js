@@ -72,9 +72,9 @@ function botCast(b,m){const ln=LINE(b.j),L=BSK[ln]||BSK.novice,sk=L[RI(0,L.lengt
   x.hp-=dm;x.hf=gt+.1;txt(x.x,x.y-28*x.d.sz-6,dm,b.tier==='god'?'#ffd36a':'#ffe0a0',1);
   if(x.hp<=0){if(x.d.boss||x.d.mini)botKill(b,x);else{x.dead=true;x.rt=R(6,11);x.dieT=gt;x.bot=null;if(RT.tg===x)RT.tg=null}}}
   if(b.tg&&b.tg.dead)b.tg=null},k==='meteor'?450:200)}
-{mw('updBots',function(_u2,dt,M){const r=_u2(dt,M);try{for(const b of RT.bots){if(b.pm||b.tier==='newbie'||b.down>gt)continue;const m=b._as||(b.mode==='fight'?b.tg:null);if(!m||m.dead||m.gone)continue;
+{mw('updBots',function(_u2,dt,M){const r=_u2(dt,M);try{for(const b of RT.bots){if(b.pm||b.down>gt)continue;const m=b._as||(b.mode==='fight'?b.tg:null);if(!m||m.dead||m.gone)continue;
   if(Math.hypot(m.x-b.x,m.y-b.y)>(PROJ[(BSK[LINE(b.j)]||[[0,'']])[0][1]]?300:m.r+60))continue;
-  if(b.skT==null)b.skT=R(1,3);b.skT-=dt;if(b.skT<=0){b.skT=b.tier==='god'?R(2.2,3.5):b.tier==='vet'?R(3.5,5.5):R(6,9);botCast(b,m)}}}catch(e){console.error(e)}return r})}
+  if(b.skT==null)b.skT=R(1,3);b.skT-=dt;if(b.skT<=0){b.skT=b.tier==='god'?R(1.1,1.9):b.tier==='vet'?R(1.7,2.8):b.tier==='newbie'?R(4,6):R(2.5,4);botCast(b,m)}}}catch(e){console.error(e)}return r})}
 
 // --- PK: บอทในแมพหันมาตีผู้เล่นบ่อยขึ้น ---
 {const _pt=pkTick;pkTick=function(dt){_pt(dt);try{if(!P||!P.name||P.dead||!P.pkOn||!pkField())return;
