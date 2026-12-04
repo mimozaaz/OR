@@ -1488,10 +1488,6 @@ const WIN={
  story:()=>{const c=STORY[P.story],sh=STORY.slice(0,P.story).filter(c=>c.g&&c.g.k==='mvp').length,ok=sReady();
   return[`บทที่ ${P.story+1} · ${c.t}`,`<p>${c.d}</p>`+(c.g?row('เป้าหมาย',sgoal(c),'')+`<p class="sub">รางวัล: ${rewTxt(c.r)}</p><button class="wide" data-a="snext" ${ok?'':'disabled'}>${ok?'รับรางวัล แล้วไปบทต่อไป':'ยังทำไม่สำเร็จ'}</button>`:'')+`<p class="sub">เศษผลึกต้นกำเนิด ${sh}/6</p>`]},
  vend:()=>{const b=RT.vend;if(!b)return['ร้าน',''];const L=b.shop;return[`ร้านของ ${b.n} · ${fmt(P.z)} z`,`<p class="sub">ป้าย "${b.sign}" · ร้านในเมืองเปลี่ยนของทุกครั้งที่กลับเข้าเมือง</p>`+(L.length?L.map((o,i)=>{const d=IT[o.id];return row(icI(o.id)+`<span style="color:${rar({id:o.id,r:o.r||0})}">${(o.r?'+'+o.r+' ':'')+d.n}</span>`+(o.q?' ×'+o.q:''),fmt(o.p)+' z'+(o.q?' /ชิ้น':'')+' · '+(d.t==='eq'?SL[d.s]+' · '+eqInfo(d)+(d.el?' · ธาตุ'+ELN[d.el]:''):d.t==='card'?SL[d.s]+' · '+bonusTxt(d.b):useTxt(d)),`<button data-a="vbuy" data-v="${i}">ซื้อ</button>`)}).join(''):'<p class="empty">ขายหมดแล้ว</p>')]},
- skin:()=>{const K={look:'ร่างนักผจญภัย',dye:'ย้อมสีชุด',hat:'หมวก',fam:'เพื่อนติดตัว',aura:'ออร่า'};let h=`<div class="doll">${dollEl()}<div><b>${esc(P.name)}</b><span>ร่าง${lookOf()?'สกิน':JOBS[P.job].n}${P.wear.dye?' · '+SKINS.find(x=>x.id===P.wear.dye).n:''}${famOf()?' · มีเพื่อนติดตัว':''}</span></div></div><p class="sub">นำของดรอปมาแลก แต่งได้ 5 อย่างพร้อมกัน: ร่าง + สีชุด + หมวก + เพื่อนติดตัว + ออร่า · ย้อมสีได้กับทุกร่าง · เปลี่ยนแค่รูปลักษณ์ ไม่เพิ่มพลัง</p>`;
-  for(const k in K){h+=`<h4>${K[k]}</h4>`;for(const sk of SKINS.filter(x=>x.k===k&&!(k==='hat'&&HCUTE.includes(x.sh)&&!P.skins.includes(x.id)))){const own=P.skins.includes(sk.id),on=P.wear[k]===sk.id,ok=sk.cost.every(([id,q])=>cnt(id)>=q);
-   h+=row((sk.spr?thumb(sk.spr):`<img class="ic" src="${GI(sk.k==='dye'?'drop':sk.k==='fam'?'wing':sk.k==='look'?'star':sk.k==='body'?'armor':sk.k==='cape'?'cape':sk.k==='aura'?'sun':sk.k==='wing'?'wing':'helm',sk.c.length===7?sk.c:'#d9b46a')}" alt="">`)+sk.n,own?'มีแล้ว':sk.cost.map(([id,q])=>`${IT[id].n} ${Math.min(cnt(id),q)}/${q}`).join(' · '),own?`<button class="${on?'on':''}" data-a="skw" data-v="${sk.id}">${on?'ถอด':'ใส่'}</button>`:`<button data-a="skx" data-v="${sk.id}" ${ok?'':'disabled'}>แลก</button>`)}}
-  return['ช่างตัดชุด',h]},
  book:()=>{const tb=RT.tab||'mob';let h=tabs([['mob','มอนสเตอร์'],['card','การ์ด'],['title','ฉายา']],tb);
   if(tb==='mob'){const L=Object.values(MB).sort((a,b)=>a.lv-b.lv);h+=`<p class="sub">ค้นพบ ${L.filter(d=>P.kc[d.id]).length}/${L.length} · ปราบรวม ${fmt(tk())} ตัว</p>`+L.map(d=>{const mi=MAPS.findIndex(m=>(m.mobs||[]).some(x=>x[0]===d.id)||m.mvp===d.id||m.night===d.id),mn=mi>=0?MAPS[mi].n:'';return P.kc[d.id]?row(`${d.n} <span class="lv">Lv ${d.lv}</span>`,`${mn} · ธาตุ${ELN[d.el]}${d.boss?' · MVP':''}${d.n2?' · กลางคืน':''} · ปราบ ${fmt(P.kc[d.id])} · ดรอป: ${d.drops.map(x=>IT[x[0]].n).join(', ')}`,''):row('<span class="lock">???</span>',`Lv ${d.lv} · ${mn}${d.n2?' · กลางคืน':''}${d.boss?' · MVP':''}`,'')}).join('')}
   if(tb==='card'){const L=Object.keys(IT).filter(id=>IT[id].t==='card');h+=`<p class="sub">เก็บได้ ${cek()}/${L.length} แบบ</p>`+L.map(id=>P.ce[id]?row(IT[id].n,SL[IT[id].s]+' · '+bonusTxt(IT[id].b),''):row('<span class="lock">???</span>','ดรอปจาก '+(P.kc[id.slice(2)]?MB[id.slice(2)].n:'มอนที่ยังไม่เคยเจอ'),'')).join('')}
@@ -3050,6 +3046,7 @@ WIN.journey=()=>{const i=jIdx(),done=i>=JR.length;let h=`<p class="sub">เป�
   h+=JR.slice(i+1,i+4).map((j,k)=>row('ขั้น '+(i+2+k)+': '+j.t,j.d+' · '+jRw(j.r),'<span class="sub">ล็อก</span>')).join('');if(i+4<JR.length)h+=`<p class="sub">…อีก ${JR.length-i-4} ขั้นรออยู่</p>`}
  else h+=`<div class="item" style="border:1px solid #ffd36a"><div><b>เดินครบเส้นทางแล้ว · RENOWN ★ ${P.rn||0}</b><small>หลัง Lv 150 EXP จะสะสมเป็นเลเวล Renown ไม่มีรีเซ็ต · ทุกเลเวลพลังโจมตี/เวท/HP +1% (สูงสุด +50%) และได้ของหายาก ทุก 5 เลเวลได้เงินก้อน</small><small>ความคืบหน้า ${fmt(P.rnx||0)}/${fmt(rnNeed())} EXP</small></div></div>`;
  const cs=(P.capes||[]);h+='<h4>ตู้ผ้าคลุม</h4>'+row('ตามชุดที่สวม','ใช้ผ้าคลุมจากช่องผ้าคลุมจริง',`<button data-a="jcape" data-v="">${P.wear&&P.wear.cape!==undefined?'เลือก':'ใช้อยู่'}</button>`)+row('ไม่ใส่ผ้าคลุม','ซ่อนผ้าคลุม',`<button data-a="jcape" data-v="none">${P.wear&&P.wear.cape===null?'ใช้อยู่':'เลือก'}</button>`)+cs.map(c=>row(JCAPE[c],'รางวัลเส้นทางนักผจญภัย',`<button data-a="jcape" data-v="${c}">${P.wear&&P.wear.cape===c?'ใช้อยู่':'สวม'}</button>`)).join('');
+ const sg=P.wear&&P.wear.showGear;h+='<h4>การแสดงผล</h4>'+row('โชว์อุปกรณ์บนตัว','อาวุธสะพายหลัง เกราะไหล่ และลุคจากของบอส',`<button data-a="showgear">${sg?'เปิดอยู่':'ปิดอยู่'}</button>`);
  return['เส้นทางนักผจญภัย',h]};
 {mw('act',function(_a,a,v){if(a==='jclaim'){const j=jCur();if(!j||!j.c())return;const r=j.r;P.z+=r.z||0;(r.it||[]).forEach(([id,q])=>addItem(id,q));if(r.cape){P.capes=P.capes||[];if(!P.capes.includes(r.cape))P.capes.push(r.cape);P.wear=P.wear||{};P.wear.cape=r.cape}P.jr=jIdx()+1;RT.gl=null;ban('เส้นทาง ขั้น '+P.jr+': '+j.t);msg('ได้รับ '+jRw(r).replace(/<[^>]+>/g,''),'#ffd36a');if(typeof save==='function')save();refresh();return}
  if(a==='jcape'){P.wear=P.wear||{};if(v==='')delete P.wear.cape;else P.wear.cape=v==='none'?null:v;RT.gl=null;refresh();return}return _a(a,v)})}
@@ -3254,11 +3251,7 @@ function sigVF(id,tg){const s=SK[id];if(!s||s.t==='pas')return;if(!SIGMAP[id])si
 
 
 function lookGA(){const w=P.wear||{};if(w.showGear)return gaLookP();const c=w.cape&&GA_GAR[w.cape]?w.cape:null;return c?{w:null,a:null,g:c}:null}
-{const _sk=WIN.skin;WIN.skin=()=>{const r=_sk();let h=r[1];const w=P.wear||{},cs=P.capes||[];
- let x=`<h4>ผ้าคลุม</h4><p class="sub">ได้จากเส้นทางนักผจญภัย · ใส่ได้กับทุกร่าง</p>`+row('ไม่ใส่ผ้าคลุม','',`<button class="${!w.cape?'on':''}" data-a="jcape" data-v="none">${!w.cape?'ใช้อยู่':'เลือก'}</button>`)+(cs.length?cs.map(c=>row(`<img class="ic" src="${icIsrc('mant')}">`+JCAPE[c],'',`<button class="${w.cape===c?'on':''}" data-a="jcape" data-v="${c}">${w.cape===c?'ใช้อยู่':'ใส่'}</button>`)).join(''):'<p class="empty">ยังไม่มี · ทำเส้นทางนักผจญภัยครบทุก 5 ขั้นได้ 1 ผืน</p>');
- x+=`<h4>การแสดงผล</h4>`+row('โชว์อุปกรณ์บนตัว','อาวุธสะพายหลัง เกราะไหล่ และลุคจากของบอส (ปิด = หน้าตาตามสกินอย่างเดียว)',`<button class="${w.showGear?'on':''}" data-a="showgear">${w.showGear?'เปิดอยู่':'ปิดอยู่'}</button>`);
- return['ตู้เสื้อผ้า · สกิน',h+x]}}
-{mw('act',function(_a,a,v){if(a==='showgear'){P.wear=P.wear||{};P.wear.showGear=!P.wear.showGear;RT.gl=null;refresh();return}if(a==='jcape'&&v==='none'){P.wear=P.wear||{};P.wear.cape=null;RT.gl=null;refresh();return}if(a==='ocape'){openWin('skin');return}return _a(a,v)})}
+{mw('act',function(_a,a,v){if(a==='showgear'){P.wear=P.wear||{};P.wear.showGear=!P.wear.showGear;RT.gl=null;refresh();return}return _a(a,v)})}
 // ===== adaptive difficulty: normal monsters tune to the player's real power (early never harder than base, late keeps up with gear stacking) =====
 function dzT(){const L=PL();return{ttk:L<15?2.2:L<30?3:L<60?3.8:4.5,dmg:L<15?.04:L<30?.06:.08}}
 function dzGet(){return P.dz||(P.dz={hp:1,atk:1,ttk:0,dmg:0})}
@@ -4265,7 +4258,6 @@ const st=document.createElement('style');st.textContent=`.nxf .sub{margin:0 0 6p
 .nxc.t3{border-color:#7a4ab8}.nxc.t4{border-color:#c07a2a;background:radial-gradient(circle at 50% 40%,#4a3016,#121016 75%)}.nxc.t5{border-color:#c03030;background:radial-gradient(circle at 50% 40%,#5a1a1a,#121016 75%)}
 .nxc.on{border-color:#f0d060;box-shadow:0 0 0 2px #f0d060,0 0 14px rgba(240,208,96,.6)}.nxc i{position:absolute;right:4px;top:4px;background:#f0c040;color:#1a1208;font-size:10px;padding:1px 5px;border-radius:4px;font-style:normal}`;
 document.head.appendChild(st);
-WIN.skin=()=>['ชุดแฟชั่น',fashHTML()];
 
 // ---- town ground restyle (cobble plaza + dirt + lush grass) ----
 const _gg=genGround;

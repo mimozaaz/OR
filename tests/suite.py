@@ -316,6 +316,18 @@ def e8(b, e):
     r = ev(pg, f"({{own:(__T.P.mounts||[]).includes('{k}'),z:__T.P.z}})")
     return {'k': k, 'z0': z0, **r} if (r['own'] and r['z'] < z0) else False
 
+
+@case('E9')
+def e9(b, e):
+    pg = page(b, e); start(pg)
+    ev(pg, "__T.act('ocape')"); pg.wait_for_timeout(300)
+    h = ev(pg, "document.body.innerHTML")
+    has = ('data-a="jcape"' in h) and ('data-a="showgear"' in h)
+    s0 = ev(pg, "!!(__T.P.wear&&__T.P.wear.showGear)")
+    ev(pg, "__T.act('showgear')"); s1 = ev(pg, "!!(__T.P.wear&&__T.P.wear.showGear)")
+    sk = ev(pg, "(()=>{__T.act('win','skin');return document.body.innerHTML.includes('nxf')})()")
+    return {'cape_ui': has, 'toggle': [s0, s1], 'fashion': sk} if (has and s0 != s1 and sk) else False
+
 # ---------------- F ----------------
 @case('F2')
 def f2(b, e):
