@@ -203,7 +203,7 @@ button{touch-action:manipulation}button:active:not(:disabled){transform:scale(.9
 <div id="rpad"></div>
 <button id="ultb" data-a="ult" aria-label="ท่าไม้ตาย"><img src="i/fury.png" alt=""><small>0%</small></button>
 <div id="win" hidden><div class="wh"><b id="wt"></b><button id="wx" data-a="close" aria-label="ปิด">✕</button></div><div id="wb"></div></div>
-<script>window.__errs=[];window.__rep=function(m){window.dispatchEvent(new ErrorEvent('error',{message:m,lineno:0,colno:0}))};window.addEventListener('error',function(e){try{window.__errs.push('[v76] '+(e.message||'')+' @'+(e.lineno||'?')+':'+(e.colno||'?'));var d=document.getElementById('__eb');if(!d){d=document.createElement('div');d.id='__eb';d.style.cssText='position:fixed;left:8px;right:8px;bottom:90px;z-index:99999;background:#400c;color:#fdd;font:12px monospace;padding:8px;border:1px solid #f66;border-radius:6px;white-space:pre-wrap;max-height:40vh;overflow:auto';d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)}d.textContent='ERROR (แคปจอส่งให้ Claude · แตะเพื่อปิด)\n'+window.__errs.slice(-4).join('\n')}catch(_){}});</script><script>
+<script>window.__errs=[];window.__rep=function(m){window.dispatchEvent(new ErrorEvent('error',{message:m,lineno:0,colno:0}))};window.addEventListener('error',function(e){try{window.__errs.push('[v77] '+(e.message||'')+' @'+(e.lineno||'?')+':'+(e.colno||'?'));var d=document.getElementById('__eb');if(!d){d=document.createElement('div');d.id='__eb';d.style.cssText='position:fixed;left:8px;right:8px;bottom:90px;z-index:99999;background:#400c;color:#fdd;font:12px monospace;padding:8px;border:1px solid #f66;border-radius:6px;white-space:pre-wrap;max-height:40vh;overflow:auto';d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)}d.textContent='ERROR (แคปจอส่งให้ Claude · แตะเพื่อปิด)\n'+window.__errs.slice(-4).join('\n')}catch(_){}});</script><script>
 {
 const $=s=>document.querySelector(s);
 const cv=$('#c');let cx=cv.getContext('2d');
@@ -2527,7 +2527,11 @@ function ptTick(dt,M){if(!P||!P.party||!P.party.length||M.town||P.dead)return;
 {const _die=die;die=function(){const h=ptAct('heal');if(h&&gt>(RT.resT||0)){RT.resT=gt+(ptBond(h.n)>=5?180:300);P.dead=false;calc();P.hp=Math.round(S.maxhp*.45);RT.pst={};fx(P.x,P.y,80,'#fff2a0',1);ban(h.n+' ชุบชีวิตคุณ!');msg(h.n+': ยังไม่ถึงเวลาตายหรอกนะ','#fff2a0');RT.hitT=gt;return}_die()}}
 {const _k=kill;kill=function(m){_k(m);const L=ptBots().filter(b=>!(b.down>gt));if(!L.length)return;P.pbond=P.pbond||{};for(const b of L){const o=ptBond(b.n);P.pbond[b.n]=(P.pbond[b.n]||0)+(m.d.boss?20:m.d.mini?8:1);const n=ptBond(b.n);if(n>o){ban('สนิทกับ '+b.n+' Lv '+n+'!');msg(b.n+' สนิทกับคุณมากขึ้น (พลัง +6%)'+(n===5?' · ปลดล็อกความสามารถพิเศษ!':''),'#bfe8c0')}}}}
 {const _em=enterMap;enterMap=function(i,x,y){_em(i,x,y);spawnParty()}}
-{const _ub=updBots;updBots=function(dt,M){ptTick(dt,M);stlTick(dt);_ub(dt,M)}}
+{function botKill(b,m){const d=m.d;m.hp=0;m.dead=true;m.gone=1;m.dieT=gt;m.st={};m.bot=null;if(RT.tg===m){RT.tg=null;RT.pend=null}RT.shk=8;fx(m.x,m.y,120,(b.skin&&b.skin.aura)||'#ff6a4a',.9);
+ if(d.boss){if(!m.sum)P.mvp[P.map]=Date.now()+10*60000;ban(b.n+' แย่ง MVP '+d.n+' ไปได้!');msg(b.n+' (Lv'+b.lv+') ลาสต์ฮิต '+d.n+' · บอสเกิดใหม่ใน 10 นาที','#ff9a7a')}
+ else{if(!m.sum){P.minit=P.minit||{};P.minit[P.map]=Date.now()+180000}ban(b.n+' ปราบมินิบอส '+d.n+' ไปก่อน!')}
+ b.emo='♪';b.emE=gt+3;txt(b.x,b.y-64,'ปราบได้!','#ffd36a',1);for(const o of RT.bots)if(o._as===m){o.mode=o._m||'fight';o._as=null}}
+const _ub=updBots;updBots=function(dt,M){ptTick(dt,M);stlTick(dt);_ub(dt,M)}}
 
 // ---- player stall ----
 const STL_T=[{n:'ขายถูก',m:.9,p:.3},{n:'ราคาตลาด',m:1.4,p:.12},{n:'โก่งราคา',m:2.2,p:.04}];
@@ -4425,13 +4429,13 @@ const _a=act;act=function(a,v){
 const _gb=genBots;genBots=function(i){const B=_gb(i);try{const M=MAPS[i],base=parseInt(M.lv)||0;if(!M.town&&base){for(const b of B){if(b.mode!=='fight')continue;const t=b.tier;b.lv=Math.min(150,Math.max(b.lv,t==='god'?base+RI(8,18):t==='vet'?base+RI(2,10):t==='newbie'?b.lv:base+RI(0,8)))}
  for(let k=0;k<2;k++){const e=mkEvBot(R(150,M.sz-150),R(150,M.sz-150));delete e.ev;e.lv=Math.min(150,Math.max(e.lv,base+RI(5,15)));B.push(e)}}}catch(e){console.error(e)}return B};
 const _bp=botPow;botPow=function(b){let d=1;try{d=Math.max(1,dzGet().hp*.75)}catch(e){}return _bp(b)*d*({god:1.6,vet:1.4,newbie:1}[b.tier]||1.25)};
-const _ub=updBots;updBots=function(dt,M){const _r=_ub(dt,M);try{const B=RT.tg&&!RT.tg.dead&&RT.tg.d&&(RT.tg.d.boss||RT.tg.d.mini)?RT.tg:null;
- for(const b of RT.bots){if(b.pm||b.mode==='vend'||b.down>gt||!(b.tier==='god'||b.tier==='vet'||b.tier==='normal'))continue;
+const _ub=updBots;updBots=function(dt,M){const _r=_ub(dt,M);try{const PB=RT.tg&&!RT.tg.dead&&RT.tg.d&&(RT.tg.d.boss||RT.tg.d.mini)?RT.tg:null;let WB=null;for(const m of RT.mobs)if(!m.dead&&!m.gone&&(m.d.boss||m.d.mini)){WB=m;if(m.d.boss)break}
+ for(const b of RT.bots){if(b.pm||b.mode==='vend'||b.down>gt||!(b.tier==='god'||b.tier==='vet'||b.tier==='normal'))continue;const g=b.tier==='god'||b.tier==='vet',B=PB||(g?WB:null);
   if(b._as&&(!B||B!==b._as)){b.mode=b._m||'fight';b._as=null}
-  if(B&&!b._as&&(b.mode==='fight')&&Math.hypot(B.x-b.x,B.y-b.y)<650){b._m=b.mode;b.mode='idle';b._as=B;if(b.tg&&b.tg.bot===b)b.tg.bot=null;b.tg=null;txt(b.x,b.y-60,['ช่วยด้วย!','ลุยบอส!','มาแล้ว!'][RI(0,2)],'#bfe8ff')}
+  if(B&&!b._as&&(b.mode==='fight')&&Math.hypot(B.x-b.x,B.y-b.y)<(PB?650:950)){b._m=b.mode;b.mode='idle';b._as=B;if(b.tg&&b.tg.bot===b)b.tg.bot=null;b.tg=null;txt(b.x,b.y-60,PB?['แย่งบอส!','ลาสต์ฮิตเป็นของข้า!','ลุยบอส!'][RI(0,2)]:['เจอบอส!','MVP มาแล้ว!','ของข้า!'][RI(0,2)],'#ffb0a0')}
   if(b._as){const m=b._as,d=Math.hypot(m.x-b.x,m.y-b.y);if(d>m.r+40){step(b,m.x,m.y,(b.tier==='god'?190:150)*dt);b.mv=true}else{b.fx=m.x<b.x?-1:1;b.cd-=dt;if(b.cd<=0){b.cd=b.tier==='god'?R(.4,.6):R(.6,.9);b.sw=gt;b.hc=(b.hc||0)+1;
    let dm=Math.max(1,Math.round(botPow(b)*R(.85,1.15)*.35-m.def*.5));if(b.hc%4===0){dm*=2.2;fx(m.x,m.y,80,(b.skin&&b.skin.aura)||'#9ad8ff',.5);txt(b.x,b.y-60,'สกิล!','#ffd36a')}
-   dm=Math.min(dm,Math.max(0,m.hp-Math.ceil(m.mhp*.02)));if(dm>0){m.hp-=dm;m.hf=gt+.1;txt(m.x,m.y-28*m.d.sz-6,dm,b.tier==='god'?'#ffd36a':'#cfe0ff',b.tier==='god')}}}}}}catch(e){console.error(e)}return _r};
+   if(dm>0&&!m.dead){m.hp-=dm;m.hf=gt+.1;txt(m.x,m.y-28*m.d.sz-6,dm,b.tier==='god'?'#ffd36a':'#cfe0ff',b.tier==='god');if(m.hp<=0)botKill(b,m)}}}}}}catch(e){console.error(e)}return _r};
 }catch(e){console.error('market',e)}})();
 
 // ===== fashion unlocks: gacha / boss 0.01% / secret quests =====
