@@ -203,7 +203,7 @@ button{touch-action:manipulation}button:active:not(:disabled){transform:scale(.9
 <div id="rpad"></div>
 <button id="ultb" data-a="ult" aria-label="ท่าไม้ตาย"><img src="i/fury.png" alt=""><small>0%</small></button>
 <div id="win" hidden><div class="wh"><b id="wt"></b><button id="wx" data-a="close" aria-label="ปิด">✕</button></div><div id="wb"></div></div>
-<script>window.__errs=[];window.__rep=function(m){window.dispatchEvent(new ErrorEvent('error',{message:m,lineno:0,colno:0}))};window.addEventListener('error',function(e){try{window.__errs.push('[v83] '+(e.message||'')+' @'+(e.lineno||'?')+':'+(e.colno||'?'));var d=document.getElementById('__eb');if(!d){d=document.createElement('div');d.id='__eb';d.style.cssText='position:fixed;left:8px;right:8px;bottom:90px;z-index:99999;background:#400c;color:#fdd;font:12px monospace;padding:8px;border:1px solid #f66;border-radius:6px;white-space:pre-wrap;max-height:40vh;overflow:auto';d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)}d.textContent='ERROR (แคปจอส่งให้ Claude · แตะเพื่อปิด)\n'+window.__errs.slice(-4).join('\n')}catch(_){}});</script><script>
+<script>window.__errs=[];window.__rep=function(m){window.dispatchEvent(new ErrorEvent('error',{message:m,lineno:0,colno:0}))};window.addEventListener('error',function(e){try{window.__errs.push('[v84] '+(e.message||'')+' @'+(e.lineno||'?')+':'+(e.colno||'?'));var d=document.getElementById('__eb');if(!d){d=document.createElement('div');d.id='__eb';d.style.cssText='position:fixed;left:8px;right:8px;bottom:90px;z-index:99999;background:#400c;color:#fdd;font:12px monospace;padding:8px;border:1px solid #f66;border-radius:6px;white-space:pre-wrap;max-height:40vh;overflow:auto';d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)}d.textContent='ERROR (แคปจอส่งให้ Claude · แตะเพื่อปิด)\n'+window.__errs.slice(-4).join('\n')}catch(_){}});</script><script>
 {
 const $=s=>document.querySelector(s);
 const cv=$('#c');let cx=cv.getContext('2d');
@@ -1403,7 +1403,7 @@ function doCast(id,tg){const s=SK[id],l=P.sk[id],sp=s.sp(l);if(P.sp<sp)return ms
  if(tg&&!tg.dead)RT.tg=tg}
 
 // ================= QUESTS =================
-function oneQ(){const have=P.q.map(q=>q.m);const pool=Object.values(MB).filter(d=>!d.boss&&!d.mini&&!d.n2&&!have.includes(d.id)).sort((a,b)=>Math.abs(a.lv-PL())-Math.abs(b.lv-PL())).slice(0,5);
+function oneQ(){const have=P.q.map(q=>q.m);const pool=Object.values(MB).filter(d=>!d.boss&&!d.mini&&!d.n2&&!have.includes(d.id)&&!String(d.id).startsWith('pk_')&&mapOf(d.id)>=0).sort((a,b)=>Math.abs(a.lv-PL())-Math.abs(b.lv-PL())).slice(0,5);
  const d=pool[RI(0,pool.length-1)],n=RI(15,30);return{m:d.id,n,h:0,e:Math.round(expNext(Math.min(P.blv,98))*.008*n),z:d.lv*n*12}}
 function newQ(){P.q=[];for(let i=0;i<3;i++)P.q.push(oneQ())}
 const mapOf=id=>MAPS.findIndex(m=>m.mobs&&m.mobs.some(x=>x[0]===id));
@@ -1452,7 +1452,7 @@ const WIN={
    if(tb==='card')return row(icI(e.id)+`<span style="color:#f0a0e8">${d.n}</span>`+q,SL[d.s]+' · '+bonusTxt(d.b),`<button data-a="card" data-v="${i}">เสียบ</button>`);
    return row(icI(e.id)+d.n+q,useTxt(d).replace('ใช้ตีบวกที่ช่าง','')||('ขายได้ '+fmt(sellP(d))+' z'),'')}).join(''):'<p class="empty">ว่าง</p>';
   return['กระเป๋า · '+fmt(P.z)+' z',h]},
- q:()=>{if(!P.q.length)newQ();let h='<p class="sub">ล่าครบแล้วกดรับรางวัลได้ทุกที่</p>'+P.q.map((q,i)=>{const m=MB[q.m];return row(`ล่า ${m.n} <span class="lv">Lv ${m.lv}</span>`,`${q.h}/${q.n} ตัว · ${MAPS[mapOf(q.m)].n} · รางวัล ${fmt(q.e)} EXP + ${fmt(q.z)} z`,q.h>=q.n?`<button data-a="qturn" data-v="${i}">รับ</button>`:'')}).join('');
+ q:()=>{if(!P.q.length)newQ();P.q=P.q.map(q=>(String(q.m).startsWith('pk_')||!MB[q.m]||(mapOf(q.m)<0&&!MAPS.some(M=>M.night===q.m||M.mvp===q.m)))?oneQ():q);let h='<p class="sub">ล่าครบแล้วกดรับรางวัลได้ทุกที่</p>'+P.q.map((q,i)=>{const m=MB[q.m];return row(`ล่า ${m.n} <span class="lv">Lv ${m.lv}</span>`,`${q.h}/${q.n} ตัว · ${((MAPS[mapOf(q.m)])||MAPS.find(M=>M.night===q.m||M.mvp===q.m)||{n:'ทั่วไป'}).n} · รางวัล ${fmt(q.e)} EXP + ${fmt(q.z)} z`,q.h>=q.n?`<button data-a="qturn" data-v="${i}">รับ</button>`:'')}).join('');
   return['ภารกิจล่าค่าหัว',h+`<button class="wide" data-a="qnew">สุ่มภารกิจใหม่ทั้งหมด (${fmt(PL()*50)} z)</button>`]},
  sys:()=>{let code='';try{code=btoa(unescape(encodeURIComponent(JSON.stringify(P))))}catch(e){}
   return['ระบบ',`<p class="sub">เกมเซฟอัตโนมัติทุก 15 วินาทีในเครื่องนี้ · ย้ายเครื่องหรือกันเซฟหาย ให้คัดลอกโค้ดเซฟเก็บไว้</p><button class="wide" data-a="save">เซฟตอนนี้</button><h4>ประหยัดแบต</h4>`+row('โหมดประหยัดแบต','30 fps · ลดความละเอียดจอ · ลดเอฟเฟกต์ · เหมาะกับเล่นออโต้นานๆ บนเครื่องบิน',`<button class="${P.eco?'on':''}" data-a="eco">${P.eco?'เปิด':'ปิด'}</button>`)+`<h4>ไฟล์เซฟ (แนะนำ)</h4><p class="sub">${P.bkT?'สำรองล่าสุด '+new Date(P.bkT).toLocaleDateString('th-TH'):'ยังไม่เคยสำรองเซฟ'} · บน iPhone ไฟล์จะไปอยู่ในแอป "ไฟล์"</p><button class="wide" data-a="dlsave">ดาวน์โหลดไฟล์เซฟ</button><button class="wide" data-a="upbtn">โหลดเซฟจากไฟล์</button><input type="file" id="upsave" accept=".json,.txt,application/json,text/plain" hidden><h4>โค้ดเซฟ</h4><textarea id="exp" readonly>${code}</textarea><button class="wide" data-a="copy">คัดลอกโค้ดเซฟ</button><h4>โหลดเซฟจากโค้ด</h4><textarea id="imp" placeholder="วางโค้ดเซฟที่นี่"></textarea><button class="wide" data-a="imp">โหลดเซฟ</button><h4>เริ่มใหม่</h4><button class="wide" data-a="reset">${RT.rs?'แตะอีกครั้งเพื่อยืนยัน ลบตัวละครถาวร':'ลบตัวละครและเริ่มใหม่'}</button>`]},
@@ -2539,7 +2539,7 @@ const stlMax=()=>line(P.job).includes('merch')?12:10;
 const stlVal=e=>{const d=IT[e.id];return d.t==='eq'?d.p*(1+(e.r||0)*.6)*(1+(e.q||0)*.35)*((e.c&&e.c.length)?1.5:1):d.p};
 const stlPrice=s=>Math.max(1,Math.round(stlVal(s.e)*STL_T[s.t].m*(line(P.job).includes('merch')?1.1:1)));
 const stlQty=s=>IT[s.e.id].t==='eq'?1:(s.e.q||1);
-function stlRoll(s){const L=P.stall;if(Math.random()>=STL_T[s.t].p)return 0;const n=IT[s.e.id].t==='eq'?1:RI(1,Math.max(1,Math.ceil(stlQty(s)/3))),z=stlPrice(s)*n;
+function stlRoll(s){const L=P.stall;if(!IT[s.e.id])return 0;if(Math.random()>=STL_T[s.t].p)return 0;const n=IT[s.e.id].t==='eq'?1:RI(1,Math.max(1,Math.ceil(stlQty(s)/3))),z=stlPrice(s)*n;
  if(IT[s.e.id].t==='eq')L.splice(L.indexOf(s),1);else{s.e.q-=n;if(s.e.q<=0)L.splice(L.indexOf(s),1)}
  P.z+=z;P.stE=(P.stE||0)+z;(P.stLog=P.stLog||[]).unshift({b:BOTN[RI(0,BOTN.length-1)],n:(n>1?n+'× ':'')+(IT[s.e.id].t==='eq'?itemName(s.e):IT[s.e.id].n),z});P.stLog.length=Math.min(P.stLog.length,10);return z}
 function stlTick(dt){if(!P||!P.stall||!P.stall.length)return;RT.stlT=(RT.stlT||0)+dt;if(RT.stlT<20)return;RT.stlT=0;P.stT=Date.now();
@@ -2974,7 +2974,7 @@ C('n_hoath','ผู้ผิดคำสาบาน',150,'h_oath','undead',{n2:
 C('n_sboneking','ราชากระดูกนิรันดร์',152,'s_boneking','undead',{boss:1,hpM:48,atkM:2.9,spd:65,drops:[['nxar',25],['nxring2',12],['nxax',15],['duskcore',100],['ore',100],['ore2',100],['sc4',15]],card:['a',{str:6,int:6,vit:6,atkPct:6,matkPct:6}]});
 }catch(e){console.error('continent items',e)}})();
 // ================= INIT =================
-P=load();if(P&&P.map!=null&&!MAPS[P.map]){P._pm=[P.map,P.x,P.y];P.map=0;P.x=500;P.y=560}if(P&&P.gdef)for(const k in P.gdef)IT[k]=P.gdef[k];try{if(P&&P.eq){const known=id=>{if(IT[id])return 1;try{return CATD[id]}catch(_){return 0}};P.limbo=P.limbo||[];for(const k in P.eq){const e=P.eq[k];if(e&&e.id&&!known(e.id)){P.limbo.push({slot:k,e});P.eq[k]=null}}if(Array.isArray(P.inv))P.inv=P.inv.filter(e=>{if(e&&e.id&&!known(e.id)){P.limbo.push({slot:null,e});return false}return true})}}catch(e){}
+P=load();if(P&&P.map!=null&&!MAPS[P.map]){P._pm=[P.map,P.x,P.y];P.map=0;P.x=500;P.y=560}if(P&&P.gdef)for(const k in P.gdef)IT[k]=P.gdef[k];try{if(P&&P.eq){const known=id=>{if(IT[id])return 1;try{return CATD[id]}catch(_){return 0}};P.limbo=P.limbo||[];for(const k in P.eq){const e=P.eq[k];if(e&&e.id&&!known(e.id)){P.limbo.push({slot:k,e});P.eq[k]=null}}if(Array.isArray(P.inv))P.inv=P.inv.filter(e=>{if(e&&e.id&&!known(e.id)){P.limbo.push({slot:null,e});return false}return true});if(Array.isArray(P.stall))P.stall=P.stall.filter(x=>{if(x&&x.e&&x.e.id&&!known(x.e.id)){P.limbo.push({slot:'stall',e:x.e,t:x.t});return false}return true})}}catch(e){}
 if(P&&P.job&&JOBS[P.job]){P=Object.assign(newP(P.name),P);if(P.dead){P.dead=false;P.map=0;P.x=500;P.y=620;P.hp=1}P.inv.forEach(e=>{if(IT[e.id]&&IT[e.id].t==='card')P.ce[e.id]=1});calc();if(!MAPS[P.map]){RT._lm=[P.map,P.x,P.y];P.map=0;P.x=500;P.y=620}enterMap(P.map,P.x,P.y);msg('ยินดีต้อนรับกลับ '+P.name,'#ffd36a');stallOffline()}
 else{P=newP('');calc();P.hp=S.maxhp;P.sp=S.maxsp;enterMap(0,500,620);openWin('new')}
 resize();
@@ -3456,7 +3456,7 @@ function buildBossSets(){Object.keys(MB).forEach(bid=>{const B=MB[bid];if(!(B.bo
 UNIQ.forEach(u=>{const d=IT[u],fb=TM[d.gr]*1.08/(1.25+d.gr*.08),fq=TQ[d.gr]*1.08/(d.gr===5?2:1.7);if(d.atk)d.atk=Math.round(d.atk*fb);if(d.matk)d.matk=Math.round(d.matk*fb);if(d.def)d.def=Math.round(d.def*fb);for(const k in d.b)d.b[k]=Math.max(1,Math.round(d.b[k]*fq))});
 // items live outside IT until owned (keeps shops/pools/icon warmup fast); register what the save already holds
 function catUse(id){if(!IT[id]&&CATD[id])IT[id]=CATD[id];return IT[id]?id:null}
-function catReg(){try{const js=JSON.stringify([P.inv,P.eq,P.pkStash,P.store||null]);(js.match(/"(k[a-z]{2}_\d+|s[a-z]{2}_\d+|b_[a-z0-9_]+?_\d+)"/g)||[]).forEach(q=>catUse(q.slice(1,-1)))}catch(e){}}
+function catReg(){try{const js=JSON.stringify([P.inv,P.eq,P.pkStash,P.store||null,P.stall||null,P.limbo||null]);(js.match(/"(k[a-z]{2}_\d+|s[a-z]{2}_\d+|b_[a-z0-9_]+?_\d+)"/g)||[]).forEach(q=>catUse(q.slice(1,-1)))}catch(e){}}
 function fdMark(id){const d=IT[id]||CATD[id];if(!d||!(d.cat||d.sec||d.bs))return;P.fd=P.fd||{};if(P.fd[id])return;P.fd[id]=1;if(d.sec){ban('✦ ค้นพบตำนานลับ! '+d.n);fx(P.x,P.y,110,GRC[6],1.2);RT.shk=8}else if(d.bs)ban('ของบอส: '+d.n+'!')}
 {const _ai=addItem;addItem=function(id,...a){if(CATD[id])catUse(id);const r=_ai(id,...a);try{fdMark(id)}catch(e){}return r}}
 {const _dl=dropLoot;dropLoot=function(id,...a){if(CATD[id])catUse(id);return _dl(id,...a)}}
@@ -4418,7 +4418,7 @@ DEF.forEach(([n,lv,gth,amb,tint,dk,tc,mobs,mvp,night,lore],j)=>{const i=first+j,
  const m={n,lv,g:'#333',g2:'#2c2c2c',dk,tc,mobs,mvp,night,sz:1400,minLv:100+j*10,nx:1};m.portals=[{x:700,y:1385,to:prev,tx:700,ty:80}];MAPS.push(m);
  MAPS[prev].portals.push({x:700,y:15,to:i,tx:700,ty:1320});GTH[i]=GTH[gth];AMBK[i]=amb;TINT[i]=tint;LORE[i]=lore});
 if(typeof buildMinis==='function')try{buildMinis()}catch(e){}
-try{if(P&&P.limbo&&P.limbo.length){const left=[];for(const q of P.limbo){if(!IT[q.e.id]){try{catUse(q.e.id)}catch(_){}}if(IT[q.e.id]){if(q.slot&&!P.eq[q.slot])P.eq[q.slot]=q.e;else P.inv.push(q.e)}else left.push(q)}P.limbo=left;if(typeof calc==='function')calc();if(left.length)setTimeout(()=>{try{msg('ไอเทมที่ระบบไม่รู้จัก (เก็บไว้ไม่ลบ): '+left.map(q=>q.e.id).join(', '),'#ff9a7a');window.__rep&&window.__rep('ไอเทมที่ระบบไม่รู้จัก (เก็บไว้ ไม่ลบ): '+left.map(q=>(q.slot||'กระเป๋า')+'='+q.e.id).join(', '))}catch(e){}},3000)}}catch(e){console.error(e)}
+try{if(P&&P.limbo&&P.limbo.length){const left=[];for(const q of P.limbo){if(!IT[q.e.id]){try{catUse(q.e.id)}catch(_){}}if(IT[q.e.id]){if(q.slot==='stall'){(P.stall=P.stall||[]).push({e:q.e,t:q.t||1})}else if(q.slot&&!P.eq[q.slot])P.eq[q.slot]=q.e;else P.inv.push(q.e)}else left.push(q)}P.limbo=left;if(typeof calc==='function')calc();if(left.length)setTimeout(()=>{try{msg('ไอเทมที่ระบบไม่รู้จัก (เก็บไว้ไม่ลบ): '+left.map(q=>q.e.id).join(', '),'#ff9a7a');window.__rep&&window.__rep('ไอเทมที่ระบบไม่รู้จัก (เก็บไว้ ไม่ลบ): '+left.map(q=>(q.slot||'กระเป๋า')+'='+q.e.id).join(', '))}catch(e){}},3000)}}catch(e){console.error(e)}
 try{if(P&&P._pm){const[pm,px,py]=P._pm;delete P._pm;if(MAPS[pm])setTimeout(()=>{try{enterMap(pm,px,py)}catch(e){console.error(e)}},0)}}catch(e){}
 return{first,base}}catch(e){console.error('continent',e);return null}})();
 const _em=enterMap;
