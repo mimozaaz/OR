@@ -21,6 +21,7 @@ function pkSpawn_core(kind,o={}){if(!o.tier&&kind!=='guard')o.tier=pkTier();cons
  if(kind==='hunt'||kind==='guard')m.agg=1;
  if(kind==='duel')m.da=Math.random()<.4;
  if(m.tier==='god'&&kind!=='guard')msg('⚠ ผู้เล่นระดับเทพ '+nm+' Lv'+lv+' อยู่ใกล้ ๆ','#ffd36a');fx(m.x,m.y,40,kind==='red'?'#ff4a3a':kind==='hunt'?'#7ad0ff':kind==='guard'?'#ffd36a':'#ffffff',.6);return m}
+const PK_RED_MAX=3; // หัวแดง/นักล่าพร้อมกันสูงสุด
 function pkTick(dt){
  if(!P||!P.name||P.dead)return;const M=MAPS[P.map];
  RT.pkDec=(RT.pkDec||0)+dt;if(RT.pkDec>=120){RT.pkDec=0;if(P.karma>0)P.karma--}
@@ -28,7 +29,7 @@ function pkTick(dt){
  const L=RT.mobs.filter(m=>m.pkk&&!m.dead&&!m.gone);
  for(const m of L){const d=D(m,P);
   if(m.pkk==='duel'&&m.da&&!m.fh&&d<230){m.fh='m';m.agg=1;msg(m.d.n+' ('+JOBS[m.jb].n+') ท้าดวลคุณ! สู้กลับได้โดยไม่เสียค่ากรรม','#ffd8a0')}
-  if(m.pkk!=='duel'||m.fh)m.agg=1;
+  if((m.pkk!=='duel'||m.fh)&&!m.ft)m.agg=1; // m.ft = เป้าที่ไม่ใช่ผู้เล่น (62-pk-ffa)
   if(d>950&&m.pkk!=='guard')m.gone=1}
  if(M.town){
   if(pkK()>=PK_RED&&gt>(RT.pkGrace||0)&&gt>(RT.gdT||0)&&!L.some(m=>m.pkk==='guard')){
@@ -38,7 +39,7 @@ function pkTick(dt){
  if(!P.pkOn||!pkField())return;
  if(!RT.pkT)RT.pkT=gt+8;if(gt<RT.pkT)return;RT.pkT=gt+R(10,18);
  const nd=L.filter(m=>m.pkk==='duel').length,nr=L.filter(m=>m.pkk==='red'||m.pkk==='hunt').length;
- if(nr<1){const k=pkK(),st=P.pkStash||[];
+ if(nr<PK_RED_MAX){const k=pkK(),st=P.pkStash||[];
   if(k>=PK_RED&&Math.random()<.35){pkSpawn('hunt',{lv:PL()+RI(0,6)});ban('นักล่าค่าหัวตามล่าคุณ!');return}
   if(Math.random()<.3){if(st.length&&Math.random()<.5){const s=st[st.length-1],m=pkSpawn('red',{n:s.n,job:s.job,lv:Math.max(s.lv,PL()-2),km:s.km});m.stash=s;ban('เจอ '+s.n+' ที่ปล้นของคุณ!');msg('ล้มเขาให้ได้เพื่อชิงของคืน','#ffb0a0')}else{const m=pkSpawn('red');msg('☠ '+m.d.n+' หัวแดงกำลังล่าคุณ!','#ff6a5a')}return}}
  if(nd<2&&Math.random()<.75)pkSpawn('duel')}

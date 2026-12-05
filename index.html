@@ -3352,6 +3352,7 @@ function pkSpawn_core(kind,o={}){if(!o.tier&&kind!=='guard')o.tier=pkTier();cons
  if(kind==='hunt'||kind==='guard')m.agg=1;
  if(kind==='duel')m.da=Math.random()<.4;
  if(m.tier==='god'&&kind!=='guard')msg('⚠ ผู้เล่นระดับเทพ '+nm+' Lv'+lv+' อยู่ใกล้ ๆ','#ffd36a');fx(m.x,m.y,40,kind==='red'?'#ff4a3a':kind==='hunt'?'#7ad0ff':kind==='guard'?'#ffd36a':'#ffffff',.6);return m}
+const PK_RED_MAX=3; // หัวแดง/นักล่าพร้อมกันสูงสุด
 function pkTick(dt){
  if(!P||!P.name||P.dead)return;const M=MAPS[P.map];
  RT.pkDec=(RT.pkDec||0)+dt;if(RT.pkDec>=120){RT.pkDec=0;if(P.karma>0)P.karma--}
@@ -3359,7 +3360,7 @@ function pkTick(dt){
  const L=RT.mobs.filter(m=>m.pkk&&!m.dead&&!m.gone);
  for(const m of L){const d=D(m,P);
   if(m.pkk==='duel'&&m.da&&!m.fh&&d<230){m.fh='m';m.agg=1;msg(m.d.n+' ('+JOBS[m.jb].n+') ท้าดวลคุณ! สู้กลับได้โดยไม่เสียค่ากรรม','#ffd8a0')}
-  if(m.pkk!=='duel'||m.fh)m.agg=1;
+  if((m.pkk!=='duel'||m.fh)&&!m.ft)m.agg=1; // m.ft = เป้าที่ไม่ใช่ผู้เล่น (62-pk-ffa)
   if(d>950&&m.pkk!=='guard')m.gone=1}
  if(M.town){
   if(pkK()>=PK_RED&&gt>(RT.pkGrace||0)&&gt>(RT.gdT||0)&&!L.some(m=>m.pkk==='guard')){
@@ -3369,7 +3370,7 @@ function pkTick(dt){
  if(!P.pkOn||!pkField())return;
  if(!RT.pkT)RT.pkT=gt+8;if(gt<RT.pkT)return;RT.pkT=gt+R(10,18);
  const nd=L.filter(m=>m.pkk==='duel').length,nr=L.filter(m=>m.pkk==='red'||m.pkk==='hunt').length;
- if(nr<1){const k=pkK(),st=P.pkStash||[];
+ if(nr<PK_RED_MAX){const k=pkK(),st=P.pkStash||[];
   if(k>=PK_RED&&Math.random()<.35){pkSpawn('hunt',{lv:PL()+RI(0,6)});ban('นักล่าค่าหัวตามล่าคุณ!');return}
   if(Math.random()<.3){if(st.length&&Math.random()<.5){const s=st[st.length-1],m=pkSpawn('red',{n:s.n,job:s.job,lv:Math.max(s.lv,PL()-2),km:s.km});m.stash=s;ban('เจอ '+s.n+' ที่ปล้นของคุณ!');msg('ล้มเขาให้ได้เพื่อชิงของคืน','#ffb0a0')}else{const m=pkSpawn('red');msg('☠ '+m.d.n+' หัวแดงกำลังล่าคุณ!','#ff6a5a')}return}}
  if(nd<2&&Math.random()<.75)pkSpawn('duel')}
@@ -4740,6 +4741,28 @@ function raidTick(){const d=RT.dg;if(!d||!DGS[d.k].raid||P.map!==DGI)return;cons
 {mw('hurt',function(next,m,d,...a){if(m&&m.shield){if(!m.shT||gt-m.shT>.6){m.shT=gt;txt(m.x,m.y-50,'โล่!','#9ad8ff')}return}
   if(m&&m.inv&&RT.wev&&RT.wev.k==='inv'&&d>0)RT.wev.pd+=d;return next(m,d,...a)})}
 {mw('updBots',function(next,dt,...a){const r=next(dt,...a);try{invTick(dt);raidTick()}catch(e){console.error(e)}return r})}
+// ===== PK FFA: บอท PK ตีกันเอง + ตีบอทในแมพ ไม่ได้รุมแต่ผู้เล่น =====
+// ทุก FFA.keep วินาที บอท PK สุ่มเป้าใหม่จากผู้เล่น / PK ตัวอื่น / บอทในแมพ ในระยะ FFA.range (ผู้เล่นมีน้ำหนัก FFA.pW)
+// ใครโดนตีจะหันมาตีคืน · m.ft = เป้าที่ไม่ใช่ผู้เล่น (null = ไล่ผู้เล่นตาม AI ปกติ)
+const FFA={range:420,pW:2,keep:[6,12],hitCd:1.3,reach:48,pkPct:[.05,.09],botPct:[.18,.32],retal:.7};
+function ffaPick(m){const c=[];if(!P.dead&&D(m,P)<FFA.range)for(let i=0;i<FFA.pW;i++)c.push(null);
+ for(const x of RT.mobs)if(x!==m&&x.pkk&&x.pkk!=='guard'&&!x.dead&&!x.gone&&Math.hypot(x.x-m.x,x.y-m.y)<FFA.range)c.push(x);
+ for(const b of RT.bots)if(!b.pm&&!(b.down>gt)&&Math.hypot(b.x-m.x,b.y-m.y)<FFA.range)c.push(b);
+ return c.length?c[RI(0,c.length-1)]:null}
+function ffaFoe(t,m){if(!t.ft||Math.random()<FFA.retal){t.ft=m;t.ffT=R(...FFA.keep)}}
+function ffaHit(m,t){const big=m.tier==='god'||m.tier==='legend'?1.4:1;
+ if(t.pkk){const dm=Math.round(t.mhp*R(...FFA.pkPct)*big);t.hp-=dm;t.hf=gt+.1;txt(t.x,t.y-50,dm,'#ff9a6a');ffaFoe(t,m);
+  if(t.hp<=0){t.dead=true;t.dieT=gt;t.rt=99;t.ft=null;fx(t.x,t.y,60,'#ff5a3a',.5);msg('☠ '+m.d.n+' ล้ม '+t.d.n+'!','#ffb08a');RT.q.push({t:gt+.9,f:()=>{t.gone=1}});m.ft=null}}
+ else{t.bh=(t.bh==null?1:t.bh)-R(...FFA.botPct)*big;txt(t.x,t.y-50,'โดน!','#ff9a6a');t.tg=m;
+  if(t.bh<=0){t.bh=1;t.down=gt+8;t.tg=null;t.emo='…';t.emE=gt+3;txt(t.x,t.y-50,'ล้ม!','#f99');m.ft=null}}}
+{mw('updBots',function(next,dt,...a){const r=next(dt,...a);try{for(const m of RT.mobs){
+  if(!m.pkk||m.pkk==='guard'||m.dead||m.gone||m.rvB||m.csm)continue;if(m.pkk==='duel'&&!m.fh)continue;
+  const t=m.ft;if(t&&(t.dead||t.gone||t.down>gt||Math.hypot(t.x-m.x,t.y-m.y)>FFA.range*1.5))m.ft=null;
+  m.ffT=(m.ffT==null?R(1,4):m.ffT)-dt;if(m.ffT<=0){m.ffT=R(...FFA.keep);m.ft=ffaPick(m)}
+  if(!m.ft)continue;m.agg=0;const f=m.ft,d=Math.hypot(f.x-m.x,f.y-m.y);m.fx=f.x<m.x?-1:1;
+  if(d>FFA.reach){step(m,f.x,f.y,m.d.spd*dt);m.mv=true}else{m.ffh=(m.ffh||0)-dt;if(m.ffh<=0){m.ffh=FFA.hitCd;m.atkT=gt;ffaHit(m,f)}}}}catch(e){console.error(e)}return r})}
+// ผู้เล่นตี PK ที่กำลังตีคนอื่น → มีโอกาสหันมาเอาผู้เล่น
+{mw('hurt',function(next,m,d,...a){if(m&&m.pkk&&m.ft&&Math.random()<FFA.retal*.3){m.ft=null;m.ffT=R(...FFA.keep)}return next(m,d,...a)})}
 }
 </script>
 </body>
