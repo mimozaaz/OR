@@ -48,7 +48,7 @@ function pixCol(th,t,x,y,at){const n=fbm(x*.09,y*.09)*.7+h2(x,y)*.3;let c;
  default:c=[60,60,60]}
  return pkA(c)}
 function genGround(i){const M=MAPS[i],th=GTH[i],N=M.sz/PX|0,c=mkC(N,N),g=c.getContext('2d'),im=g.createImageData(N,N),D=new Uint32Array(im.data.buffer),T=new Uint8Array(N*N),s=i*131+7,r=rng(s),ponds=[];
- if(th.water||th.lava)for(let k=0;k<(th.lava?4:2);k++)for(let t=0;t<40;t++){const x=180+r()*(M.sz-360),y=180+r()*(M.sz-360);if(Math.abs(y-700)<200||M.portals.some(p=>Math.hypot(p.x-x,p.y-y)<260))continue;ponds.push([x/PX,y/PX,(th.lava?40:55)+r()*35]);break}
+ if((th.water||th.lava)&&M.sz>=1000)for(let k=0;k<(th.lava?4:2);k++)for(let t=0;t<40;t++){const x=180+r()*(M.sz-360),y=180+r()*(M.sz-360);if(Math.abs(y-700)<200||M.portals.some(p=>Math.hypot(p.x-x,p.y-y)<260))continue;ponds.push([x/PX,y/PX,(th.lava?40:55)+r()*35]);break}
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const wx=x*PX,wy=y*PX;let t=0;
   if(M.town){const e=Math.min(wx,wy,M.sz-wx,M.sz-wy);if(e<80+fbm(x*.05,y*.05)*90||fbm(x*.025+s,y*.025)>.7)t=1}
   else{const w=24+fbm(x*.04,y*.04)*20,pyc=i===5?700:700+Math.sin(wx*.004+s)*150+(fbm(x*.01+s,3)-.5)*160;if(Math.abs(wy-pyc)<(i===5?40:w))t=1;else if(i%2===0&&i!==6){const pxc=700+Math.sin(wy*.005+s)*160;if(Math.abs(wx-pxc)<w*.8)t=1}

@@ -393,7 +393,17 @@ def g3(b, e):
       while(q.length){{const[x,y]=q.pop();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){{const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=N||Y>=N||seen[Y*N+X])continue;if(blk(X*st,Y*st))continue;seen[Y*N+X]=1;q.push([X,Y])}}}}
       return M.portals.map(pt=>{{const X=Math.round(Math.min(M.sz-25,Math.max(25,pt.x))/st),Y=Math.round(Math.min(M.sz-25,Math.max(25,pt.y))/st);let ok=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){{const a=Y+dy,c=X+dx;if(a>=0&&c>=0&&a<N&&c<N&&seen[a*N+c])ok=1}}return{{to:pt.to,ok}}}}).concat([{{n:M.n}}])}})()""")
         if r and any(not x['ok'] for x in r[:-1]): bad.append(r[-1]['n'])
+    if bad: print('G3 unreachable:', bad)
     return {'maps_ok': True} if not bad else False
+
+@case('E10')
+def e10(b, e):
+    pg = page(b, e); start(pg)
+    ev(pg, "(()=>{const P=__T.P,c=Object.keys(__T.IT).find(k=>__T.IT[k].t==='card');P.z=200000;P.eq.w.c=[c];window._c=c})()")
+    ev(pg, "__T.act('win','inv')"); pg.wait_for_timeout(300); pg.click('#win [data-a=eslot][data-v=w]'); pg.wait_for_timeout(300)
+    pg.click('#win [data-a=unc]'); pg.wait_for_timeout(200)
+    r = ev(pg, "({c:__T.P.eq.w.c.length,inv:(__T.P.inv.find(x=>x.id===_c)||{q:0}).q,z:__T.P.z})")
+    return r if (r['c'] == 0 and r['inv'] >= 1 and r['z'] == 150000) else False
 
 if __name__ == '__main__':
     only = os.environ.get('ONLY')
