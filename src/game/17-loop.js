@@ -10,8 +10,9 @@ function update(dt){gt+=dt;RT.dt=dt;RT.shk=Math.max(0,RT.shk-dt*25);if(!P||!S)re
   let ch=false;for(const k in RT.bf)if(RT.bf[k].t<gt){delete RT.bf[k];ch=true;if(SK[k].bf(1).shield)RT.shield=0}if(RT.endow&&RT.endow.t<gt){RT.endow=null;ch=true;msg('ธาตุอาวุธหมดเวลาแล้ว')}if(ch)calc();
   RT.reg-=dt;if(RT.reg<=0){RT.reg=1;if(RT.pst.poison>gt){P.hp=Math.max(1,P.hp-S.maxhp*.015);txt(P.x,P.y-44,'พิษ','#7fe07f')}if(!Number.isFinite(P.hp))P.hp=Number.isFinite(RT.lhp)?RT.lhp:S.maxhp;if(!Number.isFinite(P.sp))P.sp=Number.isFinite(RT.lsp)?RT.lsp:S.maxsp;RT.lhp=P.hp;RT.lsp=P.sp;if(RT.pst.burn>gt){P.hp-=S.maxhp*.02;txt(P.x,P.y-44,'ไหม้','#ff9a4a');if(P.hp<=0){die();return}}const f=(M.town?5:gt-RT.hitT>3?3:1)*(gt-RT.hitT>3?1:.3);P.hp=Math.min(S.maxhp,P.hp+S.maxhp*.004*(1+S.vit/60+S.hpr*.3)*f);P.sp=Math.min(S.maxsp,P.sp+Math.max(1,S.maxsp*.006*(1+S.int/60+S.spr*.3))*f)}
   if(!P.auto&&!M.town&&P.hp<S.maxhp*(P.ahp||40)/100&&gt-RT.hitT<4)usePot('hp',true);
+  if(!P.auto&&!M.town&&(P.asp??30)>0&&P.sp<S.maxsp*(P.asp??30)/100&&(gt-RT.hitT<4||RT.tg))usePot('sp',true);
   if(P.auto&&!M.town){
-   if(P.hp<S.maxhp*(P.ahp||40)/100)usePot('hp',true);if((RT.pst.poison>gt||RT.pst.burn>gt||RT.pst.freeze>gt)&&cnt('gpot')&&gt>=RT.potT){useItem(P.inv.findIndex(e=>e.id==='gpot'));RT.potT=gt+.4}
+   if(P.hp<S.maxhp*(P.ahp||40)/100)usePot('hp',true);if((P.asp??30)>0&&P.sp<S.maxsp*(P.asp??30)/100)usePot('sp',true);if((RT.pst.poison>gt||RT.pst.burn>gt||RT.pst.freeze>gt)&&cnt('gpot')&&gt>=RT.potT){useItem(P.inv.findIndex(e=>e.id==='gpot'));RT.potT=gt+.4}
    if(RT.wev&&RT.wev.k==='boss'&&!RT.wev.m.dead&&RT.tg!==RT.wev.m&&D(P,RT.wev.m)<1000&&gt>RT.pauseT&&!RT.npc)RT.tg=RT.wev.m;
     if(gt>RT.pauseT&&!RT.tg&&!RT.npc&&!RT.mv&&!RT.gath&&!RT.gn){const l=P.apick&&nearLoot(450);if(l)RT.mv={x:l.x,y:l.y,lo:l};else{const nn=P.agat&&!RT.rush&&(RT.nodes||[]).some(n=>!n.rt&&n.k!=='F'&&D(P,n)<520&&!RT.mobs.some(m=>!m.dead&&D(m,n)<220&&m.d.aggro))&&!RT.mobs.some(m=>!m.dead&&m.agg&&D(P,m)<350);if(!nn)RT.tg=nearest(P,800,1)}}
    if((RT.ug||0)>=100&&RT.tg&&(RT.tg.d.boss||RT.tg.d.mini||RT.mobs.filter(m=>!m.dead&&D(P,m)<260).length>=3))ult();
