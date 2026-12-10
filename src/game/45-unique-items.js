@@ -6,7 +6,7 @@ const UNIQ=[];
  const fams=['sword','mage','archer','acol','thief','merch'];
  for(let i=0;i<100;i++){const fam=i>=96?'novice':fams[i%6],il=Math.round(5+i*.92),kids=Object.keys(JOBS).filter(k=>line(k).includes(fam)&&JOBS[k].t<3),wts=[...new Set(kids.flatMap(k=>JOBS[k].w))];
   const isW=rnd()<.5,s=isW?'w':['a','h','sh','g','f','r'][Math.floor(rnd()*6)],wt=isW?wts[Math.floor(rnd()*wts.length)]||'sword':null,gr=i%5===4||i>=90?5:4;
-  const d={t:'eq',s,gen:1,u:1,gr,il,fam,lv:Math.max(1,il-2),b:{},sl:s==='r'?0:1,x:1};if(wt)d.wt=wt;
+  const d={t:'eq',s,gen:1,u:1,gr,il,fam,lv:Math.max(1,il-2),b:{},sl:1,x:1};if(wt)d.wt=wt;if(s==='w'&&TWOH.includes(wt))d.sl++;d._b2=1;
   const f=1.25+gr*.08;if(s==='w'){if(wt==='staff'){d.atk=Math.round((6+il*1.1)*f);d.matk=Math.round((10+il*2.4)*f)}else d.atk=Math.round((8+il*2.1)*(GWK[wt]||1)*f)}else if(GSK[s])d.def=Math.max(1,Math.round((1+il*.16)*GSK[s]*f));
   const W=GFW[fam],keys=Object.keys(W),pick=()=>{let t=keys.reduce((a,k)=>a+W[k],0),r=rnd()*t;for(const k of keys){r-=W[k];if(r<=0)return k}return keys[0]};const ks=new Set();let g=0;while(ks.size<(gr===5?5:4)&&g++<50)ks.add(pick());
   const rq=gr===5?2:1.7;for(const k of ks){const x=rq*(.9+rnd()*.25);d.b[k]=['str','agi','vit','int','dex','luk'].includes(k)?Math.round((2+il/9)*x):['atk','matk'].includes(k)?Math.round(il*.8*x):['def','mdef'].includes(k)?Math.round(il*.12*x+1):['hit','flee'].includes(k)?Math.round((3+il*.3)*x):['hpr','spr'].includes(k)?Math.round((2+il*.25)*x):['ls'].includes(k)?Math.round(2*x):['red','spd','expb'].includes(k)?Math.round(3.5*x):Math.round(5*x)}

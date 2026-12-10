@@ -470,7 +470,7 @@ Object.assign(SK,{
  hide:{n:'เงาซ่อนเร้น',j:'thief',m:10,t:'buff',sp:l=>20,dur:l=>30+5*l,bf:l=>({flee:10+3*l,crit:l}),cd:1,d:'FLEE และ CRIT เพิ่ม'},
  cutthroat:{n:'ปาดคอ',j:'thief',m:10,t:'dmg',mul:l=>2+.3*l,inf:['bleed',40],sp:l=>18,cd:1,d:'ปาดคอ มีโอกาสเลือดไหล'},
  venom:{n:'เคลือบพิษ',j:'thief',m:10,t:'pas',b:l=>({pois:2*l}),d:'ตีธรรมดามีโอกาสติดพิษ 2%/เลเวล'},
- coin:{n:'ขว้างเหรียญ',j:'merch',m:10,t:'dmg',mul:l=>1+.3*l,zc:l=>50*l,rng:300,sp:l=>8,cd:.5,d:'ขว้างเหรียญระยะไกล (ใช้ Zeny)'},
+ coin:{n:'ขว้างเหรียญ',j:'merch',m:10,t:'dmg',mul:l=>1+.3*l,zc:l=>50*l,rng:300,sp:l=>6+2*l,cd:.5,d:'ขว้างเหรียญระยะไกล (ใช้ Zeny)'},
  scav:{n:'ตาถึง',j:'merch',m:10,t:'pas',b:l=>({drop:3*l}),d:'ของดรอปง่ายขึ้น 3%/เลเวล'},
  gold:{n:'กำปั้นทองคำ',j:'merch',m:10,t:'buff',sp:l=>20,zc:l=>200*l,dur:l=>60,bf:l=>({atkPct:3*l}),cd:1,d:'ATK +3%/เลเวล (ใช้ Zeny)'},
  hardy:{n:'ร่างพ่อค้า',j:'merch',m:10,t:'pas',b:l=>({hpPct:2*l,vit:Math.ceil(l/2)}),d:'MaxHP และ VIT เพิ่ม'},
@@ -492,7 +492,7 @@ Object.assign(SK,{
  miracle:{n:'ปาฏิหาริย์',j:'priest',m:10,t:'pas',b:l=>({red:l,hpPct:l}),d:'ลดดาเมจ 1% · MaxHP +1%/เลเวล'},
  shadowb:{n:'ใบมีดเงา',j:'assassin',m:10,t:'aoe',self:1,el:'shadow',r:90,mul:l=>1.5+.3*l,inf:['bleed',30],sp:l=>20+2*l,cd:1.2,d:'ใบมีดเงารอบตัว (มืด)'},
  deathp:{n:'พิษมรณะ',j:'assassin',m:10,t:'buff',sp:l=>30,dur:l=>60,bf:l=>({pois:30,atkPct:2*l}),cd:1,d:'ATK เพิ่ม · ตีติดพิษบ่อย'},
- assassinate:{n:'สังหารพริบตา',j:'assassin',m:10,t:'dmg',mul:l=>5+l,crit:1,sp:l=>40,cd:3,d:'คริติคอลรุนแรงครั้งเดียว'},
+ assassinate:{n:'สังหารพริบตา',j:'assassin',m:10,t:'dmg',mul:l=>3+.8*l,crit:1,sp:l=>40,cd:3,d:'คริติคอลรุนแรงครั้งเดียว'},
  shadowstep:{n:'ย่างเท้าเงา',j:'assassin',m:10,t:'pas',b:l=>({flee:3*l,spd:2*l}),d:'FLEE +3 · วิ่งเร็ว +2%/เลเวล'},
  quakeh:{n:'ค้อนสะท้านพื้น',j:'smith',m:10,t:'aoe',self:1,r:120,mul:l=>1+.2*l,inf:['stun',25],sp:l=>18,cd:1.5,d:'ทุบพื้น มีโอกาสมึนงง'},
  forge:{n:'หลอมอาวุธ',j:'smith',m:10,t:'buff',sp:l=>25,dur:l=>90,bf:l=>({atkPct:2*l,crit:l}),cd:1,d:'ATK% และ CRIT เพิ่ม'},
@@ -909,7 +909,7 @@ Object.assign(SK,{
  sg_mind:{n:'จิตปราชญ์',j:'sage',m:10,t:'pas',b:l=>({matkPct:1.5*l,spPct:2*l}),d:'MATK และ MaxSP เพิ่มขึ้น'},
  sg_flow:{n:'ห้วงสมาธิ',j:'sage',m:10,t:'buff',sp:l=>30,dur:l=>60,bf:l=>({spr:4+l,matk:5*l}),cd:1,d:'ฟื้น SP เร็วขึ้น · MATK เพิ่ม'},
  sg_ice:{n:'ธารน้ำแข็ง',j:'sage',m:10,t:'aoe',mag:1,el:'water',r:100,mul:l=>.9+.18*l,inf:['freeze',20],rng:340,sp:l=>30+3*l,cd:2.5,d:'น้ำแข็งแผ่เป็นวง (น้ำ)'},
- wl_curse:{n:'คำสาปเน่าเปื่อย',j:'warlock',m:10,core:1,t:'aoe',mag:1,el:'shadow',r:120,mul:l=>.8+.15*l,inf:['poison',50],rng:340,sp:l=>34+3*l,cd:2,d:'สกิลหลัก · สาปวงกว้าง ติดพิษเกือบแน่นอน'},
+ wl_curse:{n:'คำสาปเน่าเปื่อย',j:'warlock',m:10,core:1,t:'aoe',mag:1,el:'shadow',r:120,mul:l=>1.5+.35*l,inf:['poison',50],rng:340,sp:l=>34+3*l,cd:2,d:'สกิลหลัก · สาปวงกว้าง ติดพิษเกือบแน่นอน'},
  wl_hex:{n:'สาปเผาไหม้',j:'warlock',m:10,t:'dmg',mag:1,el:'fire',mul:l=>1.4+.2*l,inf:['burn',45],rng:340,sp:l=>18+2*l,cd:1,d:'สาปให้ลุกไหม้ (ไฟ)'},
  wl_drain:{n:'ดูดวิญญาณ',j:'warlock',m:10,t:'dmg',mag:1,el:'shadow',hits:l=>2,mul:l=>1+.15*l,rng:320,sp:l=>22+2*l,cd:1.2,d:'ดูดพลังชีวิตศัตรู (มืด)'},
  wl_dark:{n:'พันธะความมืด',j:'warlock',m:10,t:'pas',b:l=>({matkPct:2*l}),d:'MATK +2%/เลเวล'},
@@ -933,7 +933,7 @@ Object.assign(SK,{
  mk_iron:{n:'กายวัชระ',j:'monk',m:10,t:'buff',sp:l=>25,dur:l=>45,bf:l=>({red:10+l,def:3*l}),cd:1,d:'ลดดาเมจที่ได้รับ'},
  mk_kick:{n:'ลูกเตะหมุน',j:'monk',m:10,t:'aoe',self:1,r:100,mul:l=>1.2+.2*l,sp:l=>20+l,cd:1.5,d:'เตะหมุนรอบตัว'},
  mk_med:{n:'สมาธิภาวนา',j:'monk',m:10,t:'heal',sp:l=>16+l,amt:l=>50+35*l,cd:3,d:'นั่งสมาธิฟื้น HP'},
- ex_banish:{n:'ขับไล่วิญญาณ',j:'exorcist',m:10,core:1,t:'aoe',mag:1,holy:1,el:'holy',r:120,mul:l=>1.2+.22*l,rng:320,sp:l=>34+3*l,cd:2,d:'สกิลหลัก · แสงขับไล่ แรงมากกับผีและอันเดด'},
+ ex_banish:{n:'ขับไล่วิญญาณ',j:'exorcist',m:10,core:1,t:'aoe',mag:1,holy:1,el:'holy',r:120,mul:l=>1.6+.36*l,rng:320,sp:l=>34+3*l,cd:2,d:'สกิลหลัก · แสงขับไล่ แรงมากกับผีและอันเดด'},
  ex_seal:{n:'ยันต์ผนึก',j:'exorcist',m:10,t:'dmg',mag:1,holy:1,el:'holy',mul:l=>1.6+.25*l,inf:['stun',30],rng:320,sp:l=>18+2*l,cd:1.2,d:'แปะยันต์ผนึกศัตรู (แสง)'},
  ex_ward:{n:'วงคุ้มภัย',j:'exorcist',m:10,t:'buff',sp:l=>30,dur:l=>60,bf:l=>({mdef:10+2*l,red:8}),cd:1,d:'ต้านเวทและลดดาเมจ'},
  ex_faith:{n:'ศรัทธาแน่วแน่',j:'exorcist',m:10,t:'pas',b:l=>({matkPct:1.5*l,hpr:.4*l}),d:'MATK และฟื้น HP เพิ่มขึ้น'},
@@ -951,7 +951,7 @@ Object.assign(SK,{
  nj_smoke:{n:'ม่านควันพิษ',j:'ninja',m:10,t:'aoe',self:1,r:120,mul:l=>.6+.12*l,inf:['poison',40],sp:l=>22+l,cd:2.5,d:'ควันพิษรอบตัว'},
  nj_way:{n:'วิถีเงา',j:'ninja',m:10,t:'pas',b:l=>({crit:1.2*l,aspd:l}),d:'คริและความเร็วตีเพิ่มขึ้น'},
  nj_kill:{n:'พริบตาประหาร',j:'ninja',m:10,t:'dmg',mul:l=>3.2+.55*l,sp:l=>34+2*l,cd:4,d:'ฟันเดียวปลิดชีพ'},
- al_bomb:{n:'ขวดระเบิด',j:'alch',m:10,core:1,t:'aoe',el:'fire',r:100,mul:l=>1.4+.28*l,inf:['burn',30],rng:300,sp:l=>22+2*l,cd:1.2,d:'สกิลหลัก · ปาขวดระเบิดไฟเป็นวง'},
+ al_bomb:{n:'ขวดระเบิด',j:'alch',m:10,core:1,t:'aoe',el:'fire',r:100,mul:l=>1.6+.34*l,inf:['burn',30],rng:300,sp:l=>22+2*l,cd:1.2,d:'สกิลหลัก · ปาขวดระเบิดไฟเป็นวง'},
  al_acid:{n:'น้ำกรดกัดกร่อน',j:'alch',m:10,t:'dmg',mul:l=>1.6+.25*l,inf:['poison',40],rng:280,sp:l=>16+l,cd:1,d:'สาดกรดใส่เป้าหมาย'},
  al_brew:{n:'ยาสูตรพิเศษ',j:'alch',m:10,t:'heal',cure:1,sp:l=>18+2*l,amt:l=>80+60*l,cd:2.5,d:'ดื่มยาปรุงเอง ฟื้น HP มาก'},
  al_lab:{n:'ห้องทดลอง',j:'alch',m:10,t:'pas',b:l=>({atk:3*l,matk:3*l}),d:'ATK และ MATK เพิ่มขึ้น'},
@@ -3290,7 +3290,7 @@ if(!P.stv4&&P.name){const T=(JOBS[P.job]||{}).t||0,L=Math.max(1,P.blv),t=(T===0?
 const GRN=['ธรรมดา','เวท','หายาก','มหากาพย์','ตำนาน','เทพ'],GRC=['#e8e2d4','#6ab8ff','#ffe060','#c08aff','#ffa040','#ff4a5a'];
 const GAF=[['str','ทรงพลัง','พยัคฆ์'],['agi','ว่องไว','เหยี่ยว'],['vit','ทรหด','หมีภูผา'],['int','ปราชญ์','นกฮูกเฒ่า'],['dex','แม่นยำ','พรานป่า'],['luk','นำโชค','จิ้งจอกทอง'],['atk','คมกริบ','ใบมีด'],['matk','อาคม','มนตรา'],['atkPct','กระหายศึก','สงคราม'],['matkPct','มหาเวท','ดวงดาว'],['crit','สังหาร','มัจจุราช'],['aspd','พายุ','สายลม'],['hpPct','ชีวา','ต้นไม้ยักษ์'],['spPct','วิญญาณ','บ่อน้ำศักดิ์สิทธิ์'],['def','ปราการ','ป้อมเหล็ก'],['mdef','ต้านมนตร์','ผนึก'],['hit','ตาเหยี่ยว','เป้าหมาย'],['flee','เงาพลิ้ว','เงา'],['boss','ล่าราชา','ผู้ล่าบอส'],['spd','ลมกรด','นักเดินทาง'],['ls','โลหิต','แวมไพร์'],['red','เหล็กไหล','ผู้พิทักษ์'],['hpr','ฟื้นคืน','น้ำพุ'],['spr','สมาธิ','ฤๅษี'],['expb','ปัญญา','นักปราชญ์'],['drop','โชคลาภ','สมบัติ']];
 const GFW={sword:{str:5,vit:3,dex:2,atk:4,atkPct:3,crit:2,aspd:2,hpPct:3,def:3,hit:2,boss:2,ls:2,red:2,hpr:2},mage:{int:6,dex:3,vit:2,matk:5,matkPct:4,spPct:3,mdef:3,spr:3,hpPct:1,boss:1,expb:1},archer:{dex:6,agi:3,luk:2,atk:4,atkPct:3,crit:3,aspd:3,hit:3,flee:2,boss:2,spd:2},acol:{int:4,vit:3,dex:2,matk:3,matkPct:3,spPct:3,hpPct:3,mdef:3,hpr:2,spr:3,red:2},thief:{agi:6,luk:4,str:3,atk:3,crit:5,aspd:4,flee:4,ls:2,spd:2,drop:2},merch:{str:4,vit:4,luk:3,atk:3,atkPct:2,hpPct:3,def:3,drop:3,expb:2,boss:2},novice:{str:2,agi:2,vit:2,int:2,dex:2,luk:2,atk:2,hpPct:2}};
-const GWK={dagger:.8,sword:1,spear:1.1,axe:1.15,mace:1.05,bow:.95,katar:1.05,staff:.45},GWN={dagger:'กริช',sword:'ดาบ',spear:'หอก',axe:'ขวาน',mace:'กระบอง',bow:'ธนู',katar:'กรงเล็บ',staff:'คทา'},GSN={a:'เกราะ',h:'หมวก',sh:'โล่',g:'ผ้าคลุม',f:'รองเท้า',r:'แหวน'},GSK={a:1,h:.45,sh:.5,g:.35,f:.35,r:0};
+const GWK={dagger:.8,sword:1,spear:1.1,axe:1.15,mace:1.05,bow:1.15,katar:1.3,staff:.45},GWN={dagger:'กริช',sword:'ดาบ',spear:'หอก',axe:'ขวาน',mace:'กระบอง',bow:'ธนู',katar:'กรงเล็บ',staff:'คทา'},GSN={a:'เกราะ',h:'หมวก',sh:'โล่',g:'ผ้าคลุม',f:'รองเท้า',r:'แหวน'},GSK={a:1,h:.45,sh:.5,g:.35,f:.35,r:0};
 const GMAT=l=>l<15?'สำริด':l<30?'เหล็ก':l<45?'เหล็กกล้า':l<60?'มิธริล':l<75?'อาดามันไทต์':l<90?'โอริคัลคุม':'เทวะ';
 function gFam(){try{return jfam().f}catch(e){return'novice'}}
 function gBase(s,wt,il){const L=Object.keys(IT).filter(k=>{const d=IT[k];return d.t==='eq'&&!d.gen&&d.s===s&&(s!=='w'||d.wt===wt)&&!d.x});L.sort((a,b)=>IT[a].lv-IT[b].lv);let b=L[0];for(const k of L)if(IT[k].lv<=il)b=k;return b||L[0]}
@@ -3298,7 +3298,7 @@ function genItem(il,rar,fam,boss){fam=fam||gFam();il=Math.max(1,Math.min(99,il|0
  const fj=JOBS[fam]||JOBS.novice,kids=Object.keys(JOBS).filter(k=>line(k).includes(fam)),wts=[...new Set(kids.flatMap(k=>JOBS[k].w))].filter(w=>w!=='dagger'||fam==='thief'||fam==='novice'||wts0(kids));
  function wts0(){return false}
  const isW=Math.random()<.45,s=isW?'w':['a','h','sh','g','f','r'][RI(0,5)],wt=isW?wts[RI(0,wts.length-1)]||'sword':null;
- const d={t:'eq',s,gen:1,gr:rar,il,fam,lv:Math.max(1,il-3),b:{},sl:s==='w'?(rar<=1?2:1):(s==='r'?0:1)};if(wt)d.wt=wt;
+ const d={t:'eq',s,gen:1,gr:rar,il,fam,lv:Math.max(1,il-3),b:{},sl:s==='w'?(rar<=1?2:1):1};if(wt)d.wt=wt;if(s==='w'&&TWOH.includes(wt))d.sl++;d._b2=1;
  const f=[1,1.18,1.4,1.68,2.02,2.45,3][rar]*R(.96,1.04);if(s==='w'){if(wt==='staff'){d.atk=Math.round((6+il*1.1)*f);d.matk=Math.round((10+il*2.4)*f)}else d.atk=Math.round((8+il*2.1)*GWK[wt]*f)}else if(GSK[s])d.def=Math.max(1,Math.round((1+il*.16)*GSK[s]*f));
  const nA=[0,RI(1,2),RI(2,3),RI(3,4),RI(4,5),RI(5,6)][rar]+(s==='r'?1:0),keys=Object.keys(W),tot=keys.reduce((a,k)=>a+W[k],0),pick=()=>{let r=Math.random()*tot;for(const k of keys){r-=W[k];if(r<=0)return k}return keys[0]},gen=new Set();let guard=0;
  while(gen.size<nA&&guard++<40){let k=Math.random()<.85?pick():GAF[RI(0,GAF.length-1)][0];if(['ls','red','expb','drop'].includes(k)&&rar<2)continue;gen.add(k)}
@@ -3322,7 +3322,7 @@ const UNIQ=[];
  const fams=['sword','mage','archer','acol','thief','merch'];
  for(let i=0;i<100;i++){const fam=i>=96?'novice':fams[i%6],il=Math.round(5+i*.92),kids=Object.keys(JOBS).filter(k=>line(k).includes(fam)&&JOBS[k].t<3),wts=[...new Set(kids.flatMap(k=>JOBS[k].w))];
   const isW=rnd()<.5,s=isW?'w':['a','h','sh','g','f','r'][Math.floor(rnd()*6)],wt=isW?wts[Math.floor(rnd()*wts.length)]||'sword':null,gr=i%5===4||i>=90?5:4;
-  const d={t:'eq',s,gen:1,u:1,gr,il,fam,lv:Math.max(1,il-2),b:{},sl:s==='r'?0:1,x:1};if(wt)d.wt=wt;
+  const d={t:'eq',s,gen:1,u:1,gr,il,fam,lv:Math.max(1,il-2),b:{},sl:1,x:1};if(wt)d.wt=wt;if(s==='w'&&TWOH.includes(wt))d.sl++;d._b2=1;
   const f=1.25+gr*.08;if(s==='w'){if(wt==='staff'){d.atk=Math.round((6+il*1.1)*f);d.matk=Math.round((10+il*2.4)*f)}else d.atk=Math.round((8+il*2.1)*(GWK[wt]||1)*f)}else if(GSK[s])d.def=Math.max(1,Math.round((1+il*.16)*GSK[s]*f));
   const W=GFW[fam],keys=Object.keys(W),pick=()=>{let t=keys.reduce((a,k)=>a+W[k],0),r=rnd()*t;for(const k of keys){r-=W[k];if(r<=0)return k}return keys[0]};const ks=new Set();let g=0;while(ks.size<(gr===5?5:4)&&g++<50)ks.add(pick());
   const rq=gr===5?2:1.7;for(const k of ks){const x=rq*(.9+rnd()*.25);d.b[k]=['str','agi','vit','int','dex','luk'].includes(k)?Math.round((2+il/9)*x):['atk','matk'].includes(k)?Math.round(il*.8*x):['def','mdef'].includes(k)?Math.round(il*.12*x+1):['hit','flee'].includes(k)?Math.round((3+il*.3)*x):['hpr','spr'].includes(k)?Math.round((2+il*.25)*x):['ls'].includes(k)?Math.round(2*x):['red','spd','expb'].includes(k)?Math.round(3.5*x):Math.round(5*x)}
@@ -3455,7 +3455,7 @@ function famW(fam){const kids=Object.keys(JOBS).filter(k=>JOBS[k].t<3&&line(k).i
 function seeded(n){let sd=n>>>0;return()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296}}
 function mkGear(rnd,il,rar,fam,o={}){const RR=(a,b)=>a+rnd()*(b-a),RI2=(a,b)=>Math.floor(RR(a,b+.999));il=Math.max(1,Math.min(99,il|0));const W=GFW[fam]||GFW.novice,wts=famW(fam),mx=o.m||1;
  const s=o.s||(rnd()<.45?'w':['a','h','sh','g','f','r'][RI2(0,5)]),wt=s==='w'?(o.wt||wts[RI2(0,wts.length-1)]):null;
- const d={t:'eq',s,gen:1,gr:rar,il,fam,lv:Math.max(1,il-3),b:{},sl:s==='w'?(rar<=1?2:1):(s==='r'?0:1)};if(wt)d.wt=wt;
+ const d={t:'eq',s,gen:1,gr:rar,il,fam,lv:Math.max(1,il-3),b:{},sl:s==='w'?(rar<=1?2:1):1};if(wt)d.wt=wt;if(s==='w'&&TWOH.includes(wt))d.sl++;d._b2=1;
  const f=TM[rar]*mx*RR(.96,1.04);if(s==='w'){if(wt==='staff'){d.atk=Math.round((6+il*1.1)*f);d.matk=Math.round((10+il*2.4)*f)}else d.atk=Math.round((8+il*2.1)*(GWK[wt]||1)*f)}else if(GSK[s])d.def=Math.max(1,Math.round((1+il*.16)*GSK[s]*f));
  const nA=RI2(TNA[rar][0],TNA[rar][1])+(s==='r'?1:0),keys=Object.keys(W),tot=keys.reduce((a,k)=>a+W[k],0),pick=()=>{let r=rnd()*tot;for(const k of keys){r-=W[k];if(r<=0)return k}return keys[0]},gen=new Set();let g=0;
  while(gen.size<nA&&g++<60){const k=rnd()<.85?pick():GAF[Math.floor(rnd()*GAF.length)][0];if(['ls','red','expb','drop'].includes(k)&&rar<2)continue;gen.add(k)}
@@ -4771,6 +4771,24 @@ function ffaHit(m,t){const big=m.tier==='god'||m.tier==='legend'?1.4:1;
   if(d>FFA.reach){step(m,f.x,f.y,m.d.spd*dt);m.mv=true}else{m.ffh=(m.ffh||0)-dt;if(m.ffh<=0){m.ffh=FFA.hitCd;m.atkT=gt;ffaHit(m,f)}}}}catch(e){console.error(e)}return r})}
 // ผู้เล่นตี PK ที่กำลังตีคนอื่น → มีโอกาสหันมาเอาผู้เล่น
 {mw('hurt',function(next,m,d,...a){if(m&&m.pkk&&m.ft&&Math.random()<FFA.retal*.3){m.ft=null;m.ffT=R(...FFA.keep)}return next(m,d,...a)})}
+// 63 · Balance pass (Dec 2026)
+// - Two-handed weapons (bow, katar) lose the shield slot, so they get +1 card slot and more ATK
+//   (bow x1.15, katar x1.3 vs a sword's x1.0). Generators already use the new numbers (GWK, sl);
+//   this pass fixes hand-made items and gear definitions loaded from old saves, once (flag _b2).
+// - Every ring gets at least 1 card slot (ring cards existed but generated rings had 0 slots).
+// - Daggers: about 15% faster attacks and +5 crit to make up for their low ATK.
+const BAL2H={bow:[.95,1.15,1.21],katar:[1.05,1.3,1.24]}; // [old gen mult, new gen mult, hand-made mult]
+function bal2(d){
+ if(!d||d.t!=='eq')return;
+ if(d.s==='r'&&!d.sl)d.sl=1;
+ if(d._b2)return;d._b2=1;
+ if(d.s==='w'&&BAL2H[d.wt]){const m=BAL2H[d.wt],k=d.gen?m[1]/m[0]:m[2];if(d.atk)d.atk=Math.round(d.atk*k);d.sl=(d.sl||0)+1}
+}
+for(const k in IT)bal2(IT[k]);
+if(P&&P.gdef)for(const k in P.gdef)bal2(P.gdef[k]);
+if(typeof catUse==='function'){const _cu=catUse;catUse=function(...a){const r=_cu.apply(this,a);try{bal2(IT[a[0]])}catch(e){}return r}}
+mw('calc',function(next,...a){const r=next(...a);if(S&&S.wt==='dagger'){S.delay=Math.max(200,S.delay*.87);S.crit+=5}return r});
+try{calc()}catch(e){}
 }
 </script>
 </body>

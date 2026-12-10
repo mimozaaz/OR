@@ -8,7 +8,7 @@ function famW(fam){const kids=Object.keys(JOBS).filter(k=>JOBS[k].t<3&&line(k).i
 function seeded(n){let sd=n>>>0;return()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296}}
 function mkGear(rnd,il,rar,fam,o={}){const RR=(a,b)=>a+rnd()*(b-a),RI2=(a,b)=>Math.floor(RR(a,b+.999));il=Math.max(1,Math.min(99,il|0));const W=GFW[fam]||GFW.novice,wts=famW(fam),mx=o.m||1;
  const s=o.s||(rnd()<.45?'w':['a','h','sh','g','f','r'][RI2(0,5)]),wt=s==='w'?(o.wt||wts[RI2(0,wts.length-1)]):null;
- const d={t:'eq',s,gen:1,gr:rar,il,fam,lv:Math.max(1,il-3),b:{},sl:s==='w'?(rar<=1?2:1):(s==='r'?0:1)};if(wt)d.wt=wt;
+ const d={t:'eq',s,gen:1,gr:rar,il,fam,lv:Math.max(1,il-3),b:{},sl:s==='w'?(rar<=1?2:1):1};if(wt)d.wt=wt;if(s==='w'&&TWOH.includes(wt))d.sl++;d._b2=1;
  const f=TM[rar]*mx*RR(.96,1.04);if(s==='w'){if(wt==='staff'){d.atk=Math.round((6+il*1.1)*f);d.matk=Math.round((10+il*2.4)*f)}else d.atk=Math.round((8+il*2.1)*(GWK[wt]||1)*f)}else if(GSK[s])d.def=Math.max(1,Math.round((1+il*.16)*GSK[s]*f));
  const nA=RI2(TNA[rar][0],TNA[rar][1])+(s==='r'?1:0),keys=Object.keys(W),tot=keys.reduce((a,k)=>a+W[k],0),pick=()=>{let r=rnd()*tot;for(const k of keys){r-=W[k];if(r<=0)return k}return keys[0]},gen=new Set();let g=0;
  while(gen.size<nA&&g++<60){const k=rnd()<.85?pick():GAF[Math.floor(rnd()*GAF.length)][0];if(['ls','red','expb','drop'].includes(k)&&rar<2)continue;gen.add(k)}
