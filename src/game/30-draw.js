@@ -220,6 +220,7 @@ function draw(){if(!P||!S)return;const M=MAPS[P.map],sz=M.sz;
   else if(k===5)drawPet(o)
   else if(P.dead)pix(P.x,P.y,1,()=>{cx.rotate(-1.4);drawHuman(0,0,{c:'#8a8a8a',h:P.hair,ns:1})})
   else{{const w=wearOf();drawMount();if(!drawHero(RT,pSpr(),RT._pa={ga:lookGA(),x:P.x,y:P.y-mntY(),mv:RT.moving,fx:RT.face,atkT:RT.swing,hurtT:RT.hitT,hurtD:-(RT.face||1),hat:w.hat,aura:w.aura,gear:P.wear&&P.wear.showGear?(RT.gl||(RT.gl=gearLook())):null,dye:P.wear.dye?SKINS.find(x=>x.id===P.wear.dye)?.dye:null,fam:famOf()}))pixC(RT,P.x,P.y,.85,RT.face+'|'+(RT.moving?1:0)+'|'+(gt-RT.swing<.12?1:0)+'|'+P.job+S.wt+P.hair+P.eye+JSON.stringify(P.wear)+JSON.stringify(gearOfP()),()=>drawHuman(0,0,pOpts(w)),.5)}if(RT.shield>0){cx.globalAlpha=.22;el(P.x,P.y-20,22,28,'#bfe8ff');cx.globalAlpha=1}drawSt(P.x,P.y,RT.pst,1)}}
+ try{drawZones()}catch(e){}
  for(const f of RT.fx){const p=f.t/f.d;if(f.ar){const x=f.x+(f.x2-f.x)*p,y=f.y+(f.y2-f.y)*p,a=Math.atan2(f.y2-f.y,f.x2-f.x);cx.strokeStyle='#f5e6c0';cx.lineWidth=2;cx.beginPath();cx.moveTo(x-Math.cos(a)*12,y-Math.sin(a)*12);cx.lineTo(x,y);cx.stroke();continue}
   if(f.pil){cx.globalAlpha=(1-p)*.45;cx.fillStyle=f.c;cx.fillRect(f.x-f.r/2,f.y-160,f.r,160);cx.globalAlpha=1;continue}const r=f.r*(.3+.7*p);cx.globalAlpha=(1-p)*.3;el(f.x,f.y,r,r*.5,f.c);cx.globalAlpha=1-p;cx.strokeStyle=f.c;cx.lineWidth=4*(1-p)+1;cx.beginPath();cx.ellipse(f.x,f.y,r,r*.5,0,0,7);cx.stroke();cx.globalAlpha=1}
  drawVF();

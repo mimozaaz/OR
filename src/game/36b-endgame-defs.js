@@ -71,3 +71,4 @@ const LGFX={chain:'#bfe0ff',feast:'#ff5a6a',meteor:'#ff9a3a',clone:'#a080ff',exe
 for(const[id,n,wt,fx,d]of LGW){const mag=wt==='staff';IT[id]={n,t:'eq',s:'w',wt,lv:110,gr:5,il:150,lgd:fx,u:1,x:1,b:{},sl:TWOH.includes(wt)?2:1,p:200000,
  atk:mag?190:Math.round(560*({bow:1,katar:1.05,dagger:.85,axe:1.1,spear:1.05,mace:1,sword:1}[wt]||1)),matk:mag?640:0,hue:{chain:205,feast:350,meteor:20,clone:265,execute:0,holy:50,inferno:12,frost:190}[fx],d:'ตำนาน · '+d};
  const b=IT[id].b;if(mag){b.int=18;b.matkPct=10}else{b.str=14;b.atkPct=8}b.crit=6;b.boss=8}
+try{it('tmapf',{n:'เศษแผนที่สมบัติ',t:'etc',p:0,d:'รวม 4 ชิ้นที่กระดานค่าหัว (แท็บสมบัติ) ได้แผนที่ขุดสมบัติ'})}catch(e){}

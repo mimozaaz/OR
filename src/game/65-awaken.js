@@ -82,7 +82,7 @@ mw('kill',function(next,m,...a){const r=next(m,...a);try{if(!m||!m.d||(m.sum&&!m
  if(m.nem&&P.nem){const N=P.nem,back=(N.loot||0)*2;P.nemK=(P.nemK||0)+1;addItem('twmark',30*N.rank);if(back)dropLoot('zeny',m.x,m.y,back);fx(m.x,m.y,150,'#ff5a5a',1.4);RT.flash=.25;ban('☠ ล้างแค้น '+N.n+' สำเร็จ!');msg('ได้ตราหอคอย +'+30*N.rank+(back?' และเงินคืน x2 '+fmt(back)+'z':''),'#ffd36a');
   if(Math.random()<Math.min(.4,.1+.05*N.rank))lgDrop(m.x,m.y,'ศัตรูคู่แค้น');P.nem=null;save()}
  else if(m.twb&&RT.tw&&RT.tw.f>=100&&Math.random()<.02)lgDrop(m.x,m.y,'บอสหอคอย');
- else if(m.d.boss&&!m.d.wb&&m.lv>=80&&Math.random()<.004)lgDrop(m.x,m.y,'MVP')}catch(e){console.error(e)}return r});
+ else if(m.d.boss&&!m.d.wb&&m.lv>=80&&Math.random()<.004*(tarotK()==='star'?3:1))lgDrop(m.x,m.y,'MVP')}catch(e){console.error(e)}return r});
 // ---------- โบนัสอาชีพลับใหม่ ----------
 mw('hurt',function(next,m,d,c,big,nk){try{if(!nk&&m&&d>0){if(P.job==='climb')d=Math.round(d*(1+Math.min(.45,(P.twBest||0)*.003)));else if(P.job==='lhunt')d=Math.round(d*(1+Math.min(.3,((P.kc||{})[m.d.id]||0)/1000*.1)))}}catch(e){}return next(m,d,c,big,nk)});
 // ---------- UI ----------
