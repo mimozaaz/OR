@@ -1165,15 +1165,15 @@ function lvup(s){calc();P.hp=S.maxhp;P.sp=S.maxsp;ban(s);fx(P.x,P.y,70,'#ffe27a'
 // ===== FUN: combo streak, treasure carrier, monster rush, hitstop =====
 let TWI=-1;
 function twPool(T){const all=Object.keys(MB).filter(id=>{const d=MB[id];return !d.boss&&!d.mini&&!d.n2&&MAPS.some(M=>!M.secret&&(M.mobs||[]).some(x=>x[0]===id))});return all.sort((a,b)=>Math.abs(MB[a].lv-T)-Math.abs(MB[b].lv-T)).slice(0,4)}
-function twSpawn(){const t=RT.tw,f=t.f,T=Math.min(97,4+f*2),sc=1+Math.max(0,f-47)*.06,pool=twPool(T),n=Math.min(16,5+Math.floor(f/3));
+function twSpawn(){const t=RT.tw,f=t.f,T=Math.min(150,4+f*2),sc=1+Math.max(0,f-73)*.07,pool=twPool(T),n=Math.min(16,5+Math.floor(f/3));
  for(let i=0;i<n;i++){const m=spawnAround(pool[RI(0,pool.length-1)],180,380);m.tw=1;m.agg=1;m.hp=m.mhp=Math.round(m.mhp*sc);m.atk=Math.round(m.atk*sc)}
- if(f%5===0){const mi=Object.keys(MB).filter(id=>MB[id].mini).sort((a,b)=>Math.abs(MB[a].lv-T)-Math.abs(MB[b].lv-T))[0];if(mi){const m=spawnAround(mi,200,300);m.tw=1;m.agg=1;m.hx=null;m.hp=m.mhp=Math.round(m.mhp*sc*.7);m.atk=Math.round(m.atk*sc);ban('ชั้น '+f+': มินิบอส '+m.d.n)}}
- else ban('ชั้น '+f);t.st='fight';t.n=RT.mobs.filter(m=>m.tw&&!m.dead).length}
+ if(f%10===0&&f>=20&&twBoss(T,sc));else if(f%5===0){const mi=Object.keys(MB).filter(id=>MB[id].mini).sort((a,b)=>Math.abs(MB[a].lv-T)-Math.abs(MB[b].lv-T))[0];if(mi){const m=spawnAround(mi,200,300);m.tw=1;m.agg=1;m.hx=null;m.hp=m.mhp=Math.round(m.mhp*sc*.7);m.atk=Math.round(m.atk*sc);ban('ชั้น '+f+': มินิบอส '+m.d.n)}}
+ else ban('ชั้น '+f);twAffix(t);t.st='fight';t.n=RT.mobs.filter(m=>m.tw&&!m.dead).length}
 function twStart(f){P.twVis=1;enterMap(TWI,500,520);RT.tw={f,st:'wait',t:gt+2.2,t0:gt};msg('หอคอยไร้จุดจบ · เริ่มที่ชั้น '+f+' · ออกได้ที่ประตูด้านล่าง (ปิดออโต้ก่อน)','#d8b0ff')}
 function twTick(){const t=RT.tw;if(!t)return;if(P.map!==TWI){RT.tw=null;return}
  if(t.st==='wait'){if(gt>t.t)twSpawn();return}
  const left=RT.mobs.filter(m=>m.tw&&!m.dead&&!m.gone).length;t.left=left;
- if(left===0){const f=t.f,lv=Math.min(99,4+f*2);P.twBest=Math.max(P.twBest||0,f);dropLoot('zeny',P.x+R(-30,30),P.y+20,Math.round(lv*R(8,14)*(1+f/20)));{const tq=Math.max(.15,Math.min(1,lv/Math.max(1,PL())));gain(Math.round(expNext(P.blv)*(.012+f*.0008)*tq),Math.round(jobNext(P.jlv,JOBS[P.job].t)*.015*tq))}
+ if(left===0){const f=t.f,lv=Math.min(150,4+f*2);twReward(f);P.twBest=Math.max(P.twBest||0,f);dropLoot('zeny',P.x+R(-30,30),P.y+20,Math.round(lv*R(8,14)*(1+f/20)));{const tq=Math.max(.15,Math.min(1,lv/Math.max(1,PL())));gain(Math.round(expNext(P.blv)*(.012+f*.0008)*tq),Math.round(jobNext(P.jlv,JOBS[P.job].t)*.015*tq))}
   if(f%10===0)chest(P.x,P.y+30,lv,2);else if(f%5===0)chest(P.x,P.y+30,lv,1);
   P.hp=Math.min(S.maxhp,P.hp+S.maxhp*.25);P.sp=Math.min(S.maxsp,P.sp+S.maxsp*.25);msg('ผ่านชั้น '+f+'! ฟื้น 25% · ชั้นต่อไปใน 3 วิ','#d8b0ff');t.f++;t.st='wait';t.t=gt+3.5;fx(P.x,P.y,80,'#d8b0ff',.7)}}
 // ===== gathering (herbs / ore) =====
@@ -2997,6 +2997,25 @@ C('n_hvigil','ผู้เฝ้ายามนิรันดร์',146,'h_vig
 C('n_hoath','ผู้ผิดคำสาบาน',150,'h_oath','undead',{n2:1,hpM:2.2,drops:dr(['duskcore',10]),card:['w',{atkPct:8,matkPct:8}]});
 C('n_sboneking','ราชากระดูกนิรันดร์',152,'s_boneking','undead',{boss:1,hpM:48,atkM:2.9,spd:65,drops:[['nxar',25],['nxring2',12],['nxax',15],['duskcore',100],['ore',100],['ore2',100],['sc4',15]],card:['a',{str:6,int:6,vit:6,atkPct:6,matkPct:6}]});
 }catch(e){console.error('continent items',e)}})();
+// ===== ENDGAME 2 defs (must exist before save load): tower marks, Origin-core monsters, Origin set id stubs =====
+const ORG_FAM=['sword','mage','archer','acol','thief','merch'],ORG_ARM=['a','h','g','f','r'];
+function orgWts(fam){const ks=Object.keys(JOBS).filter(k=>{try{return !Object.getOwnPropertyDescriptor(JOBS[k],'p')?.get&&line(k).includes(fam)}catch(e){return false}});return[...new Set(ks.flatMap(k=>JOBS[k].w||[]))].filter(w=>w!=='none'&&w!=='fist')}
+const ORG_IDS={};function orgIds(fam){return ORG_IDS[fam]||(ORG_IDS[fam]=orgWts(fam).map(w=>'og_'+fam+'_w_'+w).concat(ORG_ARM.map(s=>'og_'+fam+'_'+s)))}
+(()=>{try{
+it('twmark',{n:'ตราหอคอย',t:'etc',p:0,d:'ได้จากการไต่หอคอยไร้จุดจบ ใช้แลกชุดต้นกำเนิดที่กระดานล่า'});
+// placeholder defs so saved Origin pieces are recognised on load; real stats are built in 64-endgame2
+for(const f of ORG_FAM)for(const id of orgIds(f)){const s=id.split('_')[2];IT[id]={n:'ชุดต้นกำเนิด',t:'eq',s:s==='w'?'w':s,wt:s==='w'?id.split('_')[3]:undefined,lv:120,gen:1,u:1,org:1,fam:f,gr:5,il:140,b:{},sl:1,x:1,p:1}}
+const C=(id,n,lv,spr,el,o)=>{mb(id,n,lv,'humn','#888888',Object.assign({spr,el,nx:1,org:1,ms:o.boss?1.9:o.n2?1.35:1,sz:o.boss?3.3:o.n2?1.8:1.55,h:o.boss?160:84,aggro:1,spd:75,hpM:1.8,atkM:1.6,defM:1.5},o));const d=MB[id];it('c_'+id,{n:'การ์ด'+n,t:'card',s:d.card[0],b:d.card[1],p:o.boss?60000:12000})};
+const dr=(...x)=>[['duskshard',45],['duskcore',3],['ore2',6],['wpot',5],...x];
+C('o_knight','อัศวินผลึกแตก',151,'h_eknight','neu',{defM:2.2,hpM:2.2,drops:dr(['twmark',8]),card:['a',{def:10,vit:5,hpPct:4}]});
+C('o_mage','จอมเวทผลึกคลั่ง',152,'h_emage','ghost',{drops:dr(['twmark',8]),card:['w',{int:7,matkPct:9}]});
+C('o_hunter','พรานแสงร่วง',153,'g_hunter','holy',{spd:85,drops:dr(['twmark',8]),card:['g',{dex:7,crit:4}]});
+C('o_assn','เงาผลึกกลืนกิน',154,'h_eassn','shadow',{spd:120,atkM:1.9,drops:dr(['twmark',8]),card:['f',{agi:7,flee:12}]});
+C('o_priest','นักบวชผลึกนิรันดร์',155,'g_priest','holy',{hpM:2,drops:dr(['twmark',8]),card:['h',{int:6,spPct:8}]});
+C('o_guard','ยามผลึกต้นกำเนิด',156,'s_shadowguard','earth',{defM:2.8,hpM:2.6,drops:dr(['twmark',10]),card:['a',{mdef:10,hpPct:8}]});
+C('o_echo','เสียงสะท้อนวีรชน',158,'h_oath','ghost',{n2:1,hpM:2.4,drops:dr(['duskcore',12],['twmark',40]),card:['r',{atkPct:9,matkPct:9}]});
+C('o_origin','ผู้พิทักษ์ผลึกต้นกำเนิด',160,'s_sunmage','holy',{boss:1,hpM:56,atkM:3.1,spd:70,drops:[['duskcore',100],['twmark',100],['sc4',25],['ore2',100],['evost',20]],card:['w',{str:7,int:7,dex:7,atkPct:10,matkPct:10}]});
+}catch(e){console.error('endgame defs',e)}})();
 // ================= INIT =================
 P=load();if(P&&P.map!=null&&!MAPS[P.map]){P._pm=[P.map,P.x,P.y];P.map=0;P.x=500;P.y=560}if(P&&P.gdef)for(const k in P.gdef)IT[k]=P.gdef[k];try{if(P&&P.eq){const known=id=>{if(IT[id])return 1;try{return CATD[id]}catch(_){return 0}};P.limbo=P.limbo||[];for(const k in P.eq){const e=P.eq[k];if(e&&e.id&&!known(e.id)){P.limbo.push({slot:k,e});P.eq[k]=null}}if(Array.isArray(P.inv))P.inv=P.inv.filter(e=>{if(e&&e.id&&!known(e.id)){P.limbo.push({slot:null,e});return false}return true});if(Array.isArray(P.stall))P.stall=P.stall.filter(x=>{if(x&&x.e&&x.e.id&&!known(x.e.id)){P.limbo.push({slot:'stall',e:x.e,t:x.t});return false}return true})}}catch(e){}
 if(P&&P.job&&JOBS[P.job]){P=Object.assign(newP(P.name),P);if(P.dead){P.dead=false;P.map=0;P.x=500;P.y=620;P.hp=1}P.inv.forEach(e=>{if(IT[e.id]&&IT[e.id].t==='card')P.ce[e.id]=1});calc();if(!MAPS[P.map]){RT._lm=[P.map,P.x,P.y];P.map=0;P.x=500;P.y=620}enterMap(P.map,P.x,P.y);msg('ยินดีต้อนรับกลับ '+P.name,'#ffd36a');stallOffline()}
@@ -3272,16 +3291,18 @@ function sigVF(id,tg){const s=SK[id];if(!s||s.t==='pas')return;if(!SIGMAP[id])si
 function lookGA(){const w=P.wear||{};if(w.showGear)return gaLookP();const c=w.cape&&GA_GAR[w.cape]?w.cape:null;return c?{w:null,a:null,g:c}:null}
 {mw('act',function(_a,a,v){if(a==='showgear'){P.wear=P.wear||{};P.wear.showGear=!P.wear.showGear;RT.gl=null;refresh();return}return _a(a,v)})}
 // ===== adaptive difficulty: normal monsters tune to the player's real power (early never harder than base, late keeps up with gear stacking) =====
-function dzT(){const L=PL();return{ttk:L<15?2.2:L<30?3:L<60?3.8:4.5,dmg:L<15?.04:L<30?.06:.08}}
-function dzGet(){return P.dz||(P.dz={hp:1,atk:1,ttk:0,dmg:0})}
-{mw('newMob',function(_n,id){const m=_n(id);const d=m.d;if(!d.boss&&!d.mini&&!m.tw){const z=dzGet();m.hp=m.mhp=Math.max(1,Math.round(m.mhp*z.hp));m.atk=Math.max(1,Math.round(m.atk*z.atk));m.exp=Math.round(m.exp*Math.min(1.8,Math.max(1,Math.sqrt(z.hp*z.atk))))}return m})}
+function dzT(){const L=PL();return{ttk:L<15?2.2:L<30?3:L<60?3.5:3.4,dmg:L<15?.04:L<30?.06:.07}}
+// overlevelled maps stay at their base strength so getting stronger shows; on-level maps tune gently (capped low)
+function dzOver(m){return m&&(PL()-(m.lv||0))>=8}
+function dzGet(){const z=P.dz||(P.dz={hp:1,atk:1,ttk:0,dmg:0});if(!z.v2){z.v2=1;z.hp=Math.min(z.hp,2.2);z.atk=Math.min(z.atk,1.8)}return z}
+{mw('newMob',function(_n,id){const m=_n(id);const d=m.d;if(!d.boss&&!d.mini&&!m.tw&&!dzOver(m)){const z=dzGet();m.hp=m.mhp=Math.max(1,Math.round(m.mhp*z.hp));m.atk=Math.max(1,Math.round(m.atk*z.atk));m.exp=Math.round(m.exp*Math.min(1.8,Math.max(1,Math.sqrt(z.hp*z.atk))))}return m})}
 {mw('hurt',function(_h,m,...a){const h0=m&&!m.dead?m.hp:0;const r=_h(m,...a);if(m&&!m.d.boss&&!m.d.mini){const dd=Math.max(0,h0-Math.max(0,m.hp));if(dd>0){RT.dOut=(RT.dOut||0)+dd;RT.lastHit=gt}}return r})}
 {const _u=update;update=function(dt){const h0=P.hp,mh=S&&S.maxhp;const r=_u(dt);if(!P.dead&&mh){if(P.hp<h0){RT.dIn=(RT.dIn||0)+(h0-P.hp)/mh;RT.lastHurt=gt}if(gt-(RT.lastHit||-9)<1.2||gt-(RT.lastHurt||-9)<1.2)RT.cT=(RT.cT||0)+dt}return r}}
-{mw('kill',function(_k,m){const r=_k(m);try{const d=m.d;if(!d.boss&&!d.mini&&!m.tw&&!M_town()){const z=dzGet(),T=dzT(),ct=RT.cT||0;RT.kc2=(RT.kc2||0)+1;
+{mw('kill',function(_k,m){const r=_k(m);try{const d=m.d;if(!d.boss&&!d.mini&&!m.tw&&!M_town()&&!dzOver(m)){const z=dzGet(),T=dzT(),ct=RT.cT||0;RT.kc2=(RT.kc2||0)+1;
  if(ct>=4&&RT.kc2>=3){const dps=(RT.dOut||0)/ct,lv=PL(),base=(20+2*lv**1.75)*.75*mobHG(lv)*z.hp,ttk=base/Math.max(1,dps),dmg=(RT.dIn||0)/RT.kc2;RT.dOut=RT.dIn=RT.cT=0;RT.kc2=0;
   z.ttk=z.ttk?z.ttk*.7+ttk*.3:ttk;z.dmg=z.dmg?z.dmg*.7+dmg*.3:dmg;z.n=(z.n||0)+1;
   const st=x=>Math.max(.92,Math.min(1.08,x));z.hp*=st(Math.pow(T.ttk/z.ttk,.35));z.atk*=st(Math.pow(T.dmg/Math.max(.004,z.dmg),.3));
-  const early=PL()<15,mid=PL()<30;z.hp=Math.max(.5,Math.min(early?1:mid?1.6:5,z.hp));z.atk=Math.max(.45,Math.min(early?1:mid?1.4:3.5,z.atk))}}}catch(e){}return r})}
+  const early=PL()<15,mid=PL()<30;z.hp=Math.max(.5,Math.min(early?1:mid?1.5:2.2,z.hp));z.atk=Math.max(.45,Math.min(early?1:mid?1.35:1.8,z.atk))}}}catch(e){}return r})}
 {mw('die',function(_d,...a){const z=dzGet();z.atk=Math.max(.45,z.atk*.85);z.hp=Math.max(.5,z.hp*.93);RT.dOut=RT.dIn=RT.cT=0;RT.kc2=0;return _d(...a)})}
 function M_town(){const M=MAPS[P.map];return !M||M.town}
 function dzLabel(){const z=dzGet(),v=Math.sqrt(z.hp*z.atk);return v<.75?'ผ่อนให้':v<1.15?'ปกติ':v<1.8?'ท้าทาย':v<2.6?'โหด':'นรก'}
@@ -4447,7 +4468,7 @@ DEF.forEach(([n,lv,gth,amb,tint,dk,tc,mobs,mvp,night,lore],j)=>{const i=first+j,
  MAPS[prev].portals.push({x:700,y:15,to:i,tx:700,ty:1320});GTH[i]=GTH[gth];AMBK[i]=amb;TINT[i]=tint;LORE[i]=lore});
 if(typeof buildMinis==='function')try{buildMinis()}catch(e){}
 try{if(P&&P.limbo&&P.limbo.length){const left=[];for(const q of P.limbo){if(!IT[q.e.id]){try{catUse(q.e.id)}catch(_){}}if(IT[q.e.id]){if(q.slot==='stall'){(P.stall=P.stall||[]).push({e:q.e,t:q.t||1})}else if(q.slot&&!P.eq[q.slot])P.eq[q.slot]=q.e;else P.inv.push(q.e)}else left.push(q)}const lost=left.filter(q=>/^g[a-z0-9]{8,}$/.test(q.e.id)),keep=left.filter(q=>!lost.includes(q));if(lost.length){const z=lost.length*80000;P.z+=z;setTimeout(()=>{try{msg('ไอเทมสุ่ม '+lost.length+' ชิ้นที่ข้อมูลเสียหาย ถูกแปลงเป็นเงินชดเชย +'+fmt(z)+' z','#ffd36a')}catch(e){}},3500)}left.length=0;left.push(...keep);P.limbo=left;if(typeof calc==='function')calc();if(left.length)setTimeout(()=>{try{msg('ไอเทมที่ระบบไม่รู้จัก (เก็บไว้ไม่ลบ): '+left.map(q=>q.e.id).join(', '),'#ff9a7a');window.__rep&&window.__rep('ไอเทมที่ระบบไม่รู้จัก (เก็บไว้ ไม่ลบ): '+left.map(q=>(q.slot||'กระเป๋า')+'='+q.e.id).join(', '))}catch(e){}},3000)}}catch(e){console.error(e)}
-try{if(P&&P._pm){const[pm,px,py]=P._pm;delete P._pm;if(MAPS[pm])setTimeout(()=>{try{enterMap(pm,px,py)}catch(e){console.error(e)}},0)}}catch(e){}
+try{if(P&&P._pm&&MAPS[P._pm[0]]){const[pm,px,py]=P._pm;delete P._pm;if(MAPS[pm])setTimeout(()=>{try{enterMap(pm,px,py)}catch(e){console.error(e)}},0)}}catch(e){}
 return{first,base}}catch(e){console.error('continent',e);return null}})();
 mw('enterMap',function(_em,i,x,y){const M=MAPS[i];if(M&&M.minLv&&PL()<M.minLv){msg('ต้องเป็น Lv '+M.minLv+' ขึ้นไปถึงจะเข้า '+M.n+' ได้','#ff8a7a');if(RT.portT!=null)RT.portT=gt+2;P.y=Math.max(P.y,90);P.y=Math.min(P.y,1300);return}
  _em(i,x,y);if(M&&M.nx){[...(M.mobs||[]).map(q=>q[0]),M.mvp,M.night].forEach(k=>k&&MB[k]&&loadMon(MB[k].spr));for(const mm of RT.mobs)if(mm.d&&mm.d.mini&&mm.d.spr)loadMon(mm.d.spr)}});
@@ -4679,8 +4700,12 @@ function rivSpawn(B){const r=pkSpawn('red',{tier:'legend',lv:PL()+3});if(!r)retu
 // HP = DPS เป้าเดียวของผู้เล่น × MVPS.ttk (วินาที) · ตีธรรมดาต่อที = maxhp × MVPS.hit
 const MVPS={ttk:{boss:110,mini:40},hit:{boss:.16,mini:.09}};
 {mw('newMob',function(next,id,...a){const m=next(id,...a);try{const d=m&&m.d;if(!d||!(d.boss||d.mini)||m.sum||m.wb||m.tw)return m;
-  const k=d.boss?'boss':'mini',hp=Math.round(pkDps()*MVPS.ttk[k]);if(hp>m.mhp)m.hp=m.mhp=hp;
-  const per=S.maxhp*MVPS.hit[k],atk=Math.round((per/Math.max(.1,1-(S.red||0)/100)+(S.sdef||0))*(80+(S.def||0))/80);if(atk>m.atk)m.atk=atk;m.hit=Math.max(m.hit||0,S.flee+15)}catch(e){console.error(e)}return m})}
+  const k=d.boss?'boss':'mini',R0=mvRef(m.lv),cur=pkDps(),hp=Math.round(Math.pow(R0.dps,.6)*Math.pow(cur,.4)*MVPS.ttk[k]);if(hp>m.mhp)m.hp=m.mhp=hp;
+  const per=Math.pow(R0.hp,.6)*Math.pow(S.maxhp,.4)*MVPS.hit[k],atk=Math.round((per/Math.max(.1,1-(S.red||0)/100)+(S.sdef||0))*(80+(S.def||0))/80);if(atk>m.atk)m.atk=atk;m.hit=Math.max(m.hit||0,S.flee+15)}catch(e){console.error(e)}return m})}
+// reference power = what you had when you first reached this boss's level: later gear/levels make the same boss genuinely easier
+function mvRef(L){const T=P.mvr||{},lv=Math.min(L|0,PL());let best=null;for(const k in T){const n=+k;if(n<=lv&&(best==null||n>best))best=n}const cur={dps:pkDps(),hp:S.maxhp};if(best==null)return cur;const r=T[best];return{dps:Math.min(cur.dps,r[0]),hp:Math.min(cur.hp,r[1])}}
+function mvRec(){try{if(!P||!P.name||!S)return;const T=P.mvr||(P.mvr={}),L=PL();if(!T[L]&&P.pDps>0)T[L]=[Math.round(pkDps()),Math.round(S.maxhp)]}catch(e){}}
+setInterval(mvRec,5000);
 // ===== ENDGAME: อีเวนต์บุกแดน + กระดานอันดับ · สงครามกิลด์ Lv120/145 · ดันเจี้ยนเรด =====
 
 // ---------- อีเวนต์โลก: บุกแดน + กระดานอันดับสด ----------
@@ -4789,6 +4814,102 @@ if(P&&P.gdef)for(const k in P.gdef)bal2(P.gdef[k]);
 if(typeof catUse==='function'){const _cu=catUse;catUse=function(...a){const r=_cu.apply(this,a);try{bal2(IT[a[0]])}catch(e){}return r}}
 mw('calc',function(next,...a){const r=next(...a);if(S&&S.wt==='dagger'){S.delay=Math.max(200,S.delay*.87);S.crit+=5}return r});
 try{calc()}catch(e){}
+// ===== ENDGAME 2: ชุดต้นกำเนิด (ล่าแบบมีเป้า + pity + แลกตรา) · หอคอยไร้จุดจบ v2 (ถึง Lv150, คำสาปชั้น, บอสทุก 10 ชั้น, ตราหอคอย) · ภาค 3 + แมพใจกลางผลึก =====
+const ORGN={sword:'ราชันเหล็ก',mage:'ปราชญ์ดารา',archer:'พรานอุษา',acol:'นักบุญผลึก',thief:'เงาไร้นาม',merch:'เจ้าสัวทองคำ'};
+const ORGH={sword:0,mage:210,archer:95,acol:45,thief:275,merch:30};
+const ORGIL={w:150,a:148,r:146,h:144,g:142,f:142};
+const ORGCOST={w:600,a:450,r:450,h:400,g:400,f:400};
+const ORGSET=[[2,{hpPct:8,red:3},'HP +8% · ลดดาเมจ 3%'],[4,{atkPct:8,matkPct:8,crit:5},'ATK/MATK +8% · คริ +5'],[6,{atkPct:10,matkPct:10,hpPct:10,boss:10,aspd:5},'ATK/MATK +10% · HP +10% · ตีบอส +10% · ความเร็วตี +5%']];
+// ---------- สร้างชุดต้นกำเนิด (แทน placeholder จาก 36b) ----------
+(()=>{try{
+ const hsh=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h};
+ for(const fam of ORG_FAM)for(const id of orgIds(fam)){let sd=hsh(id);const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};
+  const p=id.split('_'),s=p[2],wt=s==='w'?p[3]:null,il=ORGIL[s];
+  const d={t:'eq',s,gen:1,u:1,org:1,gr:5,il,fam,lv:s==='w'?125:120,b:{},sl:1,x:1};if(wt){d.wt=wt;if(TWOH.includes(wt))d.sl++}d._b2=1;
+  const f=1.6;if(s==='w'){if(wt==='staff'){d.atk=Math.round((6+il*1.1)*f);d.matk=Math.round((10+il*2.4)*f)}else d.atk=Math.round((8+il*2.1)*(GWK[wt]||1)*f)}else if(GSK[s])d.def=Math.max(1,Math.round((1+il*.16)*GSK[s]*f));
+  const W=GFW[fam],keys=Object.keys(W),pick=()=>{let t=keys.reduce((a,k)=>a+W[k],0),r=rnd()*t;for(const k of keys){r-=W[k];if(r<=0)return k}return keys[0]};const ks=new Set();let g=0;while(ks.size<4&&g++<60)ks.add(pick());
+  for(const k of ks){const x=1.3*(.92+rnd()*.2);d.b[k]=['str','agi','vit','int','dex','luk'].includes(k)?Math.round((2+il/9)*x):['atk','matk'].includes(k)?Math.round(il*.8*x):['def','mdef'].includes(k)?Math.round(il*.12*x+1):['hit','flee'].includes(k)?Math.round((3+il*.3)*x):['hpr','spr'].includes(k)?Math.round((2+il*.25)*x):['ls'].includes(k)?Math.round(2*x):['red','spd','expb'].includes(k)?Math.round(3.5*x):Math.round(5*x)}
+  const fx=UFX[fam][Math.floor(rnd()*4)];d.b[fx]=(d.b[fx]||0)+({dbl:9,pois:7,falc:9,over:12,disc:12}[fx]||12);
+  d.n=(s==='w'?GWN[wt]:GSN[s])+ORGN[fam];d.hue=ORGH[fam];d.base=gBase(s,wt,il);d.p=150000;d.id=id;IT[id]=d}
+ // คืนของที่อาจหลุดไปค้างใน limbo
+ if(P&&P.limbo&&P.limbo.length){const left=[];for(const q of P.limbo){if(q&&q.e&&IT[q.e.id]&&/^(og_|twmark|c_o_)/.test(q.e.id)){if(q.slot==='stall')(P.stall=P.stall||[]).push({e:q.e,t:q.t||1});else if(q.slot&&!P.eq[q.slot])P.eq[q.slot]=q.e;else P.inv.push(q.e)}else left.push(q)}P.limbo=left}
+ if(typeof calc==='function')calc();
+}catch(e){console.error('origin set',e)}})();
+function ogCount(){let n=0;for(const k in P.eq){const e=P.eq[k];if(e&&IT[e.id]&&IT[e.id].org)n++}return n}
+{const _cs=csB;csB=function(){const o=Object.assign({},_cs()||{});try{const n=ogCount();for(const[k,b]of ORGSET)if(n>=k)for(const s in b)o[s]=(o[s]||0)+b[s]}catch(e){}return o}}
+mw('eqInfo',function(next,d,...a){let r=next(d,...a);try{if(d&&d.org)r+=' · <span style="color:#9ad8ff">ชุดต้นกำเนิด (ใส่อยู่ '+ogCount()+' ชิ้น)</span>'}catch(e){}return r});
+// ---------- ล่าแบบมีเป้า ----------
+function ogS(){return P.og||(P.og={t:null,p:0,own:[]})}
+function ogPool(){const L=orgIds(myFam()),J=JOBS[P.job]||{};return L.filter(id=>{const d=IT[id];return d.s!=='w'||(J.w||[]).includes(d.wt)})}
+function ogHave(id){const O=ogS();return O.own.includes(id)||P.inv.some(e=>e.id===id)||Object.values(P.eq).some(e=>e&&e.id===id)}
+function ogPts(m){const d=m.d;if(m.twb)return 10;if(d.org)return d.boss?25:d.n2?8:.4;const M=MAPS[P.map];if(!M||!M.nx)return 0;if(d.boss)return 12;if(d.n2||d.mini)return 4;return 0}
+function ogGive(x,y,force){const O=ogS(),pool=ogPool(),miss=pool.filter(id=>!ogHave(id));
+ if(!miss.length){addItem('twmark',150);msg('ได้ชุดต้นกำเนิดครบแล้ว ชิ้นซ้ำแปลงเป็นตราหอคอย +150','#9ad8ff');return}
+ const id=O.t&&miss.includes(O.t)&&(force||Math.random()<.5)?O.t:miss[RI(0,miss.length-1)];
+ dropLoot(id,x,y,1);O.own.push(id);if(O.t===id)O.t=null;fx(x,y,110,GRC[5],1.2);RT.shk=Math.max(RT.shk||0,10);ban('◆ ชุดต้นกำเนิด: '+IT[id].n+'!');msg('◆ ดรอป '+IT[id].n+' ('+ogPool().filter(ogHave).length+'/'+ogPool().length+')','#9ad8ff')}
+mw('kill',function(next,m,...a){const r=next(m,...a);try{if(m&&m.d&&!m.sum){const pt=ogPts(m);if(pt>0){const O=ogS();O.p=Math.min(100,O.p+pt);
+ if(O.p>=100){O.p=0;ogGive(m.x,m.y,1)}else if(Math.random()<pt*.004)ogGive(m.x,m.y,0)}}
+ if(m&&m.tw&&RT.tw&&(RT.tw.afx||[]).includes('blast')){fx(m.x,m.y,70,'#ff7a4a',.8);if(Math.hypot(m.x-P.x,m.y-P.y)<75&&!P.dead){P.hp=Math.max(1,P.hp-Math.round(S.maxhp*.1));msg('โดนแรงระเบิด!','#ff9a7a')}}}catch(e){console.error(e)}return r});
+function ogTake(id,q){let n=q;for(const e of P.inv){if(e.id===id&&n>0){const t=Math.min(n,e.q||1);e.q=(e.q||1)-t;n-=t}}P.inv=P.inv.filter(e=>!(e.id===id&&(e.q||0)<=0));RT.dirty=1}
+function ogBuy(id){const d=IT[id];if(!d||!d.org||ogHave(id))return;const c=ORGCOST[d.s];if(cnt('twmark')<c){msg('ตราหอคอยไม่พอ ('+cnt('twmark')+'/'+c+')','#f99');return}
+ ogTake('twmark',c);addItem(id,1);ogS().own.push(id);if(ogS().t===id)ogS().t=null;fx(P.x,P.y,90,GRC[5],1);ban('แลกได้ '+d.n+'!');save()}
+function ogHTML(){const O=ogS(),L=ogPool(),hv=L.filter(ogHave).length,n=ogCount();
+ let h=`<p class="sub">ชุดต้นกำเนิดของ<b>${CFN[myFam()]||myFam()}</b> · มีแล้ว <b>${hv}/${L.length}</b> · ตราหอคอย <b>${fmt(cnt('twmark'))}</b></p>`;
+ h+=`<p class="sub">ดรอปจาก: MVP/มินิบอสทวีปสนธยา · มอนในใจกลางผลึก · บอสหอคอยทุก 10 ชั้น<br>เกจโชค <b>${Math.floor(O.p)}%</b> — เต็มแล้วได้ของแน่นอน (เป้าที่ตั้งไว้ก่อน)</p><div style="height:6px;background:#222;border-radius:3px;margin:4px 0 8px"><div style="height:6px;width:${O.p}%;background:#9ad8ff;border-radius:3px"></div></div>`;
+ h+=`<p class="sub">โบนัสชุด (ใส่ ${n} ชิ้น): `+ORGSET.map(([k,,t])=>`<span style="color:${n>=k?'#bfe8a0':'#888'}">${k} ชิ้น: ${t}</span>`).join(' · ')+'</p>';
+ h+=L.map(id=>{const d=IT[id],own=ogHave(id),tg=O.t===id,c=ORGCOST[d.s];return row(icI(id)+`<span style="color:${own?'#9ad8ff':'#bbb'}">${own?'✓ ':''}${d.n}</span> <span class="lv">Lv ${d.lv}</span>`,SL[d.s]+' · '+eqInfo(d),own?'':`<button data-a="ogt" data-v="${id}" class="${tg?'on':''}">${tg?'เป้าอยู่':'ตั้งเป้า'}</button><button data-a="ogb" data-v="${id}">แลก ${c}</button>`)}).join('');
+ return h}
+// ---------- หอคอย v2 ----------
+const TWAF=[{k:'fast',n:'ว่องไว',d:'มอนเร็วขึ้น 40%'},{k:'tough',n:'หนังเหนียว',d:'HP มอน +60%'},{k:'fury',n:'บ้าคลั่ง',d:'มอนตีแรง +35%'},{k:'horde',n:'ฝูงใหญ่',d:'มอนมากขึ้นครึ่งหนึ่ง'},{k:'regen',n:'ฟื้นตัว',d:'มอนฟื้น HP 3%/วิ'},{k:'blast',n:'ระเบิดตาย',d:'มอนระเบิดเมื่อตาย อย่ายืนชิด'},{k:'gold',n:'ทองไหล',d:'เงินและตรา x2'}];
+function twAffix(t){const f=t.f,n=f>=90?3:f>=45?2:f>=15?1:0,ks=TWAF.map(a=>a.k),pk=[];while(pk.length<n){const k=ks[RI(0,ks.length-1)];if(!pk.includes(k))pk.push(k)}t.afx=pk;if(!n)return;
+ const T=Math.min(150,4+f*2);if(pk.includes('horde')){const pool=twPool(T),sc=1+Math.max(0,f-73)*.07,k=Math.ceil(Math.min(16,5+Math.floor(f/3))*.5);for(let i=0;i<k;i++){const m=spawnAround(pool[RI(0,pool.length-1)],200,400);m.tw=1;m.agg=1;m.hp=m.mhp=Math.round(m.mhp*sc);m.atk=Math.round(m.atk*sc)}}
+ for(const m of RT.mobs){if(!m.tw||m.dead)continue;if(pk.includes('fast'))m.d=Object.assign({},m.d,{spd:(m.d.spd||60)*1.4});if(pk.includes('tough'))m.hp=m.mhp=Math.round(m.mhp*1.6);if(pk.includes('fury'))m.atk=Math.round(m.atk*1.35)}
+ msg('คำสาปชั้น '+f+': '+pk.map(k=>TWAF.find(a=>a.k===k).n).join(' · ')+' (ตรา +'+pk.length*25+'%)','#e0a0ff')}
+function twBoss(T,sc){const ids=Object.keys(MB).filter(id=>{const d=MB[id];return d.boss&&!d.n2&&!d.wb&&!/^mini_/.test(id)&&(id!=='o_origin'||T>=150)});if(!ids.length)return false;
+ const near=ids.sort((a,b)=>Math.abs(MB[a].lv-T)-Math.abs(MB[b].lv-T)).slice(0,3),id=near[RI(0,near.length-1)],m=spawnAround(id,220,320);m.tw=1;m.twb=1;m.agg=1;m.hx=null;
+ const f=RT.tw.f;m.hp=m.mhp=Math.round(Math.max(m.mhp*sc*.5,pkDps()*40*Math.min(4,1+Math.max(0,f-60)*.025)));m.atk=Math.round(m.atk*sc);ban('ชั้น '+f+': บอส '+m.d.n+'!');RT.shk=10;return true}
+function twReward(f){const t=RT.tw||{},A=t.afx||[],n=Math.max(1,Math.round((1+Math.floor(f/10))*(1+.25*A.length)*(A.includes('gold')?2:1)*(f%10===0?4:1)));addItem('twmark',n);msg('ตราหอคอย +'+n+' (มี '+fmt(cnt('twmark'))+')','#9ad8ff');if(A.includes('gold'))dropLoot('zeny',P.x,P.y+20,Math.round(f*900))}
+{const _tt=twTick;let lt=0;twTick=function(...a){try{const t=RT.tw;if(t&&t.st==='fight'&&(t.afx||[]).includes('regen')){const dt=Math.min(.5,Math.max(0,gt-lt));for(const m of RT.mobs)if(m.tw&&!m.dead&&m.hp<m.mhp)m.hp=Math.min(m.mhp,m.hp+m.mhp*.03*dt)}lt=gt}catch(e){}return _tt(...a)}}
+TITLES.push({id:'t_tw50',n:'ผู้ไต่เมฆ',d:'ผ่านหอคอยชั้น 50',c:()=>(P.twBest||0)>=50,b:{atkPct:2,matkPct:2,hpPct:2}},
+ {id:'t_tw80',n:'ผู้เหยียบฟ้า',d:'ผ่านหอคอยชั้น 80',c:()=>(P.twBest||0)>=80,b:{atkPct:4,matkPct:4,hpPct:4}},
+ {id:'t_tw100',n:'จ้าวหอคอย',d:'ผ่านหอคอยชั้น 100',c:()=>(P.twBest||0)>=100,b:{atkPct:6,matkPct:6,hpPct:6,str:3,agi:3,vit:3,int:3,dex:3,luk:3}},
+ {id:'t_tw150',n:'ผู้อยู่เหนือจุดจบ',d:'ผ่านหอคอยชั้น 150',c:()=>(P.twBest||0)>=150,b:{atkPct:9,matkPct:9,hpPct:9,str:5,agi:5,vit:5,int:5,dex:5,luk:5}},
+ {id:'t_origin',n:'ผู้สืบทอดต้นกำเนิด',d:'ปราบผู้พิทักษ์ผลึกต้นกำเนิด',c:()=>(P.mvp&&P.mvp.o_origin)||P.ogBoss,b:{atkPct:5,matkPct:5,hpPct:5,boss:5}},
+ {id:'t_ogset',n:'ร่างต้นกำเนิด',d:'ใส่ชุดต้นกำเนิดครบ 6 ชิ้น',c:()=>ogCount()>=6,b:{str:4,agi:4,vit:4,int:4,dex:4,luk:4}});
+mw('kill',function(next,m,...a){const r=next(m,...a);try{if(m&&m.d&&m.d.id==='o_origin')P.ogBoss=1}catch(e){}return r});
+// ---------- แมพใหม่: ใจกลางผลึกต้นกำเนิด ----------
+const OGM=(()=>{try{const base=MAPS.findIndex(m=>m.n==='บัลลังก์กระดูก');if(base<0)return -1;const i=MAPS.length;
+ const m={n:'ใจกลางผลึกต้นกำเนิด',lv:'150+',g:'#333',g2:'#2c2c2c',dk:['crystal','pillar','crystal','rock','vent'],tc:'#24324a',mobs:[['o_knight',6],['o_mage',6],['o_hunter',6],['o_assn',6],['o_priest',5],['o_guard',4]],mvp:'o_origin',night:'o_echo',sz:1400,minLv:140,nx:1};
+ m.portals=[{x:700,y:1385,to:base,tx:700,ty:80}];MAPS.push(m);MAPS[base].portals.push({x:700,y:15,to:i,tx:700,ty:1320});
+ GTH[i]=GTH[11];AMBK[i]='spark';TINT[i]='rgba(60,150,255,.16)';LORE[i]='ใต้บัลลังก์กระดูกคือหัวใจของผลึกต้นกำเนิดที่แตกสลาย ทุกเศษที่แตกออกจำร่างวีรชนที่เคยมาถึงที่นี่ และผู้พิทักษ์ผลึกยังไม่ยอมให้ใครแตะต้องมัน';
+ if(typeof buildMinis==='function')try{buildMinis()}catch(e){}
+ try{if(P&&P._pm&&MAPS[P._pm[0]]){const[pm,px,py]=P._pm;delete P._pm;setTimeout(()=>{try{enterMap(pm,px,py)}catch(e){}},0)}}catch(e){}
+ return i}catch(e){console.error('origin map',e);return -1}})();
+// ---------- ภาค 3: ทวีปสนธยา → ใจกลางผลึก ----------
+(()=>{try{const g=TITLES.find(t=>t.id==='t_guard'),a2=STORY.length-1;if(g)g.c=()=>P.story>=a2;
+ const last=STORY[a2];last.d+=' ...แต่แล้ว ผลึกส่งเสียงครั้งสุดท้าย มันดังมาจากทางเหนือ ข้ามห้วงอเวจีไปยังทวีปที่ไม่มีใครกลับมา (ไปถึง Lv 100 เพื่อเริ่มภาค 3)';last.g={k:'lv',n:100};last.r={e:.3,z:300000,i:[['twmark',30]]};
+ const K=(t,d,m,n,z,i)=>({t,d,g:{k:'kill',m,n},r:{e:.5,z,i}}),V=(t,d,m,z,i)=>({t,d,g:{k:'mvp',m},r:{e:.8,z,i}});
+ STORY.push(K('ภาค 3 · เถ้าที่ยังร้อน','ทุ่งเถ้าสงครามคือประตูสู่ทวีปสนธยา ทหารหนีทัพปล้นทุกคนที่ผ่าน เคลียร์ทางให้โล่ง','n_gsword',40,400000,[['duskcore',3]]),
+  V('ขุนศึกผู้รอคู่ต่อสู้','บรากาไม่ได้อยากได้ทอง เขาอยากได้คนที่ล้มเขาได้ ไปให้เขาสมใจ','n_swarlord',600000,[['twmark',40]]),
+  K('ค่าผ่านทางของคนตาย','โรนินไร้นายรับจ้างเก็บค่าผ่านทางให้ท่าเรือวิญญาณ ไล่พวกมันไปให้หมด','n_sronin',40,500000,[['duskcore',3]]),
+  V('กัปตันผู้จมน้ำ','มาร์ลาถือเศษผลึกไว้ในกล่องที่จมอยู่ใต้ท่าเรือ เอามันมาให้ได้','n_spirate',700000,[['twmark',40]]),
+  K('บทสวดที่ไม่มีใครฟัง','ผู้แสวงบุญไร้หน้าเดินวนรอบอารามจันทราดับ พวกมันคือคนที่สวดจนลืมชื่อตัวเอง ปลดปล่อยพวกมัน','n_spilgrim',40,600000,[['duskcore',4]]),
+  V('สุริยเทพผู้หลงทาง','แท่นบูชาของอารามดูดแสงจากเศษผลึก สุริยเทพยึดมันไว้ ล้มเขาแล้วดับแท่นบูชา','n_ssunmage',800000,[['twmark',50],['sc4',1]]),
+  K('นักล่าที่กลายเป็นเหยื่อ','ในป่าโลหิตราตรี นักล่าแวมไพร์คลั่งไล่ฆ่าทุกสิ่งที่ขยับ หยุดพวกมันก่อนที่ป่าจะกลืนพวกมันเพิ่ม','n_svhunter',40,700000,[['duskcore',4]]),
+  V('ราชสำนักในความมืด','เจ้าชายผู้ถูกเนรเทศรู้ทางลงสู่ใจกลางผลึก แต่เขาจะบอกเฉพาะคนที่ชนะเขาเท่านั้น','n_sprince',900000,[['twmark',50]]),
+  K('อัศวินผู้คลั่ง','ทางสู่บัลลังก์กระดูกมีอัศวินคลั่งโลหิตเฝ้าอยู่ ฝ่าพวกมันไป','n_hcknight',40,800000,[['duskcore',5]]),
+  V('บัลลังก์ของผู้ท้าชิง','ราชากระดูกนิรันดร์นั่งทับประตูสู่ใจกลางผลึก ทำให้เขาลุกขึ้นจากบัลลังก์ให้ได้','n_sboneking',1200000,[['twmark',60],['sc4',1]]),
+  K('เศษที่จำวีรชน','ใต้บัลลังก์คือใจกลางผลึกต้นกำเนิด เศษผลึกที่นั่นจำร่างอัศวินที่เคยมาถึง ทำลายพวกมันเพื่อเปิดทาง (ต้อง Lv 140)','o_knight',50,1000000,[['twmark',60]]),
+  V('ผู้พิทักษ์ผลึกต้นกำเนิด','ผู้พิทักษ์ไม่ได้ชั่วร้าย มันแค่ไม่เชื่อว่าใครจะคู่ควรกับผลึก พิสูจน์ให้มันเห็น','o_origin',2000000,[['twmark',120],['sc4',2],['evost',2]]),
+  {t:'ผู้สืบทอด',d:'ผู้พิทักษ์ยอมรับเจ้าแล้ว แต่ผลึกบอกว่าหอคอยไร้จุดจบคือที่ที่มันเก็บความทรงจำของวีรชนทุกคนไว้ ขึ้นไปให้ถึงชั้น 100',g:{k:'tw',n:100},r:{e:.5,z:3000000,i:[['twmark',200]]}},
+  {t:'เหนือจุดจบ',d:'เจ้าคือผู้สืบทอดผลึกต้นกำเนิด ล่าชุดต้นกำเนิดให้ครบ ไต่หอคอยให้สูงกว่าทุกคน และครองทวีปสนธยา เรื่องราวต่อจากนี้เป็นของเจ้า'})}catch(e){console.error('act3',e)}})();
+{const _r=sReady;sReady=function(){const c=STORY[P.story];if(c&&c.g){if(c.g.k==='lv')return PL()>=c.g.n;if(c.g.k==='tw')return(P.twBest||0)>=c.g.n}return _r()}}
+{const _g=sgoal;sgoal=function(c){if(c&&c.g){if(c.g.k==='lv')return'ไปถึง Lv '+c.g.n+' (ตอนนี้ '+PL()+')';if(c.g.k==='tw')return'ผ่านหอคอยชั้น '+c.g.n+' (สูงสุด '+(P.twBest||0)+')'}return _g(c)}}
+// ---------- UI: หอคอย + กระดานล่า ----------
+{const _w=WIN.tower;WIN.tower=()=>{const tb=RT.tab==='hunt'?'hunt':'tw',T=tabs([['tw','หอคอย'],['hunt','กระดานล่า']],tb);if(tb==='hunt')return['กระดานล่าต้นกำเนิด',T+ogHTML()];
+ const[t,h]=_w();const b=P.twBest||0;return[t,T+h.replace('</p>',` · ตราหอคอย <b>${fmt(cnt('twmark'))}</b></p><p class="sub">ชั้น 15+ มีคำสาปสุ่ม (ชั้น 45+ สองอย่าง, 90+ สามอย่าง) ยิ่งสาปยิ่งได้ตราเยอะ · ทุก 10 ชั้น (20+) เจอบอสจริง · มอนเก่งขึ้นตามชั้นถึง Lv 150 แล้วโหดต่อไม่มีเพดาน · ฉายาที่ชั้น 50/80/100/150</p>`)]}}
+mw('act',function(next,a,v){if(a==='ogt'){const O=ogS();O.t=O.t===v?null:v;if(O.t)msg('ตั้งเป้า: '+IT[v].n+' — ดรอปครั้งหน้ามีโอกาส 50% เป็นชิ้นนี้','#9ad8ff');refresh();return}if(a==='ogb'){ogBuy(v);refresh();return}return next(a,v)});
+try{if(window.__T)window.__T.ev=s=>eval(s)}catch(e){}
 }
 </script>
 </body>
