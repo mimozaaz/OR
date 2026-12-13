@@ -25,7 +25,7 @@ const WIN={
   h+=`<div class="grid2">${[['ATK',S.atk],['ธาตุอาวุธ',ELN[S.wel]],['MATK',S.matk],['DEF',S.def+' + '+S.sdef],['MDEF',S.mdef],['HIT',S.hit],['FLEE',S.flee],['CRIT',S.crit.toFixed(1)],['ตี/วินาที',(1000/S.delay).toFixed(2)],['MaxHP',fmt(S.maxhp)],['MaxSP',fmt(S.maxsp)]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
   h+=`<p class="sub">ปราบ MVP แล้ว ${P.mvpk||0} ครั้ง · สะสมการ์ด ${P.inv.filter(e=>IT[e.id].t==='card').length+allEq().reduce((a,[,e])=>a+(e.c||[]).length,0)} ใบ</p><button class="wide" data-a="sreset">รีเซ็ตสเตตัส (${fmt(PL()*300)} z)</button>`;return['สถานะ',h]},
  sk:()=>{let h=`<p class="sub">แต้มสกิล <b>${P.skp}</b> · ได้ 1 แต้มทุก Job Level</p>`;
-  for(const j of line(P.job)){h+=`<h4>${JOBS[j].n}</h4>`;for(const id in SK){const s=SK[id];if(s.j!==j)continue;const l=P.sk[id]||0;
+  for(const j of line(P.job)){h+=`<h4>${JOBS[j].n}</h4>`;for(const id in SK){const s=SK[id];if(s.j!==j||(s.awk&&!(P.awk||{})[j]))continue;const l=P.sk[id]||0;
    h+=row(`<img class="ic" src="${icS(id)}" alt="">${s.n} <span class="lv">Lv ${l}/${s.m}</span>${s.core?' <span class="core">สกิลหลัก</span>':''}`,s.d+(s.t!=='pas'?` · SP ${s.sp(Math.max(1,l))}`:' · ติดตัว'),(l<s.m?`<button data-a="skup" data-v="${id}" ${P.skp?'':'disabled'}>+</button>`:'')+(s.t!=='pas'&&l?[0,1,2,3].map(i=>`<button class="sm ${P.hot[i]===id?'on':''}" data-a="hot" data-v="${id},${i}">${i+1}</button>`).join(''):''))}}
   return['สกิล',h+'<p class="sub">กดเลข 1–4 เพื่อวางสกิลบนปุ่มลัด · โหมดออโต้จะใช้สกิลทั้ง 4 ช่องเอง (ช่องซ้ายก่อน)</p>']},
  inv:()=>{

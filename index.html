@@ -1461,7 +1461,7 @@ const WIN={
   h+=`<div class="grid2">${[['ATK',S.atk],['ธาตุอาวุธ',ELN[S.wel]],['MATK',S.matk],['DEF',S.def+' + '+S.sdef],['MDEF',S.mdef],['HIT',S.hit],['FLEE',S.flee],['CRIT',S.crit.toFixed(1)],['ตี/วินาที',(1000/S.delay).toFixed(2)],['MaxHP',fmt(S.maxhp)],['MaxSP',fmt(S.maxsp)]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
   h+=`<p class="sub">ปราบ MVP แล้ว ${P.mvpk||0} ครั้ง · สะสมการ์ด ${P.inv.filter(e=>IT[e.id].t==='card').length+allEq().reduce((a,[,e])=>a+(e.c||[]).length,0)} ใบ</p><button class="wide" data-a="sreset">รีเซ็ตสเตตัส (${fmt(PL()*300)} z)</button>`;return['สถานะ',h]},
  sk:()=>{let h=`<p class="sub">แต้มสกิล <b>${P.skp}</b> · ได้ 1 แต้มทุก Job Level</p>`;
-  for(const j of line(P.job)){h+=`<h4>${JOBS[j].n}</h4>`;for(const id in SK){const s=SK[id];if(s.j!==j)continue;const l=P.sk[id]||0;
+  for(const j of line(P.job)){h+=`<h4>${JOBS[j].n}</h4>`;for(const id in SK){const s=SK[id];if(s.j!==j||(s.awk&&!(P.awk||{})[j]))continue;const l=P.sk[id]||0;
    h+=row(`<img class="ic" src="${icS(id)}" alt="">${s.n} <span class="lv">Lv ${l}/${s.m}</span>${s.core?' <span class="core">สกิลหลัก</span>':''}`,s.d+(s.t!=='pas'?` · SP ${s.sp(Math.max(1,l))}`:' · ติดตัว'),(l<s.m?`<button data-a="skup" data-v="${id}" ${P.skp?'':'disabled'}>+</button>`:'')+(s.t!=='pas'&&l?[0,1,2,3].map(i=>`<button class="sm ${P.hot[i]===id?'on':''}" data-a="hot" data-v="${id},${i}">${i+1}</button>`).join(''):''))}}
   return['สกิล',h+'<p class="sub">กดเลข 1–4 เพื่อวางสกิลบนปุ่มลัด · โหมดออโต้จะใช้สกิลทั้ง 4 ช่องเอง (ช่องซ้ายก่อน)</p>']},
  inv:()=>{
@@ -3016,6 +3016,60 @@ C('o_guard','ยามผลึกต้นกำเนิด',156,'s_shadowguar
 C('o_echo','เสียงสะท้อนวีรชน',158,'h_oath','ghost',{n2:1,hpM:2.4,drops:dr(['duskcore',12],['twmark',40]),card:['r',{atkPct:9,matkPct:9}]});
 C('o_origin','ผู้พิทักษ์ผลึกต้นกำเนิด',160,'s_sunmage','holy',{boss:1,hpM:56,atkM:3.1,spd:70,drops:[['duskcore',100],['twmark',100],['sc4',25],['ore2',100],['evost',20]],card:['w',{str:7,int:7,dex:7,atkPct:10,matkPct:10}]});
 }catch(e){console.error('endgame defs',e)}})();
+// ===== AWAKENING (ตื่นรู้) skills: 1 ultimate + 2 passives per 2nd class; listed only after awakening =====
+const AWK={
+ knight:['ดาบพิฆาตราชันย์',{t:'aoe',self:1,r:170,el:'holy',mul:l=>6+1.2*l,inf:['stun',30]},'ฟันวงกว้างด้วยดาบแสง ทำให้มึนงง',['กำแพงเหล็ก',l=>({red:2*l,hpPct:3*l}),'ลดดาเมจ +2% HP +3%/เลเวล'],['ผู้นำทัพ',l=>({atkPct:3*l,def:6*l}),'ATK +3% DEF +6/เลเวล']],
+ wizard:['อุกกาบาตทลายฟ้า',{t:'aoe',mag:1,r:170,el:'fire',hits:l=>3,mul:l=>2.2+.4*l,rng:340,inf:['burn',40]},'เรียกอุกกาบาต 3 ลูกถล่มพื้นที่',['จิตเหนือธาตุ',l=>({matkPct:4*l}),'MATK +4%/เลเวล'],['สมาธิไร้ขอบ',l=>({spPct:6*l,spr:2*l}),'SP สูงสุดและฟื้น SP เพิ่ม']],
+ hunter:['ศรล่าวิญญาณ',{t:'dmg',el:'wind',hits:l=>5,mul:l=>2+.4*l,rng:380,crit:1},'ยิงศรวิญญาณ 5 ดอก คริติคอลทุกดอก',['ตาเหยี่ยว',l=>({crit:2*l,hit:6*l}),'คริ +2 HIT +6/เลเวล'],['จ้าวป่า',l=>({atkPct:3*l,falc:3*l}),'ATK +3% และโอกาสเหยี่ยวจู่โจม']],
+ priest:['ปาฏิหาริย์ศักดิ์สิทธิ์',{t:'aoe',mag:1,self:1,r:190,el:'holy',hits:l=>2,mul:l=>3+.6*l},'แสงศักดิ์สิทธิ์ระเบิดรอบตัว',['พรสวรรค์',l=>({hpPct:4*l,hpr:4*l}),'HP +4% และฟื้น HP เร็วขึ้น'],['ตรีเอกานุภาพ',l=>({matkPct:3*l,red:l}),'MATK +3% ลดดาเมจ +1%/เลเวล']],
+ assassin:['สังหารเงาพันร่าง',{t:'dmg',el:'shadow',hits:l=>7,mul:l=>1.4+.25*l,crit:1},'แยกร่างแทง 7 ครั้ง คริติคอลทุกครั้ง',['จุดตาย',l=>({crit:3*l}),'คริ +3/เลเวล'],['พิษร้าย',l=>({pois:4*l,atkPct:2*l}),'โอกาสพิษและ ATK เพิ่ม']],
+ smith:['ค้อนเทพหลอมโลก',{t:'aoe',self:1,r:160,el:'fire',mul:l=>5+1*l,inf:['stun',45]},'ทุบค้อนเพลิงลงพื้น มึนงงทั้งวง',['เหล็กกล้าตื่นรู้',l=>({atkPct:3*l,def:8*l}),'ATK +3% DEF +8/เลเวล'],['มือทองคำ',l=>({drop:4*l,hpPct:2*l}),'ดรอป +4% HP +2%/เลเวล']],
+ duelist:['ระบำดาบพันคม',{t:'dmg',hits:l=>8,mul:l=>1.2+.2*l},'ฟันรัว 8 ครั้งต่อเนื่อง',['สองคมเหนือฟ้า',l=>({dbl:4*l,aspd:2*l}),'โอกาสตีสองครั้งและความเร็วตี'],['ใจไร้หวั่น',l=>({crit:2*l,flee:5*l}),'คริ +2 FLEE +5/เลเวล']],
+ reaver:['กระหายเลือดนิรันดร์',{t:'buff',dur:l=>20,cd:60,bf:l=>({atkPct:30+5*l,ls:5+l,aspd:10})},'คลั่งเลือด 20 วิ ATK และดูดเลือดพุ่ง',['เลือดเดือด',l=>({ls:l,atkPct:2*l}),'ดูดเลือด +1% ATK +2%/เลเวล'],['ไม่ยอมตาย',l=>({hpPct:4*l,hpr:5*l}),'HP +4% ฟื้นเลือดเร็ว']],
+ sage:['สี่ธาตุบรรจบ',{t:'aoe',mag:1,r:160,hits:l=>4,mul:l=>1.8+.35*l,rng:330},'ธาตุทั้งสี่ถล่มพร้อมกัน',['ปัญญาธาตุ',l=>({matkPct:3*l,int:2*l}),'MATK +3% INT +2/เลเวล'],['กระแสมานา',l=>({spr:3*l,spPct:5*l}),'ฟื้น SP และ SP สูงสุด']],
+ warlock:['คำสาปวันสิ้นโลก',{t:'aoe',mag:1,r:170,el:'shadow',hits:l=>2,mul:l=>2.5+.5*l,rng:330,inf:['poison',60]},'คำสาปมืดกัดกินทั้งพื้นที่',['ใจอันมืดมิด',l=>({matkPct:4*l}),'MATK +4%/เลเวล'],['คำสาปผู้ยิ่งใหญ่',l=>({pois:3*l,boss:3*l}),'พิษและดาเมจบอสเพิ่ม']],
+ ranger:['ฝนศรพิโรธ',{t:'aoe',r:180,hits:l=>5,mul:l=>1.1+.2*l,rng:360},'ศรตกเป็นห่าฝน 5 ระลอก',['มือแม่นป่า',l=>({atkPct:3*l,dex:2*l}),'ATK +3% DEX +2/เลเวล'],['ฝีเท้าป่า',l=>({spd:3*l,flee:6*l}),'เดินเร็วและหลบเพิ่ม']],
+ bard:['บทเพลงแห่งชัยชนะ',{t:'buff',dur:l=>25,cd:60,bf:l=>({atkPct:20+4*l,matkPct:20+4*l,aspd:10+2*l})},'เพลงศึก 25 วิ ATK MATK และความเร็วตีพุ่ง',['จังหวะเร้าใจ',l=>({aspd:2*l,spr:2*l}),'ความเร็วตีและฟื้น SP'],['เสียงแห่งโชค',l=>({expb:3*l,luk:2*l}),'EXP +3% LUK +2/เลเวล']],
+ monk:['หมัดพิฆาตอสูร',{t:'dmg',mul:l=>9+2*l,inf:['stun',50]},'หมัดเดียวรวมพลังทั้งหมด',['กายเหล็ก',l=>({atkPct:3*l,str:2*l}),'ATK +3% STR +2/เลเวล'],['ลมปราณ',l=>({aspd:2*l,hpPct:3*l}),'ความเร็วตีและ HP']],
+ exorcist:['แสงชำระโลกา',{t:'aoe',mag:1,r:170,el:'holy',hits:l=>3,mul:l=>2+.4*l,rng:330},'แสงชำระล้าง 3 ระลอก',['ผู้ปราบมาร',l=>({boss:4*l}),'ดาเมจบอส +4%/เลเวล'],['ม่านศักดิ์สิทธิ์',l=>({matkPct:3*l,mdef:4*l}),'MATK +3% MDEF +4']],
+ rogue:['ปล้นพันมือ',{t:'aoe',self:1,r:150,hits:l=>4,mul:l=>1.3+.25*l,steal:l=>10+3*l},'ฟันรอบตัว 4 ครั้งพร้อมขโมยของ',['มือไว',l=>({drop:4*l,luk:2*l}),'ดรอป +4% LUK +2'],['นักเลงเก๋า',l=>({atkPct:3*l,crit:l}),'ATK +3% คริ +1']],
+ ninja:['คาถาเงาพันร่าง',{t:'dmg',el:'shadow',hits:l=>6,mul:l=>1.6+.3*l,rng:260},'ร่างเงา 6 ร่างจู่โจมพร้อมกัน',['ไร้เงา',l=>({flee:8*l,aspd:2*l}),'FLEE +8 ความเร็วตี +2%'],['เส้นทางนินจา',l=>({crit:2*l,atkPct:2*l}),'คริ +2 ATK +2%']],
+ alch:['ปฏิกิริยาลูกโซ่',{t:'aoe',mag:1,r:160,el:'poison',hits:l=>3,mul:l=>2+.4*l,rng:320,inf:['poison',70]},'ขวดยาระเบิดต่อเนื่อง',['สูตรลับ',l=>({matkPct:3*l,atkPct:2*l}),'MATK +3% ATK +2%'],['ยาอายุวัฒนะแท้',l=>({hpr:5*l,spr:3*l}),'ฟื้น HP/SP เร็วขึ้นมาก']],
+ merc:['สงครามทองคำ',{t:'aoe',self:1,r:170,mul:l=>5.5+1.1*l,zc:l=>2000*l},'ทุ่มเงินซื้อพลัง ฟันรอบตัวรุนแรง',['ทหารผ่านศึก',l=>({atkPct:3*l,hpPct:2*l}),'ATK +3% HP +2%'],['สัญญาเลือด',l=>({red:2*l,boss:2*l}),'ลดดาเมจและดาเมจบอส']]};
+for(const j in AWK){const[n,o,d,p1,p2]=AWK[j];SK['aw_'+j]=Object.assign({n,j,awk:1,ult:1,m:5,sp:l=>60+8*l,cd:o.cd||18,d:'⚡ ตื่นรู้ · '+d},o);delete SK['aw_'+j].cd;SK['aw_'+j].cd=o.cd||18;
+ SK['aw_'+j+'_p1']={n:p1[0],j,awk:1,m:5,t:'pas',b:p1[1],d:'⚡ ตื่นรู้ · '+p1[2]};SK['aw_'+j+'_p2']={n:p2[0],j,awk:1,m:5,t:'pas',b:p2[1],d:'⚡ ตื่นรู้ · '+p2[2]}}
+// ===== 3 new secret jobs =====
+const AW_ALLW=['dagger','sword','spear','staff','bow','mace','katar','axe'];
+Object.assign(JOBS,{heir:{n:'ทายาทต้นกำเนิด',t:3,hp:17,sp:9,dl:620,w:AW_ALLW,c:'#3a8ad8'},climb:{n:'ผู้พิชิตยอดหอ',t:3,hp:18,sp:6,dl:560,w:AW_ALLW,c:'#c89a3a'},lhunt:{n:'นายพรานตำนาน',t:3,hp:14,sp:7,dl:600,w:AW_ALLW,c:'#5a7a3a'}});
+for(const k of['heir','climb','lhunt'])Object.defineProperty(JOBS[k],'p',{get(){return(P&&P.jprev)||'novice'},enumerable:true});
+Object.assign(JDESC,{heir:'อาชีพลับ · พลังผลึกต้นกำเนิด ทั้งตีทั้งเวท',climb:'อาชีพลับ · ยิ่งสู้นานยิ่งแรง ราชาแห่งหอคอย',lhunt:'อาชีพลับ · ประทับเป้า ล่าบอส ดรอปดี'});
+Object.assign(PASV,{heir:['หัวใจต้นกำเนิด',{atkPct:8,matkPct:8,hpPct:8}],climb:['ใจไต่ฟ้า',{aspd:6,hpPct:8,red:4}],lhunt:['สัญชาตญาณนักล่า',{crit:6,drop:10,boss:6}]});
+Object.assign(JOBSPR,{heir:'s_sunmage',climb:'h_oath',lhunt:'g_hunter'});
+Object.assign(SK,{
+ hr_spear:{n:'หอกผลึก',j:'heir',core:1,m:10,t:'dmg',el:'holy',hits:l=>3,mul:l=>.9+.16*l,rng:320,sp:l=>18+2*l,cd:.8,d:'สกิลหลัก · ยิงหอกผลึก 3 เล่ม'},
+ hr_nova:{n:'ผลึกแตกกระจาย',j:'heir',m:10,t:'aoe',self:1,r:150,el:'holy',mul:l=>1.6+.3*l,sp:l=>30+2*l,cd:2,d:'ผลึกระเบิดรอบตัว'},
+ hr_ward:{n:'โล่ผลึก',j:'heir',m:10,t:'buff',sp:l=>40,dur:l=>40,cd:1,bf:l=>({red:8+2*l,shield:.1+.02*l}),d:'โล่ซับดาเมจและลดดาเมจ'},
+ hr_core:{n:'ผลึกในใจ',j:'heir',m:10,t:'pas',b:l=>({atkPct:2*l,matkPct:2*l}),d:'ATK/MATK +2%/เลเวล'},
+ hr_judg:{n:'คำตัดสินต้นกำเนิด',j:'heir',m:10,t:'dmg',mag:1,el:'holy',mul:l=>5+.9*l,rng:340,sp:l=>45+3*l,cd:6,d:'ลำแสงผลึกโจมตีเป้าเดียวรุนแรง'},
+ cl_rise:{n:'หมัดไต่ฟ้า',j:'climb',core:1,m:10,t:'dmg',hits:l=>2,mul:l=>1.2+.22*l,sp:l=>14+2*l,cd:.6,d:'สกิลหลัก · ต่อยสองจังหวะ ยิ่งไต่หอสูงยิ่งแรง'},
+ cl_floor:{n:'แรงสั่นชั้นหอ',j:'climb',m:10,t:'aoe',self:1,r:160,el:'earth',mul:l=>1.8+.3*l,inf:['stun',25],sp:l=>30,cd:2.2,d:'กระทืบพื้นจนสั่น'},
+ cl_will:{n:'ใจไม่ยอมแพ้',j:'climb',m:10,t:'buff',sp:l=>40,dur:l=>45,cd:1,bf:l=>({atkPct:10+2*l,aspd:5+l,red:5}),d:'ATK ความเร็วตี และลดดาเมจ'},
+ cl_mast:{n:'ร่างหอคอย',j:'climb',m:10,t:'pas',b:l=>({hpPct:2*l,atkPct:2*l}),d:'HP และ ATK +2%/เลเวล'},
+ cl_peak:{n:'ยอดสุดท้าย',j:'climb',m:10,t:'dmg',mul:l=>6+1.1*l,inf:['stun',40],sp:l=>50,cd:7,d:'หมัดสุดท้ายจากยอดหอคอย'},
+ lh_mark:{n:'ศรประทับล่า',j:'lhunt',core:1,m:10,t:'dmg',crit:1,mul:l=>1.4+.25*l,rng:380,sp:l=>14+2*l,cd:.7,d:'สกิลหลัก · ยิงคริติคอล ยิ่งล่ามอนตัวนั้นมากยิ่งแรง'},
+ lh_trap:{n:'กับดักตำนาน',j:'lhunt',m:10,t:'aoe',r:130,el:'earth',mul:l=>1.5+.25*l,rng:300,inf:['stun',45],sp:l=>28,cd:2.4,d:'วางกับดักมึนงงเป็นวง'},
+ lh_pack:{n:'ฝูงล่า',j:'lhunt',m:10,t:'buff',sp:l=>40,dur:l=>60,cd:1,bf:l=>({atkPct:8+2*l,drop:10+2*l,crit:5}),d:'ATK ดรอป และคริเพิ่ม'},
+ lh_inst:{n:'สัญชาตญาณพราน',j:'lhunt',m:10,t:'pas',b:l=>({crit:l,boss:2*l}),d:'คริและดาเมจบอส'},
+ lh_kill:{n:'ศรปลิดชีพ',j:'lhunt',m:10,t:'dmg',crit:1,el:'wind',mul:l=>5.5+1*l,rng:400,sp:l=>48,cd:6,d:'ศรเดียวปลิดชีพเป้าหมาย'}});
+SECRET.heir={c:()=>!!P.ogBoss,h:'ผู้พิทักษ์ผลึกยอมรับเฉพาะคนที่ล้มมันได้ด้วยมือตัวเอง'};
+SECRET.climb={c:()=>(P.twBest||0)>=100,h:'ยอดหอคอยชั้นที่ร้อยมีเสียงหนึ่งรอเจ้าอยู่'};
+SECRET.lhunt={c:()=>{let s=0;for(const k in P.kc||{})s+=(P.kc[k]>=1000?3:P.kc[k]>=500?2:P.kc[k]>=100?1:0);return s>=120},h:'สมุดล่าที่เต็มไปด้วยดาว จะชี้ทางให้นายพรานตัวจริง'};
+// ===== Legendary weapons with real on-hit effects =====
+const LGW=[['lg_storm','ดาบสายฟ้าพันสาย','sword','chain','ฟ้าผ่าต่อเนื่องไปยังศัตรูใกล้เคียงสูงสุด 4 ตัว'],['lg_blood','ดาบโลหิตราชัน','sword','feast','ฆ่าศัตรูแล้วฟื้น HP 8% และ SP 5%'],['lg_comet','คทาอุกกาบาตกาลกิณี','staff','meteor','อุกกาบาตตกใส่พื้นที่รอบเป้า'],['lg_thund','คทาราชาสายฟ้า','staff','chain','ฟ้าผ่าต่อเนื่องไปยังศัตรูใกล้เคียง'],['lg_twin','ธนูเงาแฝด','bow','clone','เงาแฝดยิงซ้ำอีกดอก'],['lg_star','ธนูดาวตก','bow','meteor','ดาวตกถล่มรอบเป้า'],['lg_reap','กริชปลิดวิญญาณ','dagger','execute','ศัตรูทั่วไปที่ HP ต่ำกว่า 15% ตายทันที'],['lg_judge','ตะบองพิพากษา','mace','holy','ลำแสงพิพากษาแรงพิเศษต่อบอส'],['lg_night','กรงเล็บราตรี','katar','clone','เงาแฝดฟันซ้ำ'],['lg_inferno','ขวานเพลิงกัลป์','axe','inferno','วงเพลิงเผาศัตรูรอบเป้า'],['lg_split','ขวานผ่าพสุธา','axe','execute','ศัตรูทั่วไปที่ HP ต่ำกว่า 15% ตายทันที'],['lg_glacier','หอกธารน้ำแข็ง','spear','frost','แช่แข็งเป้าหมายและระเบิดน้ำแข็ง']];
+const LGFX={chain:'#bfe0ff',feast:'#ff5a6a',meteor:'#ff9a3a',clone:'#a080ff',execute:'#e0e0e0',holy:'#fff2a0',inferno:'#ff6a2a',frost:'#9ae8ff'};
+for(const[id,n,wt,fx,d]of LGW){const mag=wt==='staff';IT[id]={n,t:'eq',s:'w',wt,lv:110,gr:5,il:150,lgd:fx,u:1,x:1,b:{},sl:TWOH.includes(wt)?2:1,p:200000,
+ atk:mag?190:Math.round(560*({bow:1,katar:1.05,dagger:.85,axe:1.1,spear:1.05,mace:1,sword:1}[wt]||1)),matk:mag?640:0,hue:{chain:205,feast:350,meteor:20,clone:265,execute:0,holy:50,inferno:12,frost:190}[fx],d:'ตำนาน · '+d};
+ const b=IT[id].b;if(mag){b.int=18;b.matkPct=10}else{b.str=14;b.atkPct=8}b.crit=6;b.boss=8}
 // ================= INIT =================
 P=load();if(P&&P.map!=null&&!MAPS[P.map]){P._pm=[P.map,P.x,P.y];P.map=0;P.x=500;P.y=560}if(P&&P.gdef)for(const k in P.gdef)IT[k]=P.gdef[k];try{if(P&&P.eq){const known=id=>{if(IT[id])return 1;try{return CATD[id]}catch(_){return 0}};P.limbo=P.limbo||[];for(const k in P.eq){const e=P.eq[k];if(e&&e.id&&!known(e.id)){P.limbo.push({slot:k,e});P.eq[k]=null}}if(Array.isArray(P.inv))P.inv=P.inv.filter(e=>{if(e&&e.id&&!known(e.id)){P.limbo.push({slot:null,e});return false}return true});if(Array.isArray(P.stall))P.stall=P.stall.filter(x=>{if(x&&x.e&&x.e.id&&!known(x.e.id)){P.limbo.push({slot:'stall',e:x.e,t:x.t});return false}return true})}}catch(e){}
 if(P&&P.job&&JOBS[P.job]){P=Object.assign(newP(P.name),P);if(P.dead){P.dead=false;P.map=0;P.x=500;P.y=620;P.hp=1}P.inv.forEach(e=>{if(IT[e.id]&&IT[e.id].t==='card')P.ce[e.id]=1});calc();if(!MAPS[P.map]){RT._lm=[P.map,P.x,P.y];P.map=0;P.x=500;P.y=620}enterMap(P.map,P.x,P.y);msg('ยินดีต้อนรับกลับ '+P.name,'#ffd36a');stallOffline()}
@@ -4847,7 +4901,7 @@ function ogGive(x,y,force){const O=ogS(),pool=ogPool(),miss=pool.filter(id=>!ogH
  if(!miss.length){addItem('twmark',150);msg('ได้ชุดต้นกำเนิดครบแล้ว ชิ้นซ้ำแปลงเป็นตราหอคอย +150','#9ad8ff');return}
  const id=O.t&&miss.includes(O.t)&&(force||Math.random()<.5)?O.t:miss[RI(0,miss.length-1)];
  dropLoot(id,x,y,1);O.own.push(id);if(O.t===id)O.t=null;fx(x,y,110,GRC[5],1.2);RT.shk=Math.max(RT.shk||0,10);ban('◆ ชุดต้นกำเนิด: '+IT[id].n+'!');msg('◆ ดรอป '+IT[id].n+' ('+ogPool().filter(ogHave).length+'/'+ogPool().length+')','#9ad8ff')}
-mw('kill',function(next,m,...a){const r=next(m,...a);try{if(m&&m.d&&!m.sum){const pt=ogPts(m);if(pt>0){const O=ogS();O.p=Math.min(100,O.p+pt);
+mw('kill',function(next,m,...a){const r=next(m,...a);try{if(m&&m.d&&(!m.sum||m.tw||m.nem)){const pt=ogPts(m);if(pt>0){const O=ogS();O.p=Math.min(100,O.p+pt);
  if(O.p>=100){O.p=0;ogGive(m.x,m.y,1)}else if(Math.random()<pt*.004)ogGive(m.x,m.y,0)}}
  if(m&&m.tw&&RT.tw&&(RT.tw.afx||[]).includes('blast')){fx(m.x,m.y,70,'#ff7a4a',.8);if(Math.hypot(m.x-P.x,m.y-P.y)<75&&!P.dead){P.hp=Math.max(1,P.hp-Math.round(S.maxhp*.1));msg('โดนแรงระเบิด!','#ff9a7a')}}}catch(e){console.error(e)}return r});
 function ogTake(id,q){let n=q;for(const e of P.inv){if(e.id===id&&n>0){const t=Math.min(n,e.q||1);e.q=(e.q||1)-t;n-=t}}P.inv=P.inv.filter(e=>!(e.id===id&&(e.q||0)<=0));RT.dirty=1}
@@ -4910,6 +4964,101 @@ const OGM=(()=>{try{const base=MAPS.findIndex(m=>m.n==='บัลลังก์
  const[t,h]=_w();const b=P.twBest||0;return[t,T+h.replace('</p>',` · ตราหอคอย <b>${fmt(cnt('twmark'))}</b></p><p class="sub">ชั้น 15+ มีคำสาปสุ่ม (ชั้น 45+ สองอย่าง, 90+ สามอย่าง) ยิ่งสาปยิ่งได้ตราเยอะ · ทุก 10 ชั้น (20+) เจอบอสจริง · มอนเก่งขึ้นตามชั้นถึง Lv 150 แล้วโหดต่อไม่มีเพดาน · ฉายาที่ชั้น 50/80/100/150</p>`)]}}
 mw('act',function(next,a,v){if(a==='ogt'){const O=ogS();O.t=O.t===v?null:v;if(O.t)msg('ตั้งเป้า: '+IT[v].n+' — ดรอปครั้งหน้ามีโอกาส 50% เป็นชิ้นนี้','#9ad8ff');refresh();return}if(a==='ogb'){ogBuy(v);refresh();return}return next(a,v)});
 try{if(window.__T)window.__T.ev=s=>eval(s)}catch(e){}
+// ===== ตื่นรู้ · ต้นไม้ติดตัว Lv100+ · อาวุธในตำนาน · สมุดล่า★ · ศัตรูคู่แค้น (Nemesis) =====
+// ---------- ตื่นรู้ ----------
+function awJob(){const J=JOBS[P.job]||{};const j=J.t===2?P.job:J.t===3?P.jprev:null;return j&&AWK[j]?j:null}
+function awS(){return P.awq||(P.awq={k:0,b:0})}
+const AWNEED={k:300,b:1,core:10,z:1000000};
+function awReady(){const q=awS();return PL()>=100&&q.k>=AWNEED.k&&q.b>=AWNEED.b&&cnt('duskcore')>=AWNEED.core&&P.z>=AWNEED.z}
+function awDo(){const j=awJob();if(!j||(P.awk||{})[j]||!awReady())return;P.awk=P.awk||{};ogTake('duskcore',AWNEED.core);P.z-=AWNEED.z;P.awk[j]=1;P.awq={k:0,b:0};P.skp=(P.skp||0)+15;
+ RT.flash=.3;RT.shk=18;RT.hs=.2;fx(P.x,P.y,160,'#ffe08a',1.6);fx(P.x,P.y,90,'#fff',1);ban('⚡ '+JOBS[j].n+' ตื่นรู้!');msg('ได้สกิลตื่นรู้ 3 อย่าง และแต้มสกิล +15 (ดูในแท็บสกิล)','#ffe08a');calc();save()}
+function awHTML(){const j=awJob(),q=awS(),A=P.awk||{};let h='<p class="sub">อาชีพขั้น 2 ทุกสายปลุกพลังได้หลัง Lv 100 ได้ Ultimate 1 ท่า + สกิลติดตัว 2 อย่าง และแต้มสกิล +15 (อาชีพลับใช้การตื่นรู้ของอาชีพขั้น 2 เดิม)</p>';
+ if(!j)return h+'<p class="sub">ต้องเป็นอาชีพขั้น 2 หรืออาชีพลับก่อน</p>';const[n,,d,p1,p2]=AWK[j];
+ h+=`<h4>${JOBS[j].n} → ${n}</h4><p class="sub">⚡ ${d}<br>ติดตัว: ${p1[0]} (${p1[2]}) · ${p2[0]} (${p2[2]})</p>`;
+ if(A[j])return h+'<p class="sub" style="color:#ffe08a">✓ ตื่นรู้แล้ว สกิลอยู่ในแท็บสกิล ใต้หัวข้อ '+JOBS[j].n+'</p>';
+ const ok=(c,t)=>`<div style="color:${c?'#bfe8a0':'#bbb'}">${c?'✓':'○'} ${t}</div>`;
+ h+=ok(PL()>=100,'Lv 100 ขึ้นไป (ตอนนี้ '+PL()+')')+ok(q.k>=AWNEED.k,'ปราบมอน Lv 100+ '+Math.min(q.k,AWNEED.k)+'/'+AWNEED.k)+ok(q.b>=AWNEED.b,'จากนั้นล้ม MVP หรือมินิบอส Lv 100+ '+Math.min(q.b,1)+'/1')+ok(cnt('duskcore')>=AWNEED.core,'แกนสนธยา '+cnt('duskcore')+'/'+AWNEED.core)+ok(P.z>=AWNEED.z,'Zeny '+fmt(P.z)+'/'+fmt(AWNEED.z));
+ return h+`<p><button data-a="awk" ${awReady()?'':'disabled'}>⚡ ตื่นรู้</button></p>`}
+{const _dc=doCast;doCast=function(id,tg){const s=SK[id];const sp0=P.sp;const r=_dc(id,tg);try{if(s&&s.ult&&P.sp<sp0){RT.flash=.22;RT.shk=Math.max(RT.shk||0,14);RT.hs=.12;fx(P.x,P.y,130,'#ffe08a',1.2);ban('⚡ '+s.n+'!')}}catch(e){}return r}}
+// ---------- ต้นไม้ติดตัว ----------
+const TREE=[['พลังทำลาย','#ff8a6a',[['ใจนักรบ',{atkPct:2,matkPct:2}],['คมกริบ',{crit:1}],['ล้มยักษ์',{boss:3}],['ทะลวงเกราะ',{atkPct:1,matkPct:1,hit:6}]]],
+ ['ทนทาน','#8ad0ff',[['เลือดหนา',{hpPct:3}],['หนังหนา',{red:1}],['กำแพง',{def:8,mdef:4}],['ฟื้นตัว',{hpr:4,spr:1}]]],
+ ['คล่องแคล่ว','#bfe8a0',[['มือไว',{aspd:1.5}],['หลบหลีก',{flee:6}],['ฝีเท้า',{spd:2}],['ตาแม่น',{hit:6,crit:.5}]]],
+ ['โชคลาภ','#ffd36a',[['นักสะสม',{drop:3}],['ผู้รู้',{expb:3}],['ดวงดี',{luk:2}],['สูบชีวิต',{ls:.6}]]]];
+const TRN={atkPct:'ATK%',matkPct:'MATK%',crit:'คริ',boss:'ดาเมจบอส%',hit:'HIT',hpPct:'HP%',red:'ลดดาเมจ%',def:'DEF',mdef:'MDEF',hpr:'ฟื้น HP',spr:'ฟื้น SP',aspd:'ความเร็วตี%',flee:'FLEE',spd:'เดินเร็ว%',drop:'ดรอป%',expb:'EXP%',luk:'LUK',ls:'ดูดเลือด%'};
+function trT(){return P.tree||(P.tree={})}
+function trTotal(){return Math.max(0,PL()-100)+Math.floor((P.twBest||0)/10)+Object.keys(P.awk||{}).length*2}
+function trUsed(){let n=0;const T=trT();for(const k in T)n+=T[k];return n}
+function trB(){const o={},T=trT();TREE.forEach((br,bi)=>br[2].forEach((nd,ni)=>{const r=T[bi+'-'+ni]||0;if(r)for(const k in nd[1])o[k]=(o[k]||0)+nd[1][k]*r}));return o}
+function trHTML(){const T=trT(),tot=trTotal(),used=trUsed();let h=`<p class="sub">แต้มติดตัว <b>${tot-used}</b> / ${tot} · ได้ 1 แต้มทุกเลเวลหลัง Lv 100, 1 แต้มทุก 10 ชั้นหอคอย, 2 แต้มต่อการตื่นรู้ · ปุ่มถัดไปเปิดเมื่อปุ่มก่อนหน้า ≥3</p>`;
+ TREE.forEach(([bn,col,nodes],bi)=>{h+=`<h4 style="color:${col}">${bn}</h4>`;nodes.forEach(([nn,b],ni)=>{const id=bi+'-'+ni,r=T[id]||0,lock=ni>0&&(T[bi+'-'+(ni-1)]||0)<3;
+  h+=row(`${lock?'🔒 ':''}${nn} <span class="lv">${r}/5</span>`,Object.keys(b).map(k=>TRN[k]+' +'+(b[k]*Math.max(1,r))+(r?'':' /ขั้น')).join(' · '),`<button data-a="trp" data-v="${id}" ${!lock&&r<5&&used<tot?'':'disabled'}>+</button>`)})});
+ return h+`<p><button data-a="trr">รีเซ็ตแต้ม (ฟรีในเมือง)</button></p>`}
+// ---------- สมุดล่า ★ ----------
+function hbStar(n){return n>=1000?3:n>=500?2:n>=100?1:0}
+function hbStars(){let s=0;for(const k in P.kc||{})if(MB[k])s+=hbStar(P.kc[k]);return s}
+function hbMaster(){let n=0;for(const k in P.kc||{})if(MB[k]&&P.kc[k]>=1000)n++;return n}
+TITLES.push({id:'t_awk',n:'ผู้ตื่นรู้',d:'ตื่นรู้อาชีพใดก็ได้',c:()=>Object.keys(P.awk||{}).length>=1,b:{atkPct:3,matkPct:3,hpPct:3}},
+ {id:'t_awk3',n:'สามวิญญาณตื่น',d:'ตื่นรู้ 3 อาชีพ',c:()=>Object.keys(P.awk||{}).length>=3,b:{atkPct:6,matkPct:6,hpPct:6,aspd:3}},
+ {id:'t_hb30',n:'นักล่าฝึกหัด',d:'สมุดล่า 30★',c:()=>hbStars()>=30,b:{atkPct:2,matkPct:2,drop:3}},
+ {id:'t_hb100',n:'นักล่าผู้ช่ำชอง',d:'สมุดล่า 100★',c:()=>hbStars()>=100,b:{atkPct:4,matkPct:4,drop:6,crit:2}},
+ {id:'t_hb250',n:'นักล่าในตำนาน',d:'สมุดล่า 250★',c:()=>hbStars()>=250,b:{atkPct:7,matkPct:7,drop:10,crit:4,boss:5}},
+ {id:'t_nem',n:'ผู้ล้างแค้น',d:'ปราบศัตรูคู่แค้น',c:()=>(P.nemK||0)>=1,b:{atkPct:3,matkPct:3,red:2}},
+ {id:'t_nem5',n:'ฝันร้ายของฝันร้าย',d:'ปราบศัตรูคู่แค้น 5 ครั้ง',c:()=>(P.nemK||0)>=5,b:{atkPct:6,matkPct:6,red:4,boss:4}},
+ {id:'t_lgd',n:'ผู้ถืออาวุธตำนาน',d:'ได้อาวุธในตำนาน',c:()=>((P.lgOwn||[]).length)>=1,b:{atkPct:3,matkPct:3,crit:2}});
+{const _cs=csB;csB=function(){const o=Object.assign({},_cs()||{});try{const t=trB();for(const k in t)o[k]=(o[k]||0)+t[k];const hm=Math.min(15,hbMaster()*.15);o.atkPct=(o.atkPct||0)+hm;o.matkPct=(o.matkPct||0)+hm}catch(e){}return o}}
+// ---------- อาวุธในตำนาน ----------
+(()=>{try{for(const[id,,wt]of LGW){const d=IT[id];d.base=gBase('w',wt,150);d.id=id}
+ if(P&&P.limbo&&P.limbo.length){const left=[];for(const q of P.limbo){if(q&&q.e&&IT[q.e.id]&&/^lg_|^aw_/.test(q.e.id)){if(q.slot&&!P.eq[q.slot])P.eq[q.slot]=q.e;else P.inv.push(q.e)}else left.push(q)}P.limbo=left}}catch(e){console.error('lgd',e)}})();
+mw('eqInfo',function(next,d,...a){let r=next(d,...a);try{if(d&&d.lgd)r+=' · <span style="color:'+LGFX[d.lgd]+'">✦ '+d.d.replace('ตำนาน · ','')+'</span>'}catch(e){}return r});
+function lgW(){const e=P.eq.w,d=e&&IT[e.id];return d&&d.lgd?d.lgd:null}
+function lgDrop(x,y,why){const J=JOBS[P.job]||{},mine=LGW.filter(w=>(J.w||[]).includes(w[2])),L=mine.length&&Math.random()<.7?mine:LGW,w=L[RI(0,L.length-1)];dropLoot(w[0],x,y,1);(P.lgOwn=P.lgOwn||[]).includes(w[0])||P.lgOwn.push(w[0]);
+ fx(x,y,140,LGFX[w[3]],1.4);RT.flash=.2;RT.shk=14;ban('✦ อาวุธในตำนาน: '+w[1]+'!');msg('✦ '+(why||'')+' ดรอป '+w[1],'#ffd36a')}
+mw('hurt',function(next,m,d,c,big,nk){try{const L=lgW();if(L&&m&&!m.dead&&!RT._lgp&&d>0){
+ if(L==='execute'&&!m.d.boss&&!m.d.mini&&!m.nem&&m.hp-d<m.mhp*.15){d=Math.max(d,m.hp);txt(m.x,m.y-40,'ปลิดชีพ!','#e0e0e0')}
+ else if(L==='holy'&&gt>(RT.lgT||0)&&Math.random()<.2){RT.lgT=gt+.5;d=Math.round(d*(m.d.boss||m.d.mini?2.6:1.3));fx(m.x,m.y-20,60,LGFX.holy,.7);txt(m.x,m.y-50,'พิพากษา!','#fff2a0')}
+ else if(gt>(RT.lgT||0)&&Math.random()<.2){RT.lgT=gt+.5;RT._lgp=1;try{const near=(r)=>RT.mobs.filter(o=>o!==m&&!o.dead&&Math.hypot(o.x-m.x,o.y-m.y)<r);
+  if(L==='chain'){let pv=m;for(const o of near(220).slice(0,4)){fx((pv.x+o.x)/2,(pv.y+o.y)/2,30,LGFX.chain,.5);burst(o.x,o.y-14,'wind',5);hurt(o,Math.round(d*.6),'#bfe0ff',0,1);pv=o}txt(m.x,m.y-50,'สายฟ้า!','#bfe0ff')}
+  else if(L==='meteor'){fx(m.x,m.y,110,LGFX.meteor,1);burst(m.x,m.y,'fire',14);RT.shk=Math.max(RT.shk||0,8);for(const o of near(110))hurt(o,Math.round(d*1.5),'#ff9a3a',0,1);d=Math.round(d*1.5)}
+  else if(L==='clone'){const g=RT.gen;RT.q.push({t:gt+.15,f:()=>{if(g!==RT.gen||m.dead)return;RT._lgp=1;try{fx(m.x,m.y-16,40,LGFX.clone,.6);hurt(m,Math.round(d*.8),'#c0a0ff',0,1)}finally{RT._lgp=0}}});txt(m.x,m.y-50,'เงาแฝด!','#c0a0ff')}
+  else if(L==='inferno'){fx(m.x,m.y,100,LGFX.inferno,.9);for(const o of near(100)){hurt(o,Math.round(d*.7),'#ff6a2a',0,1);inflictM(o,'burn')}inflictM(m,'burn')}
+  else if(L==='frost'){inflictM(m,'freeze');fx(m.x,m.y,90,LGFX.frost,.9);for(const o of near(90))hurt(o,Math.round(d*.5),'#9ae8ff',0,1)}}finally{RT._lgp=0}}}}catch(e){RT._lgp=0}
+ return next(m,d,c,big,nk)});
+// ---------- ศัตรูคู่แค้น ----------
+const NEMN=['ผู้กินวีรชน','เขี้ยวแค้น','ผู้หัวเราะในความตาย','ผู้ไม่เคยลืม','มือเปื้อนเลือด','เงาที่ตามติด','ผู้เก็บกระดูก'];
+mw('mobHit',function(next,m,...a){if(m&&!m.dead)RT.lastAtk=m;return next(m,...a)});
+mw('die',function(next,...a){const r=next(...a);try{if(P.dead)nemOnDie()}catch(e){console.error(e)}return r});
+function nemOK(){const M=MAPS[P.map];return M&&!M.town&&P.map!==TWI&&!RT.dg&&!RT.cs&&!M.arena}
+function nemOnDie(){const m=RT.lastAtk;if(!m||m.tw||m.d.wb)return;
+ if(m.nem&&P.nem){const N=P.nem;N.rank++;N.w=(N.w||0)+1;const st=Math.round(P.z*.05);P.z-=st;N.loot=(N.loot||0)+st;msg('☠ '+N.n+' ฆ่าเจ้าอีกครั้ง! เก่งขึ้นเป็นขั้น '+N.rank+' และขโมยไป '+fmt(st)+'z','#ff7a7a');despawnNem();return}
+ if(P.nem||!nemOK()||m.sum||m.d.boss)return;const ep=NEMN[RI(0,NEMN.length-1)];P.nem={id:m.d.id,n:m.d.n+' '+ep,rank:1,w:1,loot:0,base:m.d.n};RT.nemNext=gt+90;
+ const nn=P.nem.n;setTimeout(()=>msg('☠ '+nn+' จำหน้าเจ้าได้แล้ว... มันจะกลับมาตามล่า (ดูที่กระดานล่า)','#ff7a7a'),1500)}
+function despawnNem(){const i=RT.mobs.findIndex(o=>o.nem);if(i>=0)RT.mobs.splice(i,1);RT.nemNext=gt+R(150,300)}
+function nemTick(){if(!P||!P.nem||P.dead||!RT.mobs)return;const ex=RT.mobs.find(o=>o.nem&&!o.dead);
+ if(ex){if(gt>ex.nemEnd){despawnNem();msg('☠ '+P.nem.n+' หายเข้าไปในเงามืด... มันจะกลับมา','#ff9a9a')}return}
+ if(!nemOK()||!MB[P.nem.id])return;if(!RT.nemNext){RT.nemNext=gt+60;return}if(gt<RT.nemNext)return;RT.nemNext=gt+R(240,420);
+ const N=P.nem,m=spawnAround(N.id,300,420);m.nem=1;m.agg=1;m.hx=null;m.lv=PL()+N.rank;m.nemEnd=gt+180;m.d=Object.assign({},m.d,{n:'☠ '+N.n+' ['+N.rank+']',sz:(m.d.sz||1)*1.55,mini:1,aggro:1,spd:(m.d.spd||60)*1.15});
+ m.hp=m.mhp=Math.round(Math.max(m.mhp*3,pkDps()*18*(1+.35*N.rank)));const per=S.maxhp*(.07+.012*N.rank);m.atk=Math.round((per/Math.max(.1,1-(S.red||0)/100)+(S.sdef||0))*(80+(S.def||0))/80);m.hit=Math.max(m.hit||0,S.flee+20);
+ RT.shk=10;ban('☠ ศัตรูคู่แค้น '+N.n+' มาตามล่าเจ้า!');msg('☠ ล้มมันภายใน 3 นาที ไม่งั้นมันจะหนีไป','#ff7a7a')}
+setInterval(()=>{try{nemTick()}catch(e){}},1000);
+// ---------- kill hooks: ตื่นรู้, ดรอปตำนาน, คู่แค้น, ฟีสต์ ----------
+mw('kill',function(next,m,...a){const r=next(m,...a);try{if(!m||!m.d||(m.sum&&!m.nem&&!m.tw))return r;
+ if(m.lv>=100){const q=awS();if(q.k<AWNEED.k)q.k++;else if((m.d.boss||m.d.mini)&&q.b<AWNEED.b){q.b++;msg('⚡ เงื่อนไขตื่นรู้ครบแล้ว! เปิดสกิล → แท็บตื่นรู้','#ffe08a')}}
+ if(lgW()==='feast'){P.hp=Math.min(S.maxhp,P.hp+Math.round(S.maxhp*.08));P.sp=Math.min(S.maxsp,P.sp+Math.round(S.maxsp*.05))}
+ if(m.nem&&P.nem){const N=P.nem,back=(N.loot||0)*2;P.nemK=(P.nemK||0)+1;addItem('twmark',30*N.rank);if(back)dropLoot('zeny',m.x,m.y,back);fx(m.x,m.y,150,'#ff5a5a',1.4);RT.flash=.25;ban('☠ ล้างแค้น '+N.n+' สำเร็จ!');msg('ได้ตราหอคอย +'+30*N.rank+(back?' และเงินคืน x2 '+fmt(back)+'z':''),'#ffd36a');
+  if(Math.random()<Math.min(.4,.1+.05*N.rank))lgDrop(m.x,m.y,'ศัตรูคู่แค้น');P.nem=null;save()}
+ else if(m.twb&&RT.tw&&RT.tw.f>=100&&Math.random()<.02)lgDrop(m.x,m.y,'บอสหอคอย');
+ else if(m.d.boss&&!m.d.wb&&m.lv>=80&&Math.random()<.004)lgDrop(m.x,m.y,'MVP')}catch(e){console.error(e)}return r});
+// ---------- โบนัสอาชีพลับใหม่ ----------
+mw('hurt',function(next,m,d,c,big,nk){try{if(!nk&&m&&d>0){if(P.job==='climb')d=Math.round(d*(1+Math.min(.45,(P.twBest||0)*.003)));else if(P.job==='lhunt')d=Math.round(d*(1+Math.min(.3,((P.kc||{})[m.d.id]||0)/1000*.1)))}}catch(e){}return next(m,d,c,big,nk)});
+// ---------- UI ----------
+{const _w=WIN.sk;WIN.sk=()=>{const tb=['awk','tree'].includes(RT.tab)?RT.tab:'sk',T=tabs([['sk','สกิล'],['awk','ตื่นรู้'],['tree','ติดตัว Lv100+']],tb);if(tb==='awk')return['ตื่นรู้',T+awHTML()];if(tb==='tree')return['ต้นไม้ติดตัว',T+trHTML()];const r=_w();return Array.isArray(r)?[r[0],T+r[1]]:r}}
+{const _o=ogHTML;ogHTML=function(){let h=_o();const N=P.nem;h+='<h4>☠ ศัตรูคู่แค้น</h4>'+(N?`<p class="sub"><b style="color:#ff7a7a">${N.n}</b> ขั้น ${N.rank} · ฆ่าเจ้าไป ${N.w} ครั้ง${N.loot?' · ขโมยเงินไป '+fmt(N.loot)+'z (ล้มมันได้คืน x2)':''}<br>มันจะโผล่มาตามล่าในแมพล่ามอนทุก 4–7 นาที ยิ่งฆ่าเจ้าได้ยิ่งเก่ง ล้มมันได้ตรา อาวุธตำนาน และฉายา</p>`:`<p class="sub">ยังไม่มี · มอนตัวแรกที่ฆ่าเจ้าในแมพล่ามอนจะกลายเป็นศัตรูคู่แค้น (ล้มแล้ว ${P.nemK||0} ตัว)</p>`);
+ h+=`<h4>📖 สมุดล่า ${hbStars()}★</h4><p class="sub">ล่ามอนแต่ละชนิด 100/500/1000 ตัว ได้ 1/2/3★ · ครบ 1000 ตัวต่อชนิดได้ ATK/MATK +0.15% (ตอนนี้ ${hbMaster()} ชนิด) · ฉายาที่ 30/100/250★ · 120★ ปลดอาชีพลับนายพรานตำนาน</p>`;
+ h+=`<h4>✦ อาวุธในตำนาน (${(P.lgOwn||[]).length}/${LGW.length})</h4><p class="sub">ดรอปจาก MVP Lv80+ (หายากมาก), บอสหอคอยชั้น 100+, และศัตรูคู่แค้น</p>`+LGW.map(w=>row(icI(w[0])+`<span style="color:${(P.lgOwn||[]).includes(w[0])?LGFX[w[3]]:'#999'}">${w[1]}</span>`,w[4],'')).join('');return h}}
+mw('act',function(next,a,v){if(a==='awk'){awDo();refresh();return}
+ if(a==='trp'){const T=trT(),[bi,ni]=v.split('-').map(Number),r=T[v]||0;if(r<5&&trUsed()<trTotal()&&(ni===0||(T[bi+'-'+(ni-1)]||0)>=3)){T[v]=r+1;calc();save()}refresh();return}
+ if(a==='trr'){if(!MAPS[P.map].town){msg('รีเซ็ตได้เฉพาะในเมือง','#f99');return}P.tree={};calc();save();refresh();return}return next(a,v)});
 }
 </script>
 </body>

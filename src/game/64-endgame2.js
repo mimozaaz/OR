@@ -31,7 +31,7 @@ function ogGive(x,y,force){const O=ogS(),pool=ogPool(),miss=pool.filter(id=>!ogH
  if(!miss.length){addItem('twmark',150);msg('ได้ชุดต้นกำเนิดครบแล้ว ชิ้นซ้ำแปลงเป็นตราหอคอย +150','#9ad8ff');return}
  const id=O.t&&miss.includes(O.t)&&(force||Math.random()<.5)?O.t:miss[RI(0,miss.length-1)];
  dropLoot(id,x,y,1);O.own.push(id);if(O.t===id)O.t=null;fx(x,y,110,GRC[5],1.2);RT.shk=Math.max(RT.shk||0,10);ban('◆ ชุดต้นกำเนิด: '+IT[id].n+'!');msg('◆ ดรอป '+IT[id].n+' ('+ogPool().filter(ogHave).length+'/'+ogPool().length+')','#9ad8ff')}
-mw('kill',function(next,m,...a){const r=next(m,...a);try{if(m&&m.d&&!m.sum){const pt=ogPts(m);if(pt>0){const O=ogS();O.p=Math.min(100,O.p+pt);
+mw('kill',function(next,m,...a){const r=next(m,...a);try{if(m&&m.d&&(!m.sum||m.tw||m.nem)){const pt=ogPts(m);if(pt>0){const O=ogS();O.p=Math.min(100,O.p+pt);
  if(O.p>=100){O.p=0;ogGive(m.x,m.y,1)}else if(Math.random()<pt*.004)ogGive(m.x,m.y,0)}}
  if(m&&m.tw&&RT.tw&&(RT.tw.afx||[]).includes('blast')){fx(m.x,m.y,70,'#ff7a4a',.8);if(Math.hypot(m.x-P.x,m.y-P.y)<75&&!P.dead){P.hp=Math.max(1,P.hp-Math.round(S.maxhp*.1));msg('โดนแรงระเบิด!','#ff9a7a')}}}catch(e){console.error(e)}return r});
 function ogTake(id,q){let n=q;for(const e of P.inv){if(e.id===id&&n>0){const t=Math.min(n,e.q||1);e.q=(e.q||1)-t;n-=t}}P.inv=P.inv.filter(e=>!(e.id===id&&(e.q||0)<=0));RT.dirty=1}
