@@ -74,7 +74,7 @@ function announce(){const o=on();const r=pk(o.filter(x=>x.p!=='newbie'&&x.p!=='a
  else{r.lv>=150?chatter():(r.lv++,say('s',null,`⬆ ${r.n} เลเวลอัปเป็น Lv ${r.lv}`))}}
 // ---------- progression ----------
 const RATE={god:1.1,farm:.7,pk:.5,trade:.25,newbie:2.2,afk:0};
-function grow(r,h){if(r.rv!=null){const tg=cl(PL()+RVD[r.rv].off,1,150);if(r.lv<tg-4)r.lv=tg-RI(0,3);else if(r.lv<tg&&Math.random()<h*3)r.lv++;r.j=jobFor(r.lv,r);return}
+function grow(r,h){if(r.rv!=null){if(!r.boot){r.boot=1;const tg=cl(PL()+RVD[r.rv].off,1,150);if(r.lv<tg-4)r.lv=tg-RI(0,3)}const g=h*(r.lv<100?3:r.lv<130?1.2:.5)*R(.6,1.4);if(Math.random()<g%1||g>=1)r.lv=Math.min(150,r.lv+Math.max(1,Math.floor(g)));r.j=jobFor(r.lv,r);return}
  let g=(RATE[r.p]||.5)*h*(r.lv<60?1.6:r.lv<100?.8:r.lv<130?.35:.15)*R(.5,1.5);let n=Math.floor(g)+(Math.random()<g%1?1:0);if(!n)return 0;const o=r.lv;r.lv=Math.min(150,r.lv+n);const oj=r.j;r.j=jobFor(r.lv,r);if(r.p==='newbie'&&r.lv>=30){r.p=pk(['farm','farm','pk','trade']);r.t='normal';if(r.g<0&&Math.random()<.6)r.g=RI(0,GN.length-1)}if(r.lv>=100&&r.t==='normal'&&Math.random()<.2)r.t='vet';return{d:r.lv-o,jc:oj!==r.j}}
 function catchUp(){const L=P.lsv,el=Math.min(72,(Date.now()-(L.t||Date.now()))/3.6e6);L.t=Date.now();if(el<.15)return;let up=[],jc=0,quit=0,join=0;
  for(const r of RR()){if(!r.on)continue;if(r.rv==null&&r.p!=='god'&&Math.random()<el*.004){r.on=0;quit++;continue}const x=grow(r,el);if(x&&x.d){up.push([r,x.d]);if(x.jc)jc++}if(Math.random()<.5)r.m=homeMap(r)}
@@ -92,7 +92,8 @@ function populate(i){if(!P.lsv)return;const M=MAPS[i];const bs=RT.bots.filter(b=
  const used=new Set();bs.forEach((b,k)=>{let r=b.mode==='vend'?here.find(x=>!used.has(x)&&x.p==='trade'):null;r=r||here.find(x=>!used.has(x));if(!r)return;used.add(r);bind(b,r)});
  // extra people so maps feel populated (fields only, never instances)
  if(!M.town&&lo){const tpl=RT.bots.find(b=>b.rid!=null&&b.mode==='fight')||RT.bots.find(b=>b.mode==='fight');if(tpl)for(const r of here.filter(x=>!used.has(x)).slice(0,3)){const b={...tpl,tg:null,bub:null,skin:tpl.skin,x:R(100,M.sz-100),y:R(100,M.sz-100),cd:R(0,1),wt:R(0,3),emT:R(4,20),hc:0,down:0,_as:null};delete b.skin;bind(b,r);for(let t=0;t<40&&blocked(b.x,b.y);t++){b.x=R(100,M.sz-100);b.y=R(100,M.sz-100)}RT.bots.push(b);used.add(r)}}}
-LS.populate=populate;LS.interact=interact;LS.announce=announce;LS.chatter=chatter;LS.catchUp=catchUp;LS.yes=yes;LS.revTick=revTick;LS.rev_=()=>LS.rev;
+function spawnOne(r,x,y){const M=MAPS[P.map],tpl=RT.bots.find(b=>b.mode==='fight'&&!b.pm&&!b.ev)||RT.bots.find(b=>!b.pm&&!b.ev&&b.mode!=='vend');if(!tpl)return null;const b={...tpl,tg:null,bub:null,_as:null,_ks:null,_lt:null,_ex:null,lhp:0,dead2:0,x,y,cd:R(0,1),wt:R(0,3),emT:R(4,20),hc:0,down:0,rid:null};delete b.skin;b.mode=M.town?'walk':'fight';bind(b,r);RT.bots.push(b);return b}
+LS.populate=populate;LS.spawnOne=spawnOne;LS.bind=bind;LS.fitMap=fitMap;LS.fields=fields;LS.interact=interact;LS.announce=announce;LS.chatter=chatter;LS.catchUp=catchUp;LS.yes=yes;LS.revTick=revTick;LS.rev_=()=>LS.rev;
 // ---------- interactions (whisper cards) ----------
 function card(o){RT.lsi=o;o.end=gt+(o.dur||25);const el=$('#lsi');el.innerHTML=`<div class="lsh"><b style="color:${o.c||'#ff9ae0'}">${o.h}</b><span>${o.sub||''}</span></div><div class="lst">${o.s}</div>`+(o.k==='info'?`<div class="lsb"><button data-a="lsn">ปิด</button></div>`:`<div class="lsb"><button data-a="lsy" class="y">${o.yes||'ตกลง'}</button><button data-a="lsn">${o.no||'ไม่'}</button></div>`);el.hidden=false;say('p',o.r,o.s)}
 function closeCard(){RT.lsi=null;const el=$('#lsi');if(el)el.hidden=true}
@@ -146,7 +147,6 @@ function tick(dt){if(!P||!P.name)return;if(!P.lsv)init();if(!booted){booted=1;fi
  if((tC-=dt)<=0){tC=R(5,14);chatter()}
  if((tA-=dt)<=0){tA=R(60,150);announce()}
  if((tI-=dt)<=0){tI=R(110,220);interact()}
- if((tR-=dt)<=0){tR=5;for(const r of RR())if(r.rv!=null)grow(r,5/3600)}
  if((tS-=dt)<=0){tS=60;P.lsv.t=Date.now();for(const r of on())grow(r,1/60)}
  if(RT.lsi&&gt>RT.lsi.end)closeCard();revTick()}
 // ---------- UI ----------
